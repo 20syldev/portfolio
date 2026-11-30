@@ -154,7 +154,7 @@ function RotatingSlot({ options, active, prev, index }: RotatingSlotProps) {
                 {options[active]}
             </span>
 
-            {/* Rotating display words */}
+            {/* Rotating display words: always opaque, hidden by the rotation and a delayed visibility */}
             {options.map((word, i) => {
                 const isActive = i === active;
                 const wasActive = i === prev && i !== active;
@@ -163,15 +163,16 @@ function RotatingSlot({ options, active, prev, index }: RotatingSlotProps) {
                     <span
                         key={i}
                         className="absolute left-0 top-0 whitespace-nowrap"
+                        aria-hidden={!isActive}
                         style={{
                             transform: isActive
                                 ? "rotateX(0deg)"
                                 : wasActive
                                   ? "rotateX(-90deg)"
                                   : "rotateX(90deg)",
-                            opacity: isActive ? 1 : 0,
+                            visibility: isActive ? "visible" : "hidden",
                             transformOrigin: isActive || wasActive ? "center bottom" : "center top",
-                            transition: `transform ${duration} ${easing} ${delay}, opacity ${duration} ${easing} ${delay}`,
+                            transition: `transform ${duration} ${easing} ${delay}, visibility ${duration} ${easing} ${delay}`,
                         }}
                     >
                         {word}

@@ -14,6 +14,7 @@ import {
     spokenName,
     techCategories,
 } from "@/data/technologies";
+import { useMedia } from "@/hooks/media";
 import { useDragScroll } from "@/hooks/scroll";
 
 // Approximate height of one row of tech icons in the carousel
@@ -33,15 +34,31 @@ const desktopLinkClass = "p-1.5 rounded-lg hover:bg-muted transition-colors";
  * @param props.name - Technology name, used as the alternative text
  * @param props.icon - Path of the icon file
  * @param props.large - When true, renders the larger size used in the mobile carousel
+ * @param props.defer - When true, renders an empty box of the same size so that no file is fetched
  * @returns The rendered icon
  */
-function TechIcon({ name, icon, large }: { name: string; icon: string; large?: boolean }) {
+function TechIcon({
+    name,
+    icon,
+    large,
+    defer,
+}: {
+    name: string;
+    icon: string;
+    large?: boolean;
+    defer?: boolean;
+}) {
     const size = large ? 36 : 24;
     const filter = darkInvertIcons.includes(name)
         ? "dark:invert"
         : darkInvertHueIcons.includes(name)
           ? "invert-hue"
           : "";
+
+    if (defer)
+        return (
+            <span aria-hidden className={large ? "inline-block w-9 h-9" : "inline-block w-6 h-6"} />
+        );
 
     return (
         <Image
@@ -97,6 +114,8 @@ function useTechCarousel(ref: RefObject<HTMLElement | null>) {
 export function Technologies({ preview }: { preview?: boolean }) {
     const contentRef = useRef<HTMLDivElement>(null);
     const itemsPerCategory = useTechCarousel(contentRef);
+    const wide = useMedia("(min-width: 1024px)");
+    const deferGrid = preview && !wide;
     const mobileCategories = preview ? techCategories.slice(0, 4) : techCategories;
     const [currentCategory, setCurrentCategory] = useState(0);
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -237,7 +256,7 @@ export function Technologies({ preview }: { preview?: boolean }) {
                                                 href={tech.url}
                                                 className={desktopLinkClass}
                                             >
-                                                <TechIcon {...tech} />
+                                                <TechIcon {...tech} defer={deferGrid} />
                                             </FavoriteTip>
                                         ) : (
                                             <Tooltip key={tech.name}>
@@ -248,7 +267,7 @@ export function Technologies({ preview }: { preview?: boolean }) {
                                                         rel="noopener noreferrer"
                                                         className={desktopLinkClass}
                                                     >
-                                                        <TechIcon {...tech} />
+                                                        <TechIcon {...tech} defer={deferGrid} />
                                                     </a>
                                                 </TooltipTrigger>
                                                 <TooltipContent>
