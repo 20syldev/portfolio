@@ -11,6 +11,7 @@ import {
     Poppins,
     Raleway,
 } from "next/font/google";
+import { preconnect } from "react-dom";
 
 import { ThemeProvider } from "@/components/provider";
 import { CommandProvider } from "@/components/utils/command";
@@ -182,6 +183,8 @@ export default function RootLayout({
 }: Readonly<{
     children: React.ReactNode;
 }>) {
+    preconnect("https://api.sylvain.sh", { crossOrigin: "anonymous" });
+
     return (
         <html lang="fr" suppressHydrationWarning>
             <body
