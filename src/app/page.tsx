@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 
@@ -8,14 +9,18 @@ import { Footer } from "@/components/layout/footer";
 import { Nav } from "@/components/layout/nav";
 import { Cards } from "@/components/sections/cards";
 import { Hero } from "@/components/sections/hero";
-import { Parcours } from "@/components/sections/parcours";
 import { Projects } from "@/components/sections/projects";
-import { Repositories } from "@/components/sections/repositories";
 import { Technologies } from "@/components/sections/technologies";
 import { useScroll } from "@/hooks/scroll";
 import { tabs, titles, urls } from "@/lib/nav";
 
 const sections = 4;
+
+const loadRepositories = () =>
+    import("@/components/sections/repositories").then((m) => m.Repositories);
+const loadParcours = () => import("@/components/sections/parcours").then((m) => m.Parcours);
+const Repositories = dynamic(loadRepositories);
+const Parcours = dynamic(loadParcours);
 
 /**
  * Determines the active tab index based on the current route path.
@@ -80,6 +85,7 @@ export default function HomePage() {
         };
         const start = () => {
             events.forEach((name) => removeEventListener(name, start));
+            void loadRepositories();
             if (typeof requestIdleCallback === "function") {
                 const id = requestIdleCallback(mount, { timeout: 1500 });
                 cancel = () => cancelIdleCallback(id);
@@ -100,6 +106,7 @@ export default function HomePage() {
     useEffect(() => {
         if (parcoursReady || currentTab < 1) return;
 
+        void loadParcours();
         const id = setTimeout(() => setParcoursReady(true), 800);
         return () => clearTimeout(id);
     }, [currentTab, parcoursReady]);
