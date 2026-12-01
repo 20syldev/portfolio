@@ -1,6 +1,7 @@
 /* Motion Preferences */
 @media (prefers-reduced-motion: reduce) {
     .animate-sparkle,
+    .shine-win,
     .confetti-layer {
         display: none !important;
     }
@@ -19,6 +20,7 @@
     transition-delay: 0s !important;
 }
 .no-motion .animate-sparkle,
+.no-motion .shine-win,
 .no-motion .confetti-layer {
     display: none !important;
 }
@@ -77,14 +79,25 @@
     }
 }
 
-@keyframes shine {
+@keyframes shine-win {
     0%,
     30% {
-        background-position: 100% center;
+        transform: translateX(-100%);
     }
     70%,
     100% {
-        background-position: 0% center;
+        transform: translateX(142.857%);
+    }
+}
+
+@keyframes shine-twin {
+    0%,
+    30% {
+        transform: translateX(70%);
+    }
+    70%,
+    100% {
+        transform: translateX(-100%);
     }
 }
 
@@ -200,22 +213,43 @@
     background: oklch(0.95 0.02 280);
 }
 
+/* Shine: a masked window slides over the text, a twin text slides back inside it (transforms only) */
 .animate-shine {
-    background: linear-gradient(
+    position: relative;
+    display: inline-block;
+    overflow-x: clip;
+    white-space: nowrap;
+}
+.shine-win {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 70%;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(
         120deg,
-        currentColor 0%,
-        currentColor 37%,
-        #c7d2fe 43%,
-        #a5b4fc 50%,
-        #c4b5fd 57%,
-        currentColor 63%,
-        currentColor 100%
+        transparent 0%,
+        #000 23%,
+        #000 77%,
+        transparent 100%
     );
-    background-clip: text;
-    animation: shine 5s ease-in-out infinite;
-    -webkit-text-fill-color: transparent;
-    -webkit-background-clip: text;
-    background-size: 300% 100%;
+    mask-image: linear-gradient(120deg, transparent 0%, #000 23%, #000 77%, transparent 100%);
+    animation: shine-win 5s ease-in-out infinite;
+    will-change: transform;
+}
+.shine-win::before {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: #adb9fc;
+    text-shadow:
+        0 0 0 #adb9fc,
+        0 0 0 #adb9fc;
+    animation: shine-twin 5s ease-in-out infinite;
+    will-change: transform;
 }
 
 /* Stagger */

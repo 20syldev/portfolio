@@ -8,8 +8,8 @@
 }
 
 /* Idle Work: looping animations that repaint on the main thread rest while a page slides */
-.snap-container.snap-moving :is(.animate-shine, .animate-pulse, .animate-sparkle),
-.snap-container.snap-moving .gradient-border::before {
+.snap-container.snap-moving :is(.shine-win, .animate-pulse, .animate-sparkle),
+.snap-container.snap-moving :is(.shine-win, .gradient-border)::before {
     animation-play-state: paused;
 }
 
