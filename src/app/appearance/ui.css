@@ -157,6 +157,9 @@ div:has(> input[type="range"]:focus-visible) > [data-slot="slider-thumb"] {
     backdrop-filter: none;
     background: var(--ui-tint-hover);
 }
+[data-slot="card"] {
+    transition: background-color 0.3s ease;
+}
 [data-slot="card"]::before {
     content: "";
     position: absolute;
@@ -210,7 +213,8 @@ div:has(> input[type="range"]:focus-visible) > [data-slot="slider-thumb"] {
 .card-hover[data-slot="card"] {
     transition:
         transform 0.3s var(--pop-ease),
-        box-shadow 0.3s ease;
+        box-shadow 0.3s ease,
+        background-color 0.3s ease;
 }
 @media (hover: hover) and (pointer: fine) {
     .card-hover:not(.gradient-border, [data-slot="card"]):hover {
