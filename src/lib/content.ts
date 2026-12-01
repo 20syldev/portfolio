@@ -1,9 +1,12 @@
 import docsContent from "@/data/docs-content.json";
+import type { ContentImage } from "@/data/projects";
 import projectsContent from "@/data/projects-content.json";
+import projectsImages from "@/data/projects-images.json";
 import veilleContent from "@/data/veille-content.json";
 
 const docsText: Record<string, string> = docsContent;
 const projectsText: Record<string, string> = projectsContent;
+const projectsMedia: Record<string, ContentImage[]> = projectsImages;
 const veilleText: Record<string, string> = veilleContent;
 
 /**
@@ -25,6 +28,17 @@ export function getDocContent(docId: string): string | null {
  */
 export function getProjectContent(projectId: string): string | null {
     return projectsText[projectId] ?? null;
+}
+
+/**
+ * Retrieves the images placed in the markdown of a project.
+ * Kept apart from the project index so that the home bundle does not carry them.
+ *
+ * @param projectId - The unique project identifier
+ * @returns The images in reading order, empty when the project has none
+ */
+export function getProjectImages(projectId: string): ContentImage[] {
+    return projectsMedia[projectId] ?? [];
 }
 
 /**
