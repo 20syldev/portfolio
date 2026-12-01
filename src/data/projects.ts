@@ -27,7 +27,6 @@ export interface Project {
     launchpad?: string;
     docs?: string;
     image?: string;
-    images?: ContentImage[];
     archived?: boolean;
     paused?: boolean;
     work?: boolean;
