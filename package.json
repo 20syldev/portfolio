@@ -49,6 +49,7 @@
         "typescript": "^5"
     },
     "overrides": {
+        "cross-spawn": "^7.1.2",
         "flatted": "^3.4.2",
         "postcss": "^8.5.25",
         "js-yaml@^3.0.0": "^3.15.2",
