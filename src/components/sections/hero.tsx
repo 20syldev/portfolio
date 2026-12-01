@@ -227,7 +227,7 @@ export function Hero() {
                                     variant="ghost"
                                     className="h-12 w-12 rounded-full transition-all hover:bg-accent dark:hover:bg-accent/50"
                                 >
-                                    <Link href={profile.links.cv} aria-label="CV">
+                                    <Link href={profile.links.cv} prefetch={false} aria-label="CV">
                                         <FileUser className="h-5 w-5" />
                                     </Link>
                                 </Button>
