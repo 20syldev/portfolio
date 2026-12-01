@@ -281,8 +281,6 @@ export function useDraggablePhysics(options?: PhysicsOptions) {
             return { vx: (now.x - start.x) * scale, vy: (now.y - start.y) * scale };
         };
 
-        cacheOrigin();
-
         const noMotion = () => document.body.classList.contains("no-motion");
 
         const onPointerDown = (e: PointerEvent) => {
