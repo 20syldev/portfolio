@@ -996,7 +996,8 @@ export function useSmoothScroll<T extends HTMLElement>({
 /**
  * Hook for drag-to-scroll functionality on carousels.
  * Enables mouse drag scrolling with grab cursor.
- * On touch devices, prevents vertical page scroll while swiping the carousel horizontally.
+ * On touch devices, the carousel follows the finger and moves by exactly one slide per swipe,
+ * whatever the speed, and a horizontal swipe never scrolls the page.
  *
  * @param ref - Ref to the scrollable element.
  * @param snap - Whether to snap to items on mouse release (default: true, for carousels).
@@ -1010,8 +1011,37 @@ export function useDragScroll<T extends HTMLElement>(ref: React.RefObject<T | nu
         const el = ref.current;
         if (!el) return;
 
+        let restoreTimer: ReturnType<typeof setTimeout> | undefined;
+
+        const slideStops = () => {
+            const box = el.getBoundingClientRect();
+            const max = el.scrollWidth - el.clientWidth;
+            return Array.from(el.children).map((child) => {
+                const rect = child.getBoundingClientRect();
+                const center = rect.left - box.left + el.scrollLeft + rect.width / 2;
+                return clamp(center - el.clientWidth / 2, 0, max);
+            });
+        };
+
+        const nearestStop = (stops: number[], position: number) =>
+            stops.reduce(
+                (best, stop, i) =>
+                    Math.abs(stop - position) < Math.abs(stops[best] - position) ? i : best,
+                0
+            );
+
+        const settleOn = (left: number) => {
+            clearTimeout(restoreTimer);
+            el.style.scrollSnapType = "none";
+            el.scrollTo({ left, behavior: "smooth" });
+            restoreTimer = setTimeout(() => {
+                el.style.scrollSnapType = "";
+            }, 700);
+        };
+
         const handleMouseDown = (e: MouseEvent) => {
             if (e.button !== 0) return;
+            clearTimeout(restoreTimer);
             isDragging.current = true;
             startX.current = e.pageX;
             scrollStart.current = el.scrollLeft;
@@ -1038,13 +1068,9 @@ export function useDragScroll<T extends HTMLElement>(ref: React.RefObject<T | nu
             el.style.userSelect = "";
 
             if (snap) {
-                const itemWidth = el.offsetWidth;
-                const targetIndex = Math.round(el.scrollLeft / itemWidth);
-                el.scrollTo({ left: targetIndex * itemWidth, behavior: "smooth" });
-
-                setTimeout(() => {
-                    el.style.scrollSnapType = "";
-                }, 300);
+                const stops = slideStops();
+                const target = nearestStop(stops, el.scrollLeft);
+                settleOn(stops[target]);
             }
         };
 
@@ -1056,13 +1082,23 @@ export function useDragScroll<T extends HTMLElement>(ref: React.RefObject<T | nu
 
         let touchStartX = 0;
         let touchStartY = 0;
+        let touchStartScroll = 0;
+        let touchLastX = 0;
+        let touchLastTime = 0;
+        let touchSpeed = 0;
         let touchDirection: "x" | "y" | null = null;
 
         const handleTouchStart = (e: TouchEvent) => {
             const touch = e.touches[0];
             touchStartX = touch.clientX;
             touchStartY = touch.clientY;
+            touchStartScroll = el.scrollLeft;
+            touchLastX = touch.clientX;
+            touchLastTime = performance.now();
+            touchSpeed = 0;
             touchDirection = null;
+            clearTimeout(restoreTimer);
+            el.style.scrollSnapType = snap ? "none" : "";
         };
 
         const handleTouchMove = (e: TouchEvent) => {
@@ -1076,18 +1112,62 @@ export function useDragScroll<T extends HTMLElement>(ref: React.RefObject<T | nu
 
             if (touchDirection === "x") {
                 e.stopPropagation();
+                if (snap) {
+                    const max = el.scrollWidth - el.clientWidth;
+                    el.scrollLeft = clamp(touchStartScroll + touchStartX - touch.clientX, 0, max);
+                }
             }
+
+            const now = performance.now();
+            const dt = now - touchLastTime;
+            if (dt > 0) {
+                const instant = (touchLastX - touch.clientX) / dt;
+                touchSpeed = dt > tuning.flickIdle ? instant : touchSpeed * 0.7 + instant * 0.3;
+            }
+            touchLastX = touch.clientX;
+            touchLastTime = now;
+        };
+
+        const handleTouchEnd = () => {
+            if (!snap) return;
+
+            if (touchDirection !== "x") {
+                el.style.scrollSnapType = "";
+                return;
+            }
+
+            const stops = slideStops();
+            const base = nearestStop(stops, touchStartScroll);
+            const travel = el.scrollLeft - touchStartScroll;
+            const pitch =
+                Math.abs(stops[Math.min(base + 1, stops.length - 1)] - stops[base]) ||
+                el.clientWidth;
+            const idle = performance.now() - touchLastTime > tuning.flickIdle;
+            const speed = idle ? 0 : touchSpeed;
+            const flick =
+                Math.abs(speed) > tuning.flickVelocity &&
+                Math.abs(travel) > tuning.flickDistance &&
+                Math.sign(speed) === Math.sign(travel);
+            const dragged = Math.abs(travel) > pitch * tuning.commitRatio;
+
+            let target = base;
+            if (flick || dragged) target = base + (travel > 0 ? 1 : -1);
+            target = clamp(target, 0, stops.length - 1);
+
+            settleOn(stops[target]);
         };
 
         const updateOverflowState = () => {
             const overflows = el.scrollWidth > el.clientWidth;
             if (overflows) {
                 el.style.cursor = "grab";
-                el.style.touchAction = "pan-x pan-y";
+                el.style.touchAction = snap ? "pan-y" : "pan-x pan-y";
                 el.addEventListener("mousedown", handleMouseDown);
                 el.addEventListener("dragstart", handleDragStart);
                 el.addEventListener("touchstart", handleTouchStart, { passive: true });
                 el.addEventListener("touchmove", handleTouchMove, { passive: true });
+                el.addEventListener("touchend", handleTouchEnd, { passive: true });
+                el.addEventListener("touchcancel", handleTouchEnd, { passive: true });
                 window.addEventListener("mousemove", handleMouseMove);
                 window.addEventListener("mouseup", handleMouseUp);
             } else {
@@ -1097,6 +1177,8 @@ export function useDragScroll<T extends HTMLElement>(ref: React.RefObject<T | nu
                 el.removeEventListener("dragstart", handleDragStart);
                 el.removeEventListener("touchstart", handleTouchStart);
                 el.removeEventListener("touchmove", handleTouchMove);
+                el.removeEventListener("touchend", handleTouchEnd);
+                el.removeEventListener("touchcancel", handleTouchEnd);
                 window.removeEventListener("mousemove", handleMouseMove);
                 window.removeEventListener("mouseup", handleMouseUp);
             }
@@ -1111,12 +1193,15 @@ export function useDragScroll<T extends HTMLElement>(ref: React.RefObject<T | nu
 
         return () => {
             observer.disconnect();
+            clearTimeout(restoreTimer);
             window.removeEventListener("blur", handleMouseUp);
             document.removeEventListener("visibilitychange", handleHide);
             el.removeEventListener("mousedown", handleMouseDown);
             el.removeEventListener("dragstart", handleDragStart);
             el.removeEventListener("touchstart", handleTouchStart);
             el.removeEventListener("touchmove", handleTouchMove);
+            el.removeEventListener("touchend", handleTouchEnd);
+            el.removeEventListener("touchcancel", handleTouchEnd);
             window.removeEventListener("mousemove", handleMouseMove);
             window.removeEventListener("mouseup", handleMouseUp);
         };
