@@ -30,9 +30,9 @@ export function useRefraction(ref: RefObject<HTMLElement | null>) {
 
         const sync = () => {
             clearTimeout(settle);
-            const width = Math.round(el.offsetWidth);
-            const height = Math.round(el.offsetHeight);
-            if (!width || !canRefract()) {
+            const width = canRefract() ? Math.round(el.offsetWidth) : 0;
+            const height = width ? Math.round(el.offsetHeight) : 0;
+            if (!width) {
                 last = "";
                 drawn = null;
                 setState(null);
