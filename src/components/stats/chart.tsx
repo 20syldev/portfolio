@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useState } from "react";
+import { type MouseEvent, useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -370,9 +370,22 @@ export function Sparkline({
     const xPct = (i: number) => (sx(i) / w) * 100;
     const yPct = (val: number) => (sy(val) / h) * 100;
 
+    const pick = (event: MouseEvent<SVGSVGElement>) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        const x = ((event.clientX - box.left) / box.width) * w;
+        const index = Math.round(((x - inset) / (w - inset * 2)) * (weeks.length - 1));
+        setHovered(Math.min(weeks.length - 1, Math.max(0, index)));
+    };
+
     return (
         <div className={`relative ${className || ""}`}>
-            <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="w-full h-full">
+            <svg
+                viewBox={`0 0 ${w} ${h}`}
+                preserveAspectRatio="none"
+                className="w-full h-full"
+                onMouseMove={interactive ? pick : undefined}
+                onMouseLeave={interactive ? () => setHovered(null) : undefined}
+            >
                 <path d={area} fill="var(--color-chart-1)" opacity={0.15} />
                 <path
                     d={line}
@@ -393,19 +406,6 @@ export function Sparkline({
                         vectorEffect="non-scaling-stroke"
                     />
                 )}
-                {interactive &&
-                    weeks.map((_, i) => (
-                        <rect
-                            key={i}
-                            x={sx(i) - (w - inset * 2) / weeks.length / 2}
-                            y={0}
-                            width={(w - inset * 2) / weeks.length}
-                            height={h}
-                            fill="transparent"
-                            onMouseEnter={() => setHovered(i)}
-                            onMouseLeave={() => setHovered(null)}
-                        />
-                    ))}
             </svg>
             {interactive && hovered !== null && (
                 <>
