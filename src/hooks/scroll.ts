@@ -1,6 +1,6 @@
 "use client";
 
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import { CSSProperties, startTransition, useCallback, useEffect, useRef, useState } from "react";
 
 import { useMotionEnabled } from "@/components/utils/motion";
@@ -868,6 +868,7 @@ interface UseSmoothScrollOptions {
 
 /**
  * Hook that adds Lenis smooth scrolling to a container element.
+ * Lenis is imported on first use, so pages that never scroll a container do not download it.
  * Supports both immediate and delayed initialization modes. Lenis watches the element marked
  * `data-scroll-content` for size changes, else the first child, so a page whose first child is a
  * fixed header must mark the wrapper that holds the real content.
@@ -906,7 +907,9 @@ export function useSmoothScroll<T extends HTMLElement>({
             return;
         }
 
-        const initializeLenis = () => {
+        let cancelled = false;
+
+        const initializeLenis = async () => {
             if (!containerRef.current) return;
 
             const container = containerRef.current;
@@ -915,7 +918,10 @@ export function useSmoothScroll<T extends HTMLElement>({
 
             if (!content) return;
 
-            lenisRef.current = new Lenis({
+            const { default: LenisClass } = await import("lenis");
+            if (cancelled || !containerRef.current) return;
+
+            lenisRef.current = new LenisClass({
                 wrapper: container,
                 content: content,
                 duration: 1.2,
@@ -956,6 +962,7 @@ export function useSmoothScroll<T extends HTMLElement>({
         }
 
         return () => {
+            cancelled = true;
             if (timeoutId) clearTimeout(timeoutId);
             if (rafIdRef.current) {
                 cancelAnimationFrame(rafIdRef.current);
