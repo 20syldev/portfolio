@@ -30,6 +30,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { Period } from "@/components/ui/period";
+import { Shine } from "@/components/ui/shine";
 import { totalCertifications, totalCompletionBadges, totalGdevBadges } from "@/data/achievements";
 import type { ParcoursEntry } from "@/data/parcours";
 import { alternance, parcours } from "@/data/parcours";
@@ -260,7 +261,7 @@ export function ContactDialog({ open, onOpenChange, autoFocusClose }: ContactDia
             >
                 <DialogHeader>
                     <DialogTitle>
-                        <span className="animate-shine">{profile.name}</span>
+                        <Shine>{profile.name}</Shine>
                     </DialogTitle>
                     <DialogDescription>{profile.title}</DialogDescription>
                     <div className="hidden flex-col gap-1 text-xs text-muted-foreground lg:flex">

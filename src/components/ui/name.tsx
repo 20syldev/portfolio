@@ -1,5 +1,7 @@
+import { Shine } from "@/components/ui/shine";
+
 interface NameProps {
-    children: React.ReactNode;
+    children: string;
     className?: string;
 }
 
@@ -9,9 +11,8 @@ interface NameProps {
  */
 export function Name({ children, className = "" }: NameProps) {
     return (
-        <span
+        <Shine
             className={`
-                animate-shine relative
                 after:content-[''] after:absolute after:bottom-[-2px] after:left-0
                 after:w-full after:h-[2px] after:bg-current
                 after:scale-x-0 after:origin-right
@@ -21,6 +22,6 @@ export function Name({ children, className = "" }: NameProps) {
             `}
         >
             {children}
-        </span>
+        </Shine>
     );
 }
