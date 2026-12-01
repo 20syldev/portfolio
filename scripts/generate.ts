@@ -208,7 +208,6 @@ async function generateProjects(): Promise<void> {
             id: projectId,
             ...meta,
             ...(work && { work }),
-            ...(images.length > 0 && { images }),
             hasContent,
         } as GeneratedProject);
     }
