@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { projects } from "@/data/projects";
 import { renamedProjects } from "@/data/redirects";
-import { getProjectContent } from "@/lib/content";
+import { getProjectContent, getProjectImages } from "@/lib/content";
 import { getProject } from "@/lib/projects";
 
 import { Doc } from "./doc";
@@ -82,5 +82,5 @@ export default async function Page({ params }: Props) {
         notFound();
     }
 
-    return <Doc project={project} content={content} />;
+    return <Doc project={project} content={content} images={getProjectImages(id)} />;
 }

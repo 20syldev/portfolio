@@ -4,13 +4,14 @@ import { Documentation } from "@/components/detail/documentation";
 import { Badge } from "@/components/ui/badge";
 import { Links } from "@/components/ui/links";
 import { Meta } from "@/components/ui/meta";
-import type { Project } from "@/data/projects";
+import type { ContentImage, Project } from "@/data/projects";
 import { useApi } from "@/hooks/api";
 import { useStatus } from "@/hooks/status";
 
 interface DocProps {
     project: Project;
     content: string;
+    images: ContentImage[];
 }
 
 /**
@@ -19,9 +20,10 @@ interface DocProps {
  * @param props - Component props
  * @param props.project - Project data
  * @param props.content - Markdown content to render
+ * @param props.images - Images placed in the content, resolved at build time
  * @returns The rendered documentation page
  */
-export function Doc({ project, content }: DocProps) {
+export function Doc({ project, content, images }: DocProps) {
     const { versions } = useApi();
     const getProjectStatus = useStatus();
     const version = versions?.[project.id];
@@ -54,5 +56,5 @@ export function Doc({ project, content }: DocProps) {
         </>
     );
 
-    return <Documentation header={header} content={content} images={project.images} />;
+    return <Documentation header={header} content={content} images={images} />;
 }
