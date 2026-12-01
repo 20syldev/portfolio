@@ -96,7 +96,7 @@ export function CommandMenu() {
     const { open, setOpen } = useCommand();
     const [contactOpen, setContactOpen] = React.useState(false);
     const [shortcutsOpen, setShortcutsOpen] = React.useState(false);
-    const { theme, setTheme } = useTheme();
+    const { resolvedTheme, setTheme } = useTheme();
     const { enabled: cursorEnabled, setEnabled: setCursorEnabled } = useCursor();
     const { dialogOpen: fontDialogOpen, setDialogOpen: setFontDialogOpen } = useFont();
     const { enabled: motionEnabled, setEnabled: setMotionEnabled } = useMotion();
@@ -104,9 +104,9 @@ export function CommandMenu() {
     const [warmed, setWarmed] = React.useState(false);
     const paletteLoaded = useOnce(open || warmed);
 
-    const cycleTheme = React.useCallback(
-        () => setTheme(theme === "system" ? "light" : theme === "light" ? "dark" : "system"),
-        [theme, setTheme]
+    const toggleTheme = React.useCallback(
+        () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),
+        [resolvedTheme, setTheme]
     );
 
     React.useEffect(() => {
@@ -145,7 +145,7 @@ export function CommandMenu() {
                         break;
                     case "t":
                         e.preventDefault();
-                        cycleTheme();
+                        toggleTheme();
                         break;
                     case "m":
                         e.preventDefault();
@@ -169,7 +169,7 @@ export function CommandMenu() {
         setFontDialogOpen,
         motionEnabled,
         setMotionEnabled,
-        cycleTheme,
+        toggleTheme,
         xrayEnabled,
         setXrayEnabled,
     ]);
@@ -189,7 +189,7 @@ export function CommandMenu() {
                 actions={{
                     cursor: () => setCursorEnabled(!cursorEnabled),
                     font: () => setFontDialogOpen(true),
-                    theme: cycleTheme,
+                    theme: toggleTheme,
                     motion: () => setMotionEnabled(!motionEnabled),
                     xray: () => setXrayEnabled(!xrayEnabled),
                     command: () => setOpen(true),
