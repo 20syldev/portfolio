@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
     images: {
         unoptimized: true,
     },
+    turbopack: {
+        resolveAlias: {
+            "../build/polyfills/polyfill-module": "./src/lib/empty.ts",
+        },
+    },
 };
 
 export default nextConfig;
