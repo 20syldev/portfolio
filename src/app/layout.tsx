@@ -21,27 +21,27 @@ import "./globals.css";
 const outfit = Outfit({
     variable: "--font-outfit",
     subsets: ["latin"],
-    weight: ["400", "500", "600", "700", "800"],
+    weight: "variable",
 });
 
 const inter = Inter({
     variable: "--font-inter",
     subsets: ["latin"],
-    weight: ["400", "500", "600", "700", "800"],
+    weight: "variable",
     preload: false,
 });
 
 const lexend = Lexend({
     variable: "--font-lexend",
     subsets: ["latin"],
-    weight: ["400", "500", "600", "700", "800"],
+    weight: "variable",
     preload: false,
 });
 
 const montserrat = Montserrat({
     variable: "--font-montserrat",
     subsets: ["latin"],
-    weight: ["400", "500", "600", "700", "800"],
+    weight: "variable",
     style: ["normal", "italic"],
     preload: false,
 });
@@ -49,7 +49,7 @@ const montserrat = Montserrat({
 const raleway = Raleway({
     variable: "--font-raleway",
     subsets: ["latin"],
-    weight: ["400", "500", "600", "700", "800"],
+    weight: "variable",
     style: ["normal", "italic"],
     preload: false,
 });
@@ -57,7 +57,7 @@ const raleway = Raleway({
 const dm = DM_Sans({
     variable: "--font-dm",
     subsets: ["latin"],
-    weight: ["400", "500", "600", "700", "800"],
+    weight: "variable",
     style: ["normal", "italic"],
     preload: false,
 });
@@ -65,7 +65,7 @@ const dm = DM_Sans({
 const jakarta = Plus_Jakarta_Sans({
     variable: "--font-jakarta",
     subsets: ["latin"],
-    weight: ["400", "500", "600", "700", "800"],
+    weight: "variable",
     style: ["normal", "italic"],
     preload: false,
 });
@@ -81,14 +81,14 @@ const poppins = Poppins({
 const fredoka = Fredoka({
     variable: "--font-fredoka",
     subsets: ["latin"],
-    weight: ["400", "500", "600", "700"],
+    weight: "variable",
     preload: false,
 });
 
 const fira = Fira_Code({
     variable: "--font-fira-code",
     subsets: ["latin"],
-    weight: ["400", "500", "700"],
+    weight: "variable",
     preload: false,
 });
 
