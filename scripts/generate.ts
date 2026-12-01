@@ -64,6 +64,7 @@ interface GeneratedDoc extends DocMeta {
 const projectsSource = path.join(process.cwd(), "projects");
 const projectsOutput = path.join(process.cwd(), "src", "data", "projects-index.json");
 const projectsContentOutput = path.join(process.cwd(), "src", "data", "projects-content.json");
+const projectsImagesOutput = path.join(process.cwd(), "src", "data", "projects-images.json");
 
 const veilleSource = path.join(process.cwd(), "veille");
 const veilleOutput = path.join(process.cwd(), "src", "data", "veille-index.json");
@@ -153,6 +154,7 @@ async function resolveImages(pageId: string, content: string): Promise<ContentIm
 async function generateProjects(): Promise<void> {
     const projects: GeneratedProject[] = [];
     const contents: Record<string, string> = {};
+    const projectImages: Record<string, ContentImage[]> = {};
 
     // Check that the source directory exists
     if (!fs.existsSync(projectsSource)) {
@@ -200,6 +202,7 @@ async function generateProjects(): Promise<void> {
         // Detect if content exists (after frontmatter)
         const hasContent = content.length > 0;
         if (hasContent) contents[projectId] = content;
+        if (images.length > 0) projectImages[projectId] = images;
 
         projects.push({
             id: projectId,
@@ -222,6 +225,7 @@ async function generateProjects(): Promise<void> {
     // Write the JSON file
     fs.writeFileSync(projectsOutput, JSON.stringify(projects, null, 4), "utf-8");
     fs.writeFileSync(projectsContentOutput, JSON.stringify(contents), "utf-8");
+    fs.writeFileSync(projectsImagesOutput, JSON.stringify(projectImages), "utf-8");
 
     console.log(`Generated ${projects.length} projects to ${projectsOutput}`);
     console.log(`  - ${projects.filter((p) => p.hasContent).length} with content`);
