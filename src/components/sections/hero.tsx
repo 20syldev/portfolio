@@ -2,10 +2,10 @@
 
 import { FileUser, Github, Linkedin } from "lucide-react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 
 import { Button } from "@/components/ui/button";
 import { Name } from "@/components/ui/name";
@@ -22,6 +22,8 @@ const loadVortex = () => import("@/components/utils/vortex");
 const Vortex = dynamic(() => loadVortex().then((m) => m.Vortex), { ssr: false });
 const Result = dynamic(() => loadVortex().then((m) => m.Result), { ssr: false });
 
+const avatarSet = "/avatar-120.webp 1x, /avatar.webp 2x";
+
 /**
  * Simplified hero section.
  * Displays logo, name, description and 3 icons (GitHub, LinkedIn, CV).
@@ -29,6 +31,7 @@ const Result = dynamic(() => loadVortex().then((m) => m.Result), { ssr: false })
  * @returns The rendered hero section
  */
 export function Hero() {
+    preload("/avatar.webp", { as: "image", imageSrcSet: avatarSet, fetchPriority: "high" });
     const { setDialogOpen } = useFont();
     const { theme, resolvedTheme, setTheme } = useTheme();
     const themeRef = useRef(theme);
@@ -146,14 +149,15 @@ export function Hero() {
         <div className="flex min-h-full flex-col items-center-safe justify-center-safe px-4 pt-bar pb-chevron text-center short:flex-row short:gap-8 short:text-left">
             {/* Logo */}
             <div ref={logoRef} className="relative inline-block">
-                <Image
+                <img
                     src="/avatar.webp"
+                    srcSet={avatarSet}
                     alt={profile.name}
                     width={120}
                     height={120}
                     className="rounded-full shadow-lg pointer-events-none"
                     draggable={false}
-                    preload
+                    decoding="async"
                     fetchPriority="high"
                 />
             </div>
