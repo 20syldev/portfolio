@@ -104,9 +104,6 @@ function RotatingSlot({ options, active, prev, index }: RotatingSlotProps) {
             }
         };
 
-        measure();
-        document.fonts.ready.then(measure);
-
         const observer = new ResizeObserver(measure);
         measureRefs.current.forEach((ref) => {
             if (ref) observer.observe(ref);
