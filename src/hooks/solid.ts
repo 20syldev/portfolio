@@ -9,7 +9,8 @@ const threshold = 8;
  * Hook marking a header as solid once content scrolls under it.
  * A scroller is only looked at when it crosses the threshold, since a smooth scroller fires a
  * scroll event on every frame, and once at mount for a page that opened already scrolled by
- * an anchor. The home pager announces each settle, since a section leaving the screen is not a
+ * an anchor. That first look waits for the page to be painted, so that reading every scroll
+ * offset does not force a layout in the middle of the load. The home pager announces each settle, since a section leaving the screen is not a
  * scroll and a Web Animation never fires transitionend.
  *
  * @param ref - Ref to the header element that receives `data-solid`
@@ -50,11 +51,14 @@ export function useSolid(ref: RefObject<HTMLElement | null>) {
             sync();
         };
 
+        let seedTimer: ReturnType<typeof setTimeout> | undefined;
         const seed = requestAnimationFrame(() => {
-            for (const el of document.querySelectorAll("*")) {
-                if (el.scrollTop > threshold) scrolled.add(el);
-            }
-            sync();
+            seedTimer = setTimeout(() => {
+                for (const el of document.querySelectorAll("*")) {
+                    if (el.scrollTop > threshold) scrolled.add(el);
+                }
+                sync();
+            }, 0);
         });
 
         document.addEventListener("scroll", onScroll, { capture: true, passive: true });
@@ -63,6 +67,7 @@ export function useSolid(ref: RefObject<HTMLElement | null>) {
 
         return () => {
             cancelAnimationFrame(seed);
+            clearTimeout(seedTimer);
             document.removeEventListener("scroll", onScroll, true);
             removeEventListener(settledEvent, sync);
             removeEventListener("resize", sync);
