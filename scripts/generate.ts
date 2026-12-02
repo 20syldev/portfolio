@@ -494,7 +494,7 @@ const faviconSource = path.join(process.cwd(), "public", "images", "logo.png");
 /**
  * Generates favicon variants from the source logo image.
  * Creates properly sized PNG favicons, apple touch icon, android chrome icons and the
- * WebP avatar of the home page from the high-resolution source logo.
+ * WebP avatars of the home page from the high-resolution source logo.
  *
  * @returns Promise that resolves when all favicons are generated
  */
@@ -519,11 +519,16 @@ async function generateFavicons(): Promise<void> {
             .toFile(path.join(publicDir, variant.name));
     }
 
-    // Avatar of the home page, twice the size it is shown at, as a light WebP
-    await sharp(faviconSource)
-        .resize(240, 240)
-        .webp({ quality: 85 })
-        .toFile(path.join(publicDir, "avatar.webp"));
+    // Avatar of the home page, at the size it is shown at and at twice that size, as light WebPs
+    for (const [name, size] of [
+        ["avatar-120.webp", 120],
+        ["avatar.webp", 240],
+    ] as const) {
+        await sharp(faviconSource)
+            .resize(size, size)
+            .webp({ quality: 85 })
+            .toFile(path.join(publicDir, name));
+    }
 
     // Generate a true multi-resolution favicon.ico
     fs.writeFileSync(
@@ -539,7 +544,7 @@ async function generateFavicons(): Promise<void> {
     );
 
     console.log(
-        `Generated ${variants.length} favicon variants + favicon.ico + avatar.webp to ${publicDir}`
+        `Generated ${variants.length} favicon variants + favicon.ico + 2 avatars to ${publicDir}`
     );
 }
 
