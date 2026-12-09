@@ -5,12 +5,15 @@ longDescription: Application de messagerie en temps réel avec salons publics et
 tags: ["HTML", "CSS", "JS"]
 github: "https://github.com/20syldev/chat"
 demo: "https://chat.sylvain.sh"
+archived: true
 ---
 
 ## À propos {#about}
 
 Ce site permet de créer des chats temporaires (1h) en ligne via mon [API](https://api.sylvain.sh).
 Vous pouvez partager votre clé et n'importe qui pourra se connecter au chat quand il le souhaitera.
+
+Ce projet est **archivé** : il appelle la version 3 de l'API, qui n'est plus servie, et la création d'un chat ne fonctionne donc plus. Le code reste disponible sur [GitHub](https://github.com/20syldev/chat).
 
 ## Fonctionnalités {#features}
 

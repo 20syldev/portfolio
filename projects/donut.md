@@ -5,6 +5,7 @@ longDescription: "Animation 3D interactive d'un donut en caractères ASCII. Cont
 tags: ["HTML", "CSS", "JS"]
 github: "https://github.com/20syldev/donut"
 demo: "https://donut.sylvain.sh"
+archived: true
 ---
 
 ## À propos {#about}

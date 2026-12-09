@@ -5,6 +5,7 @@ longDescription: "Plateforme de vente de véhicules d'occasion inspirée de LeBo
 tags: ["Docker", "PHP", "MySQL", "HTML", "CSS", "JS"]
 github: "https://github.com/20syldev/LeBonChar"
 demo: "https://lebonchar.sylvain.sh"
+archived: true
 ---
 
 ## À propos {#about}
