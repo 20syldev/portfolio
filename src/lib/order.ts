@@ -1,6 +1,7 @@
 // Display order for projects (archived projects are always sorted last)
 export const projectOrder: string[] = [
     "xhaze",
+    "fsward",
     "ccleanup",
     "hotdawg",
     "tote",
