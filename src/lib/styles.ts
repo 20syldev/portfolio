@@ -66,6 +66,7 @@ const tints: ReadonlyArray<readonly [keyword: string, color: string, ink: string
     ["php", "light-dark(#4f5b93, #777bb3)", ink],
     ["npm", "#cb3837", "#fff"],
     ["launchpad", "light-dark(#cf4519, #e95420)", ink],
+    ["crates.io", "light-dark(#264323, #04da75)", ink],
 ];
 
 /**
