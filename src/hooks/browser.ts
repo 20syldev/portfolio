@@ -63,8 +63,7 @@ export function useBrowserStats(): { browserStats: BrowserStats | null; loading:
 
         function getNavTiming(): { pageLoadTime: number | null; ttfb: number | null } {
             const nav = performance.getEntriesByType("navigation")[0] as
-                | PerformanceNavigationTiming
-                | undefined;
+                PerformanceNavigationTiming | undefined;
             if (!nav) return { pageLoadTime: null, ttfb: null };
             return {
                 pageLoadTime:
