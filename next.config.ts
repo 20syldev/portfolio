@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
     agentRules: false,
+    experimental: {
+        agentUpgrade: false,
+    },
     output: process.env.NODE_ENV === "production" ? "export" : undefined,
     trailingSlash: true,
     images: {
