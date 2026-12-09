@@ -115,7 +115,9 @@ const techItems = techCategories.flatMap((category) => category.items);
 const formats = techCategories.find((c) => c.name === "Formats")?.items.map((i) => i.name) ?? [];
 
 // Eleven logos and the "Voir tout" tile fill two rows of six, a twelfth adds a printed row
-const logos = favoriteTechs.filter((name) => !formats.includes(name));
+const maxLogos = 11;
+
+const logos = favoriteTechs.filter((name) => !formats.includes(name)).slice(0, maxLogos);
 
 /**
  * Lists the technologies of a category of the /tech page, minus those shown as logos.

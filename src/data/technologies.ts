@@ -17,17 +17,19 @@ export const darkInvertHueIcons = ["YAML", "Lua", "TOML"];
 // Favorites of the moment: they get a golden tooltip and a burst of confetti on hover
 export const favoriteTechs = [
     "TypeScript",
+    "Rust",
+    "Go",
+    "C",
     "Next.js",
     "Node.js",
     "Tailwind CSS",
-    "SQLite",
     "PostgreSQL",
-    "VS Code",
     "Vim",
     "Git",
     "JSON",
     "Linux",
-    "npm",
+    "HAProxy",
+    "Fastify",
 ];
 
 /**
