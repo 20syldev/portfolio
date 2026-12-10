@@ -16,8 +16,8 @@ import { Links } from "@/components/ui/links";
 import { Meta } from "@/components/ui/meta";
 import type { Project } from "@/data/projects";
 import type { ProjectStatus } from "@/hooks/status";
-import { useT } from "@/i18n/provider";
-import { hasProjectContent } from "@/lib/projects";
+import { useLocale, useT } from "@/i18n/provider";
+import { projectPath } from "@/lib/projects";
 
 interface CardDialogProps {
     project: Project | null;
@@ -39,6 +39,7 @@ interface CardDialogProps {
  */
 export function CardDialog({ project, version, status, onOpenChange }: CardDialogProps) {
     const t = useT("home");
+    const locale = useLocale();
 
     return (
         <Dialog open={!!project} onOpenChange={() => onOpenChange(false)}>
@@ -66,9 +67,9 @@ export function CardDialog({ project, version, status, onOpenChange }: CardDialo
                         project={project}
                         className="grid grid-cols-2 gap-2 [&>*:last-child:nth-child(odd)]:col-span-2 pt-4"
                         extra={
-                            hasProjectContent(project.id) && (
+                            project.hasContent && (
                                 <Button size="sm" variant="secondary" asChild>
-                                    <Link href={`/projet/${project.id}`}>
+                                    <Link href={projectPath(project, locale)}>
                                         <BookOpen className="mr-2 h-4 w-4" />
                                         {t("card.more")}
                                     </Link>

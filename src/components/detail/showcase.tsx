@@ -8,6 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Sideways, sidewaysFrame } from "@/components/ui/sideways";
 import type { ContentImage } from "@/data/projects";
+import { useT } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
 interface ShotProps {
@@ -79,6 +80,7 @@ interface FigureProps {
  * @returns The figure with its zoom button and caption
  */
 export function Figure({ image, onOpen, className, eager }: FigureProps) {
+    const t = useT("detail");
     const maxWidth =
         image.height > image.width
             ? Math.round((portraitHeight * image.width) / image.height)
@@ -89,7 +91,7 @@ export function Figure({ image, onOpen, className, eager }: FigureProps) {
             <button
                 type="button"
                 onClick={onOpen}
-                aria-label={`Agrandir : ${image.alt}`}
+                aria-label={t("figure.zoom", { alt: image.alt })}
                 style={{ maxWidth }}
                 className="group relative mx-auto block w-full cursor-zoom-in overflow-hidden rounded-xl border bg-muted"
             >
@@ -123,6 +125,7 @@ interface LightboxProps {
  * @returns The rendered dialog, or nothing without images
  */
 export function Lightbox({ images, index, onIndexChange }: LightboxProps) {
+    const t = useT("detail");
     const [shown, setShown] = useState(0);
     const opener = useRef<HTMLElement | null>(null);
 
@@ -181,7 +184,7 @@ export function Lightbox({ images, index, onIndexChange }: LightboxProps) {
                                 variant="ghost"
                                 size="icon"
                                 onClick={() => step(-1)}
-                                aria-label="Image précédente"
+                                aria-label={t("lightbox.previous")}
                             >
                                 <ChevronLeft className="h-4 w-4" />
                             </Button>
@@ -192,14 +195,14 @@ export function Lightbox({ images, index, onIndexChange }: LightboxProps) {
                                 variant="ghost"
                                 size="icon"
                                 onClick={() => step(1)}
-                                aria-label="Image suivante"
+                                aria-label={t("lightbox.next")}
                             >
                                 <ChevronRight className="h-4 w-4" />
                             </Button>
                         </div>
                     )}
                     <DialogClose
-                        aria-label="Fermer"
+                        aria-label={t("lightbox.close")}
                         className={cn(
                             buttonVariants({ variant: "ghost", size: "icon" }),
                             "shrink-0"

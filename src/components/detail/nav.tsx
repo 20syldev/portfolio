@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useMotionEnabled } from "@/components/utils/motion";
 import { useDragScroll } from "@/hooks/scroll";
 import { useSlide } from "@/hooks/slide";
+import { useT } from "@/i18n/provider";
 import { markAnchor } from "@/lib/anchor";
 import { cn } from "@/lib/utils";
 
@@ -61,6 +62,7 @@ export function DetailNav({
     scrollTo,
     content,
 }: DetailNavProps) {
+    const t = useT("detail");
     const sections = useMemo(() => extractSections(content), [content]);
     const [active, setActive] = useState(sections[0]?.id ?? "");
     const observer = useRef<IntersectionObserver | null>(null);
@@ -222,7 +224,7 @@ export function DetailNav({
         <aside className={cn("w-auto max-w-200 flex-shrink-0 border-r border-border", className)}>
             <nav ref={setSide} className="sticky top-0 p-4 space-y-1">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-                    Sur cette page
+                    {t("nav.title")}
                 </p>
                 {sections.map(({ id, title }) => (
                     <button

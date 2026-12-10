@@ -50,9 +50,9 @@ import { useCursor } from "@/components/utils/cursor";
 import { useFont } from "@/components/utils/font";
 import { useMotion } from "@/components/utils/motion";
 import { docs } from "@/data/docs";
-import { projects } from "@/data/projects";
 import { formatShortcut, getShortcut } from "@/data/shortcuts";
 import { veilles } from "@/data/veille";
+import { useProjects } from "@/hooks/projects";
 import { type ProjectStatus, useStatus } from "@/hooks/status";
 import type { Locale } from "@/i18n/config";
 import { useLocale, usePath, useT } from "@/i18n/provider";
@@ -209,6 +209,7 @@ export function Palette({
     const t = useT("palette");
     const path = usePath();
     const locale = useLocale();
+    const projects = useProjects();
     const pathname = usePathname();
     const { open, setOpen, query, setQuery } = useCommand();
     const [search, setSearch] = React.useState("");
@@ -315,7 +316,10 @@ export function Palette({
         {
             label: t("language.name"),
             icon: Languages,
-            action: () => window.location.assign(localize(pathname, otherLocale)),
+            action: () =>
+                window.location.assign(
+                    localize(pathname, otherLocale, (id) => projects.some((p) => p.id === id))
+                ),
             keywords: words(t("keywords.language")),
         },
     ];

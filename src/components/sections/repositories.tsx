@@ -9,16 +9,14 @@ import { VeilleCard } from "@/components/sections/veille";
 import { ProjectCard } from "@/components/ui/project";
 import { articles } from "@/data/articles";
 import { contributions } from "@/data/contributions";
-import { type Project, projects } from "@/data/projects";
+import type { Project } from "@/data/projects";
 import { veilles } from "@/data/veille";
 import { useApi } from "@/hooks/api";
 import { useCard } from "@/hooks/card";
+import { useProjects } from "@/hooks/projects";
 import { useSmoothScroll } from "@/hooks/scroll";
 import { useStatus } from "@/hooks/status";
 import { usePath, useT } from "@/i18n/provider";
-
-const personalProjects = projects.filter((p) => !p.work);
-const workProjects = projects.filter((p) => p.work);
 
 interface RepositoriesProps {
     initialProjectId?: string;
@@ -38,6 +36,9 @@ export function Repositories({ initialProjectId }: RepositoriesProps) {
     const { scrollRef } = useSmoothScroll<HTMLDivElement>();
     const { versions } = useApi();
     const getProjectStatus = useStatus();
+    const projects = useProjects();
+    const personalProjects = projects.filter((p) => !p.work);
+    const workProjects = projects.filter((p) => p.work);
     const { project: selected, open, close } = useCard(initialProjectId);
     const getVersion = (projectId: string): string | undefined => {
         if (!versions) return undefined;

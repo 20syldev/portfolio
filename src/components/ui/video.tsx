@@ -8,6 +8,7 @@ import { Dialog, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 import { Expand } from "@/components/ui/expand";
 import { Sideways, sidewaysFrame } from "@/components/ui/sideways";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useT } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
 interface VideoProps {
@@ -51,6 +52,7 @@ function fractionAlong(rect: DOMRect, clientX: number, clientY: number): number 
  * @returns The rendered video player with dialog
  */
 export function Video({ src, title, poster, className }: VideoProps) {
+    const t = useT("detail");
     const [open, setOpen] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const [currentTime, setCurrentTime] = useState(0);
@@ -348,7 +350,7 @@ export function Video({ src, title, poster, className }: VideoProps) {
                         "outline-none transition-shadow hover:shadow-lg",
                         className
                     )}
-                    aria-label={`Lire la vidéo: ${title}`}
+                    aria-label={t("video.play", { title })}
                 >
                     <video
                         ref={thumbnailRef}
@@ -414,7 +416,7 @@ export function Video({ src, title, poster, className }: VideoProps) {
                                     "focus-visible:ring-2 focus-visible:ring-white",
                                     showControls ? "opacity-100" : "opacity-0 pointer-events-none"
                                 )}
-                                aria-label="Fermer"
+                                aria-label={t("video.close")}
                             >
                                 <X className="h-4 w-4" />
                             </button>
@@ -435,7 +437,7 @@ export function Video({ src, title, poster, className }: VideoProps) {
                                 onEnded={handleEnded}
                             >
                                 <source src={src} type="video/mp4" />
-                                Votre navigateur ne supporte pas la lecture de vidéos.
+                                {t("video.unsupported")}
                             </video>
 
                             {/* Center pause indicator */}
@@ -490,7 +492,9 @@ export function Video({ src, title, poster, className }: VideoProps) {
                                             togglePlay();
                                         }}
                                         className="p-1.5 hover:bg-white/20 rounded-full transition-colors"
-                                        aria-label={isPlaying ? "Pause" : "Lecture"}
+                                        aria-label={
+                                            isPlaying ? t("video.pause") : t("video.resume")
+                                        }
                                     >
                                         <span className="w-5 h-5 flex items-center justify-center">
                                             {isPlaying ? (
@@ -525,10 +529,10 @@ export function Video({ src, title, poster, className }: VideoProps) {
                                                     className="p-1.5 hover:bg-white/20 rounded-full transition-colors"
                                                     aria-label={
                                                         !hasAudio
-                                                            ? "Pas de son"
+                                                            ? t("video.noAudio")
                                                             : isMuted
-                                                              ? "Activer le son"
-                                                              : "Couper le son"
+                                                              ? t("video.unmute")
+                                                              : t("video.mute")
                                                     }
                                                 >
                                                     {!hasAudio || isMuted || volume === 0 ? (
@@ -546,14 +550,14 @@ export function Video({ src, title, poster, className }: VideoProps) {
                                                     onChange={handleVolumeChange}
                                                     onClick={(e) => e.stopPropagation()}
                                                     className="w-20 h-1 accent-white cursor-pointer"
-                                                    aria-label="Volume"
+                                                    aria-label={t("video.volume")}
                                                     disabled={!hasAudio}
                                                 />
                                             </div>
                                         </TooltipTrigger>
                                         {!hasAudio && (
                                             <TooltipContent>
-                                                <p>Cette vidéo n'a pas de son</p>
+                                                <p>{t("video.noAudioTip")}</p>
                                             </TooltipContent>
                                         )}
                                     </Tooltip>
@@ -569,7 +573,9 @@ export function Video({ src, title, poster, className }: VideoProps) {
                                             sideways && "max-sm:portrait:hidden"
                                         )}
                                         aria-label={
-                                            isFullscreen ? "Quitter le plein écran" : "Plein écran"
+                                            isFullscreen
+                                                ? t("video.exitFullscreen")
+                                                : t("video.fullscreen")
                                         }
                                     >
                                         {isFullscreen ? (

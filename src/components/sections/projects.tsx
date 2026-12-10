@@ -6,9 +6,9 @@ import { useEffect, useState } from "react";
 
 import { CardDialog } from "@/components/dialogs/card";
 import { ProjectCard } from "@/components/ui/project";
-import { projects } from "@/data/projects";
 import { useApi } from "@/hooks/api";
 import { useCard } from "@/hooks/card";
+import { useProjects } from "@/hooks/projects";
 import { useStatus } from "@/hooks/status";
 import { usePath, useT } from "@/i18n/provider";
 import { sortByStatus } from "@/lib/projects";
@@ -82,6 +82,7 @@ export function Projects() {
     const path = usePath();
     const { versions, loading } = useApi();
     const getProjectStatus = useStatus();
+    const projects = useProjects();
     const { project: selected, open, close } = useCard();
     const { cols, count } = useProjectGrid();
 

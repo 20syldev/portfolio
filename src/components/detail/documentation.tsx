@@ -8,9 +8,9 @@ import { Footer } from "@/components/layout/footer";
 import { Nav } from "@/components/layout/nav";
 import { useMotionEnabled } from "@/components/utils/motion";
 import type { ContentImage } from "@/data/projects";
+import { useNav } from "@/hooks/nav";
 import { useSmoothScroll } from "@/hooks/scroll";
 import { markAnchor } from "@/lib/anchor";
-import { tabs, urls } from "@/lib/nav";
 
 interface DocumentationProps {
     header: ReactNode;
@@ -31,6 +31,7 @@ interface DocumentationProps {
 export function Documentation({ header, content, images }: DocumentationProps) {
     const { scrollRef, scrollTo } = useSmoothScroll<HTMLDivElement>();
     const motion = useMotionEnabled();
+    const { tabs, urls } = useNav();
 
     useEffect(() => {
         let cancel: (() => void) | undefined;

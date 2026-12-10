@@ -5,6 +5,7 @@ import { type ComponentPropsWithoutRef, type ReactNode, useRef, useState } from 
 import type { ExtraProps } from "react-markdown";
 
 import { useDragScroll } from "@/hooks/scroll";
+import { useT } from "@/i18n/provider";
 import { linkStyles, linkTint } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
@@ -201,6 +202,7 @@ export const mdxComponents = {
         );
     },
     pre: function Pre({ children, ...props }: ComponentPropsWithoutRef<"pre">) {
+        const t = useT("detail");
         const ref = useRef<HTMLPreElement>(null);
         const [copied, setCopied] = useState(false);
         useDragScroll(ref, false);
@@ -225,7 +227,7 @@ export const mdxComponents = {
                     type="button"
                     onClick={handleCopy}
                     className="absolute top-2 right-2 p-1.5 rounded-md bg-background/80 border border-border text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-foreground transition-all cursor-pointer"
-                    aria-label="Copy code"
+                    aria-label={t("copy")}
                 >
                     {copied ? (
                         <Check className="h-3.5 w-3.5 text-green-500" />

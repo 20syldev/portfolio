@@ -32,12 +32,13 @@ import { Tags } from "@/components/ui/tags";
 import { Tile } from "@/components/ui/tile";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { ParcoursEntry, ParcoursProject, ParcoursWork } from "@/data/parcours";
-import { projects as allProjects } from "@/data/projects";
 import { useApi } from "@/hooks/api";
 import { useParcours } from "@/hooks/parcours";
+import { useProjects } from "@/hooks/projects";
 import { useSmoothScroll } from "@/hooks/scroll";
 import { useStatus } from "@/hooks/status";
-import { usePath, useT } from "@/i18n/provider";
+import { useLocale, usePath, useT } from "@/i18n/provider";
+import { projectPath } from "@/lib/projects";
 
 const iconMap = {
     bot: Bot,
@@ -116,7 +117,8 @@ function ProjectCard({ project }: { project: ParcoursProject }) {
     const t = useT("parcours");
     const Icon = iconMap[project.icon as keyof typeof iconMap] ?? BookOpen;
 
-    const doc = allProjects.find((p) => p.id === project.repo);
+    const locale = useLocale();
+    const doc = useProjects().find((p) => p.id === project.repo);
     const documented = doc !== undefined;
     const tags = doc?.tags ?? project.tags;
     const description = project.description ?? doc?.description;
@@ -173,7 +175,7 @@ function ProjectCard({ project }: { project: ParcoursProject }) {
                     {documented && (
                         <Button asChild variant="outline" size="icon" className="h-8 w-8">
                             <Link
-                                href={`/projet/${project.repo}`}
+                                href={projectPath(doc, locale)}
                                 aria-label={t("card.docs", { name: project.name })}
                             >
                                 <BookOpen className="h-4 w-4" />

@@ -10,7 +10,7 @@ import {
     Poppins,
     Raleway,
 } from "next/font/google";
-import type { ReactNode } from "react";
+import { type ComponentType, Fragment, type ReactNode } from "react";
 import { preconnect } from "react-dom";
 
 import { ThemeProvider } from "@/components/provider";
@@ -97,23 +97,28 @@ interface ShellProps {
     lang: Locale;
     namespaces: Namespace[];
     adaptive?: boolean;
+    wrapper?: ComponentType<{ children: ReactNode }>;
     children: ReactNode;
 }
 
 /**
  * Document shell shared by the root layouts of every language and by the global 404 page.
  * It writes the html and body elements, loads the fonts, and wraps the page in the messages of the
- * namespaces it needs, the theme and the command palette, which read those messages.
+ * namespaces it needs, the theme and the command palette, which read those messages. A layout
+ * can add a provider around all of them: the English one gives the projects their English text,
+ * and it is passed in rather than imported here so that the French pages never load it.
  *
  * @param props - Shell props
  * @param props.lang - Language of the document
  * @param props.namespaces - Message namespaces the whole site reads
  * @param props.adaptive - True when the language is only known in the browser, as on the 404 page
+ * @param props.wrapper - Optional provider around the messages' subtree, for data of one language
  * @param props.children - Page content
  * @returns The rendered document
  */
-export function Shell({ lang, namespaces, adaptive = false, children }: ShellProps) {
+export function Shell({ lang, namespaces, adaptive = false, wrapper, children }: ShellProps) {
     const Provider = adaptive ? AdaptiveMessages : Messages;
+    const Wrapper = wrapper ?? Fragment;
 
     preconnect("https://api.sylvain.sh", { crossOrigin: "anonymous" });
 
@@ -124,14 +129,16 @@ export function Shell({ lang, namespaces, adaptive = false, children }: ShellPro
                 suppressHydrationWarning
             >
                 <Provider locale={lang} namespaces={namespaces}>
-                    <ThemeProvider
-                        attribute="class"
-                        defaultTheme="system"
-                        enableSystem
-                        disableTransitionOnChange
-                    >
-                        <CommandProvider>{children}</CommandProvider>
-                    </ThemeProvider>
+                    <Wrapper>
+                        <ThemeProvider
+                            attribute="class"
+                            defaultTheme="system"
+                            enableSystem
+                            disableTransitionOnChange
+                        >
+                            <CommandProvider>{children}</CommandProvider>
+                        </ThemeProvider>
+                    </Wrapper>
                 </Provider>
             </body>
         </html>

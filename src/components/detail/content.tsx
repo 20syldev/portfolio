@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 
 import { Video } from "@/components/ui/video";
 import type { ContentImage } from "@/data/projects";
+import { useT } from "@/i18n/provider";
 
 import { mdxComponents } from "./mdx";
 import { Figure, Lightbox } from "./showcase";
@@ -28,6 +29,7 @@ interface DetailContentProps {
  * @returns The rendered markdown content
  */
 export function DetailContent({ content, images }: DetailContentProps) {
+    const t = useT("detail");
     const [index, setIndex] = useState<number | null>(null);
 
     const components = useMemo(() => {
@@ -55,7 +57,7 @@ export function DetailContent({ content, images }: DetailContentProps) {
     if (!content) {
         return (
             <div className="flex items-center justify-center h-full text-muted-foreground">
-                Chargement...
+                {t("loading")}
             </div>
         );
     }
