@@ -1,20 +1,19 @@
 import { Eye, Keyboard, MousePointer2, Palette, Search, Sparkles, Type } from "lucide-react";
 
 export type ShortcutConfig = {
-    id: string;
+    id: "cursor" | "font" | "theme" | "motion" | "xray" | "shortcuts" | "command";
     keys: string[];
-    label: string;
     icon: React.ComponentType<{ className?: string }>;
 };
 
 export const shortcuts: ShortcutConfig[] = [
-    { id: "cursor", keys: ["Alt", "C"], label: "Curseur personnalisé", icon: MousePointer2 },
-    { id: "font", keys: ["Alt", "P"], label: "Police de caractères", icon: Type },
-    { id: "theme", keys: ["Alt", "T"], label: "Changer de thème", icon: Palette },
-    { id: "motion", keys: ["Alt", "M"], label: "Animations", icon: Sparkles },
-    { id: "xray", keys: ["Alt", "X"], label: "X-Ray", icon: Eye },
-    { id: "shortcuts", keys: ["Alt", "/"], label: "Raccourcis clavier", icon: Keyboard },
-    { id: "command", keys: ["Ctrl", "K"], label: "Rechercher", icon: Search },
+    { id: "cursor", keys: ["Alt", "C"], icon: MousePointer2 },
+    { id: "font", keys: ["Alt", "P"], icon: Type },
+    { id: "theme", keys: ["Alt", "T"], icon: Palette },
+    { id: "motion", keys: ["Alt", "M"], icon: Sparkles },
+    { id: "xray", keys: ["Alt", "X"], icon: Eye },
+    { id: "shortcuts", keys: ["Alt", "/"], icon: Keyboard },
+    { id: "command", keys: ["Ctrl", "K"], icon: Search },
 ];
 
 /**

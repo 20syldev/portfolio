@@ -1,3 +1,5 @@
+import type { Route } from "@/i18n/routes";
+
 // Year each activity started, as stated on LinkedIn
 const startedIn = { frontend: 2016, backend: 2018 };
 
@@ -11,18 +13,9 @@ function yearsSince(year: number): number {
     return new Date().getFullYear() - year;
 }
 
-// Main profile data (identity, education, experience, links)
+// Main profile data (identity, experience, links), the sentences live in the profile messages
 export const profile = {
     name: "Sylvain L.",
-    title: "Développeur Full-Stack & Web Designer",
-    description: {
-        template: "Je conçois des %s, des %s et des %s en tout genre. Je m'intéresse %s et %s.",
-        variants: [
-            ["sites web", "APIs", "outils", "à la cybersécurité", "à l'IA"],
-            ["outils CLI", "plugins", "jeux", "au réseau", "au hacking"],
-            ["apps", "bots", "scripts", "à la cryptographie", "à l'open source"],
-        ],
-    },
     work: {
         email: "slambert@zenetys.com",
     },
@@ -36,8 +29,6 @@ export const profile = {
         discord: "https://discord.com/users/607163002755481602",
         sponsors: "https://github.com/sponsors/20syldev",
         google: "https://g.dev/20syl",
-        cv: "/cv/",
-        cvPdf: "/CV.pdf",
         email: "contact@sylvain.sh",
     },
     social: {
@@ -47,103 +38,98 @@ export const profile = {
     },
 };
 
-export interface ContactLink {
+interface Contact {
+    id: "mail" | "github" | "cv" | "sponsors" | "linkedin" | "discord";
     icon: string;
     label: string;
     url?: string;
+    route?: Route;
     action?: "copy" | "route";
-    detail?: string;
+}
+
+export interface PageLink {
+    id: "career" | "technologies" | "watch" | "certifications" | "badges" | "completion";
+    icon: string;
+    route: Route;
     counter?: "tech" | "certifications" | "badges" | "completion" | "veille";
 }
 
-// Contact links with icons, labels and optional actions
-export const contacts: ContactLink[] = [
+// Contact links with icons and optional actions, their details live in the contact messages
+export const contacts: Contact[] = [
     {
+        id: "mail",
         icon: "mail",
         label: profile.links.email,
         action: "copy",
-        detail: "Copier mon adresse e-mail",
     },
     {
+        id: "github",
         icon: "github",
         label: profile.social.github,
         url: profile.links.github,
-        detail: "Mes dépôts et mon activité",
     },
     {
+        id: "cv",
         icon: "cv",
         label: "CV",
         action: "route",
-        url: profile.links.cv,
-        detail: "Voir mon CV, téléchargeable en PDF",
+        route: "cv",
     },
     {
+        id: "sponsors",
         icon: "sponsors",
         label: "Sponsors",
         url: profile.links.sponsors,
-        detail: "Soutenir mon travail open source",
     },
     {
+        id: "linkedin",
         icon: "linkedin",
         label: profile.social.linkedin,
         url: profile.links.linkedin,
-        detail: "Mon parcours professionnel",
     },
     {
+        id: "discord",
         icon: "discord",
         label: profile.social.discord,
         url: profile.links.discord,
-        detail: "Me joindre directement",
     },
 ];
 
-// Internal page links displayed in the contact dialog
-export const pageLinks: ContactLink[] = [
+// Internal page links displayed in the contact dialog, their labels live in the contact messages
+export const pageLinks: PageLink[] = [
     {
+        id: "career",
         icon: "graduation",
-        label: "Parcours",
-        url: "/parcours",
-        action: "route",
-        detail: "Écoles, alternance et projets encadrés",
+        route: "career",
     },
     {
+        id: "technologies",
         icon: "wrench",
-        label: "Technologies",
-        url: "/tech",
-        action: "route",
-        detail: "Langages, frameworks et outils du quotidien",
+        route: "technologies",
         counter: "tech",
     },
     {
+        id: "watch",
         icon: "veille",
-        label: "Veille",
-        url: "/veille",
-        action: "route",
-        detail: "Ce que je suis dans l'écosystème",
+        route: "watch",
         counter: "veille",
     },
     {
+        id: "certifications",
         icon: "award",
-        label: "Certifications",
-        url: "/certifications",
-        action: "route",
-        detail: "Certifications obtenues et vérifiables",
+        route: "certifications",
         counter: "certifications",
     },
     {
+        id: "badges",
         icon: "badge",
-        label: "Badges",
-        url: "/badges",
-        action: "route",
-        detail: "Badges du profil Google Developer",
+        route: "badges",
         counter: "badges",
     },
     {
+        id: "completion",
         icon: "check",
-        label: "Complétions",
-        url: "/completion",
-        action: "route",
-        detail: "Modules et parcours terminés",
+        route: "completion",
         counter: "completion",
     },
 ];

@@ -1,21 +1,30 @@
-import { alternance, parcours, type ParcoursEntry } from "./parcours";
+import type { Locale } from "@/i18n/config";
+
+import {
+    alternanceSource,
+    type ParcoursEntry,
+    type ParcoursEntrySource,
+    parcoursSource,
+} from "./parcours";
 import { profile } from "./profile";
 import { favoriteTechs, techCategories } from "./technologies";
 
+type CvExperienceId = "work" | "projects" | "software" | "design" | "art" | "junior";
+
+type CvChipGroupId = "languages" | "design" | "frameworks" | "databases";
+
 /**
- * Experience of the CV. The optional subtitle is the line under the title: roles held, company
- * or context.
+ * Experience of the CV, as the data holds it: the title, the subtitle and the description are the
+ * messages of its id, and the title of the work experience is the company.
  */
-interface CvExperience {
-    title: string;
-    subtitle?: string;
+export interface CvExperience {
+    id: CvExperienceId;
     start: string;
     end?: string;
-    description: string;
 }
 
-export interface CvFormation {
-    title: string;
+interface CvFormation {
+    id: ParcoursEntrySource["id"];
     school: string;
     start: string;
     end: string;
@@ -27,94 +36,53 @@ interface CvSkill {
     icon: string;
 }
 
-const months = new Intl.DateTimeFormat("fr-FR", {
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-});
-
-/**
- * Formats an ISO date as a capitalised short month and year, e.g. "Sept. 2024".
- *
- * @param date - ISO date such as "2024-09-01"
- * @returns The formatted month, or "aujourd'hui" when no date is given
- */
-export function formatMonth(date?: string): string {
-    if (!date) return "aujourd’hui";
-    const label = months.format(new Date(date));
-    return label.charAt(0).toUpperCase() + label.slice(1);
+interface CvChipGroup {
+    id: CvChipGroupId;
+    items: string[];
 }
 
-const latestWork = alternance.find((work) => work.current) ?? alternance[0];
-const firstStart = alternance.map((work) => work.start).sort()[0];
+/**
+ * Address of the PDF of the CV in each language.
+ * scripts/cv.ts prints the CV page of each language to the file named here.
+ */
+export const cvPdf = { fr: "/CV.pdf", en: "/CV-en.pdf" } as const satisfies Record<Locale, string>;
+
+const latestWork = alternanceSource.find((work) => work.current) ?? alternanceSource[0];
+const firstStart = alternanceSource.map((work) => work.start).sort()[0];
 
 // The sheet lays the entries out in two columns, and three rows is what fits one A4 page
 const experiences: CvExperience[] = [
     {
-        title: latestWork.company,
-        subtitle: "Développeur Web, puis Full-Stack, en alternance",
+        id: "work",
         start: firstStart,
         end: latestWork.current ? undefined : latestWork.end,
-        description: "Front-end et back-end, du BTS SIO au Bachelor IPSSI.",
     },
-    {
-        title: "Projets personnels",
-        subtitle: "Développement Full-Stack",
-        start: "2018-09-01",
-        description:
-            "API REST, bases de données, SEO et principes UX. Design web et mobile avec Android Studio (SDK), Node.js et Vue.js.",
-    },
-    {
-        title: "Développeur Logiciels",
-        start: "2020-09-01",
-        description:
-            "Applications mobiles et conception logicielle. Conception de jeux et modding en Java, C++, C# et JavaScript.",
-    },
-    {
-        title: "Designer Web",
-        start: "2020-09-01",
-        end: "2024-08-31",
-        description:
-            "Optimisation SEO, amélioration de l’UX, wireframing. Maquettes avec Figma et Illustrator.",
-    },
-    {
-        title: "Artiste 3D",
-        start: "2019-09-01",
-        end: "2021-08-31",
-        description:
-            "Animations et modèles 3D : Cinema 4D, Substance Painter, Blender, Blockbench.",
-    },
-    {
-        title: "Développeur Web Junior",
-        start: "2016-09-01",
-        end: "2018-08-31",
-        description: "Premiers projets en JavaScript, CSS, HTML, Python et Scratch.",
-    },
+    { id: "projects", start: "2018-09" },
+    { id: "software", start: "2020-09" },
+    { id: "design", start: "2020-09", end: "2024-08" },
+    { id: "art", start: "2019-09", end: "2021-08" },
+    { id: "junior", start: "2016-09", end: "2018-08" },
 ];
 
-// Title and school as written on the CV, by short name in parcours.ts
-const formationLabels: Record<string, { title: string; school: string }> = {
-    "Bachelor CDA": {
-        title: "Bachelor Concepteur Développeur d’Applications",
-        school: "IPSSI, Saint-Quentin-en-Yvelines",
-    },
-    "BTS SIO SLAM": { title: "BTS SIO option SLAM", school: "Ensitech, Montigny-le-Bretonneux" },
+// School and town as written on the CV, by formation id in parcours.ts
+const schools: Record<CvFormation["id"], string> = {
+    ipssi: "IPSSI, Saint-Quentin-en-Yvelines",
+    ensitech: "Ensitech, Montigny-le-Bretonneux",
 };
 
-const formations: CvFormation[] = parcours
-    .filter((entry) => formationLabels[entry.short])
-    .map((entry) => ({
-        ...formationLabels[entry.short],
-        start: entry.start,
-        end: entry.end,
-        status: entry.status,
-    }));
+const formations: CvFormation[] = parcoursSource.map((entry) => ({
+    id: entry.id,
+    school: schools[entry.id],
+    start: entry.start,
+    end: entry.end,
+    status: entry.status,
+}));
 
 const techItems = techCategories.flatMap((category) => category.items);
 
-const formats = techCategories.find((c) => c.name === "Formats")?.items.map((i) => i.name) ?? [];
+const formats = techCategories.find((c) => c.id === "formats")?.items.map((i) => i.name) ?? [];
 
-// Eleven logos and the "Voir tout" tile fill two rows of six, a twelfth adds a printed row
+// Eleven logos and the "See all" tile fill two rows of six, a twelfth adds a printed row
 const maxLogos = 11;
 
 const logos = favoriteTechs.filter((name) => !formats.includes(name)).slice(0, maxLogos);
@@ -122,12 +90,12 @@ const logos = favoriteTechs.filter((name) => !formats.includes(name)).slice(0, m
 /**
  * Lists the technologies of a category of the /tech page, minus those shown as logos.
  *
- * @param name - Category name in technologies.ts
+ * @param id - Category id in technologies.ts
  * @param order - Names to put first, in this order (the others follow in the /tech order)
  * @returns Names of the category without the logo ones, empty when the category does not exist
  */
-function chipsOf(name: string, order: string[] = []): string[] {
-    const category = techCategories.find((c) => c.name === name);
+function chipsOf(id: (typeof techCategories)[number]["id"], order: string[] = []): string[] {
+    const category = techCategories.find((c) => c.id === id);
     const rank = (n: string) => (order.includes(n) ? order.indexOf(n) : order.length);
 
     return (category?.items ?? [])
@@ -155,12 +123,11 @@ const designTools = ["Figma", "Illustrator"];
 // Dates, statuses and skill lists come from the site data, so the CV cannot drift from it
 export const cv = {
     name: "Sylvain Lambert",
-    title: "Développeur Web Full-Stack",
+    company: latestWork.company,
     site: "sylvain.sh",
     email: profile.links.email,
     linkedin: profile.links.linkedin,
-    licence: "Permis B",
-    summary: `Développeur depuis ${profile.experience.backend}, à la croisée du code et du design : du wireframe à l’API REST, je conçois des produits web et mobiles.`,
+    years: profile.experience.backend,
     experiences,
     formations,
     skills: {
@@ -173,9 +140,9 @@ export const cv = {
         more: techItems.filter((item) => !logos.includes(item.name)).length,
         chips: [
             [
-                { label: "Langages", items: chipsOf("Langages") },
+                { id: "languages", items: chipsOf("languages") },
                 {
-                    label: "Design",
+                    id: "design",
                     items: [
                         "UX / UI",
                         "Wireframing",
@@ -186,13 +153,9 @@ export const cv = {
                 },
             ],
             [
-                { label: "Frameworks", items: chipsOf("Frameworks", frameworkOrder) },
-                { label: "Bases de données", items: chipsOf("Bases de données") },
+                { id: "frameworks", items: chipsOf("frameworks", frameworkOrder) },
+                { id: "databases", items: chipsOf("databases") },
             ],
-        ],
+        ] satisfies CvChipGroup[][],
     },
-    languages: "Français, anglais, espagnol",
 };
-
-// Short name only: the full name stays on the sheet
-export const cvTitle = `CV - ${profile.name} - ${cv.title}`;

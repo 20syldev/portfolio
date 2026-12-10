@@ -53,10 +53,30 @@ export function spokenName(name: string): string {
     return name.replace(/\+/g, " plus").replace(/#/g, " sharp");
 }
 
+interface Technology {
+    name: string;
+    icon: string;
+    url: string;
+}
+
+// Names of the categories live in the home messages, under "category.<id>"
+interface TechCategory {
+    id:
+        | "languages"
+        | "frameworks"
+        | "devops"
+        | "tools"
+        | "formats"
+        | "design"
+        | "databases"
+        | "systems";
+    items: Technology[];
+}
+
 // Categorized tech stack displayed on the /technologies page
-export const techCategories = [
+export const techCategories: TechCategory[] = [
     {
-        name: "Langages",
+        id: "languages",
         items: [
             {
                 name: "TypeScript",
@@ -104,7 +124,7 @@ export const techCategories = [
         ],
     },
     {
-        name: "Frameworks",
+        id: "frameworks",
         items: [
             { name: "Next.js", icon: "/icons/tech/nextjs.svg", url: "https://nextjs.org" },
             { name: "React", icon: "/icons/tech/react.svg", url: "https://react.dev" },
@@ -129,7 +149,7 @@ export const techCategories = [
         ],
     },
     {
-        name: "DevOps & Infra",
+        id: "devops",
         items: [
             { name: "Git", icon: "/icons/tech/git.svg", url: "https://git-scm.com" },
             { name: "GitHub", icon: "/icons/tech/github.svg", url: "https://github.com" },
@@ -145,7 +165,7 @@ export const techCategories = [
         ],
     },
     {
-        name: "Outils & IDE",
+        id: "tools",
         items: [
             {
                 name: "VS Code",
@@ -165,7 +185,7 @@ export const techCategories = [
         ],
     },
     {
-        name: "Formats",
+        id: "formats",
         items: [
             { name: "JSON", icon: "/icons/tech/json.svg", url: "https://www.json.org" },
             {
@@ -178,7 +198,7 @@ export const techCategories = [
         ],
     },
     {
-        name: "Design & 3D",
+        id: "design",
         items: [
             { name: "Figma", icon: "/icons/tech/figma.svg", url: "https://www.figma.com" },
             { name: "Blender", icon: "/icons/tech/blender.svg", url: "https://www.blender.org" },
@@ -192,7 +212,7 @@ export const techCategories = [
         ],
     },
     {
-        name: "Bases de données",
+        id: "databases",
         items: [
             {
                 name: "PostgreSQL",
@@ -215,7 +235,7 @@ export const techCategories = [
         ],
     },
     {
-        name: "Systèmes",
+        id: "systems",
         items: [
             { name: "Linux", icon: "/icons/tech/linux.svg", url: "https://www.kernel.org" },
             { name: "Linux Mint", icon: "/icons/tech/linuxmint.svg", url: "https://linuxmint.com" },
