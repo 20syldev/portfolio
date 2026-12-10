@@ -14,6 +14,7 @@ import { useHide } from "@/hooks/hide";
 import { useHover } from "@/hooks/hover";
 import { useRefraction } from "@/hooks/refraction";
 import { useSolid } from "@/hooks/solid";
+import { usePath, useT } from "@/i18n/provider";
 
 interface NavProps {
     currentTab: number;
@@ -37,6 +38,8 @@ interface NavProps {
  */
 export function Nav({ currentTab, tabs, onTabChange, links }: NavProps) {
     const isHome = currentTab === 0;
+    const t = useT("nav");
+    const path = usePath();
     const { setDialogOpen } = useFont();
     const animate = useFirstVisit();
     const headerRef = useRef<HTMLElement>(null);
@@ -72,7 +75,7 @@ export function Nav({ currentTab, tabs, onTabChange, links }: NavProps) {
                 >
                     <div className="min-w-0 overflow-hidden">
                         <Link
-                            href={links?.[0] ?? "/"}
+                            href={links?.[0] ?? path("home")}
                             onClick={
                                 onTabChange
                                     ? (e) => {
@@ -93,7 +96,7 @@ export function Nav({ currentTab, tabs, onTabChange, links }: NavProps) {
                 </div>
 
                 <nav
-                    aria-label="Navigation principale"
+                    aria-label={t("label")}
                     className="grid grid-flow-col auto-cols-fr items-center gap-1"
                 >
                     {tabs.map((tab, index) => {

@@ -17,7 +17,7 @@ import { ThemeProvider } from "@/components/provider";
 import { CommandProvider } from "@/components/utils/command";
 import type { Namespace } from "@/i18n/catalog";
 import type { Locale } from "@/i18n/config";
-import { Messages } from "@/i18n/messages";
+import { AdaptiveMessages, Messages } from "@/i18n/messages";
 
 const outfit = Outfit({
     variable: "--font-outfit",
@@ -96,21 +96,25 @@ const fira = Fira_Code({
 interface ShellProps {
     lang: Locale;
     namespaces: Namespace[];
+    adaptive?: boolean;
     children: ReactNode;
 }
 
 /**
  * Document shell shared by the root layouts of every language and by the global 404 page.
- * It writes the html and body elements, loads the fonts, and wraps the page in the theme, the
- * command palette and the messages of the namespaces it needs.
+ * It writes the html and body elements, loads the fonts, and wraps the page in the messages of the
+ * namespaces it needs, the theme and the command palette, which read those messages.
  *
  * @param props - Shell props
  * @param props.lang - Language of the document
  * @param props.namespaces - Message namespaces the whole site reads
+ * @param props.adaptive - True when the language is only known in the browser, as on the 404 page
  * @param props.children - Page content
  * @returns The rendered document
  */
-export function Shell({ lang, namespaces, children }: ShellProps) {
+export function Shell({ lang, namespaces, adaptive = false, children }: ShellProps) {
+    const Provider = adaptive ? AdaptiveMessages : Messages;
+
     preconnect("https://api.sylvain.sh", { crossOrigin: "anonymous" });
 
     return (
@@ -119,18 +123,16 @@ export function Shell({ lang, namespaces, children }: ShellProps) {
                 className={`${outfit.variable} ${inter.variable} ${lexend.variable} ${montserrat.variable} ${raleway.variable} ${dm.variable} ${jakarta.variable} ${poppins.variable} ${fredoka.variable} ${fira.variable} font-sans antialiased`}
                 suppressHydrationWarning
             >
-                <ThemeProvider
-                    attribute="class"
-                    defaultTheme="system"
-                    enableSystem
-                    disableTransitionOnChange
-                >
-                    <CommandProvider>
-                        <Messages locale={lang} namespaces={namespaces}>
-                            {children}
-                        </Messages>
-                    </CommandProvider>
-                </ThemeProvider>
+                <Provider locale={lang} namespaces={namespaces}>
+                    <ThemeProvider
+                        attribute="class"
+                        defaultTheme="system"
+                        enableSystem
+                        disableTransitionOnChange
+                    >
+                        <CommandProvider>{children}</CommandProvider>
+                    </ThemeProvider>
+                </Provider>
             </body>
         </html>
     );

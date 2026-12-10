@@ -2,12 +2,14 @@
 
 import { Dot, Github, Linkedin, UserRound } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import * as React from "react";
 
 import { LazyContactDialog } from "@/components/dialogs/lazy";
 import { Button } from "@/components/ui/button";
 import { profile } from "@/data/profile";
-import { usePath, useT } from "@/i18n/provider";
+import { useLocale, usePath, useT } from "@/i18n/provider";
+import { localize } from "@/i18n/routes";
 
 /**
  * Site footer.
@@ -28,6 +30,9 @@ import { usePath, useT } from "@/i18n/provider";
 export function Footer() {
     const t = useT("footer");
     const path = usePath();
+    const locale = useLocale();
+    const pathname = usePathname();
+    const other = locale === "fr" ? "en" : "fr";
     const currentYear = new Date().getFullYear();
     const [contactOpen, setContactOpen] = React.useState(false);
 
@@ -68,6 +73,16 @@ export function Footer() {
                                 className="transition-colors hover:text-foreground"
                             >
                                 {t("status")}
+                            </a>
+                            <Dot className="h-3 w-3 text-muted-foreground inline" />
+                            <a
+                                href={localize(pathname, other)}
+                                lang={other}
+                                hrefLang={other}
+                                title={t("languageTitle")}
+                                className="transition-colors hover:text-foreground"
+                            >
+                                {t("language")}
                             </a>
                         </p>
                     </div>
