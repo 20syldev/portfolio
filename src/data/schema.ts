@@ -1,6 +1,7 @@
 import { profile } from "@/data/profile";
+import { formatYears } from "@/i18n/date";
 
-export const experience = `Développeur Front-end depuis ${profile.experience.frontend} et Back-end depuis ${profile.experience.backend}.`;
+export const experience = `Développeur Front-end depuis ${formatYears(profile.experience.frontend, "fr")} et Back-end depuis ${formatYears(profile.experience.backend, "fr")}.`;
 
 export const siteDescription = `${experience} Portfolio présentant mes projets et compétences.`;
 

@@ -2,13 +2,13 @@
 const startedIn = { frontend: 2016, backend: 2018 };
 
 /**
- * Formats the number of years elapsed between a given year and the current one.
+ * Counts the years elapsed between a given year and the current one.
  *
  * @param year - Year the activity started
- * @returns The duration in French, e.g. "10 ans"
+ * @returns The number of years, which each language writes in its own words
  */
-function yearsSince(year: number): string {
-    return `${new Date().getFullYear() - year} ans`;
+function yearsSince(year: number): number {
+    return new Date().getFullYear() - year;
 }
 
 // Main profile data (identity, education, experience, links)
