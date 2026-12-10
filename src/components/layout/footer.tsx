@@ -7,6 +7,7 @@ import * as React from "react";
 import { LazyContactDialog } from "@/components/dialogs/lazy";
 import { Button } from "@/components/ui/button";
 import { profile } from "@/data/profile";
+import { usePath, useT } from "@/i18n/provider";
 
 /**
  * Site footer.
@@ -25,6 +26,8 @@ import { profile } from "@/data/profile";
  * @returns The rendered footer
  */
 export function Footer() {
+    const t = useT("footer");
+    const path = usePath();
     const currentYear = new Date().getFullYear();
     const [contactOpen, setContactOpen] = React.useState(false);
 
@@ -35,24 +38,27 @@ export function Footer() {
                     <div className="flex flex-col items-center gap-1 md:items-start">
                         <p className="text-sm text-muted-foreground">
                             &copy; {currentYear}
-                            <Link href="/" className="transition-colors hover:text-foreground ml-1">
+                            <Link
+                                href={path("home")}
+                                className="transition-colors hover:text-foreground ml-1"
+                            >
                                 sylvain.sh
                             </Link>
-                            . Tous droits réservés.
+                            . {t("rights")}
                         </p>
                         <p className="text-xs text-muted-foreground">
                             <Link
-                                href="/mentions/"
+                                href={path("legal")}
                                 className="transition-colors hover:text-foreground"
                             >
-                                Mentions légales
+                                {t("legal")}
                             </Link>
                             <Dot className="h-3 w-3 text-muted-foreground inline" />
                             <Link
-                                href="/confidentialite/"
+                                href={path("privacy")}
                                 className="transition-colors hover:text-foreground"
                             >
-                                Confidentialité
+                                {t("privacy")}
                             </Link>
                             <Dot className="h-3 w-3 text-muted-foreground inline" />
                             <a
@@ -61,7 +67,7 @@ export function Footer() {
                                 rel="noopener noreferrer"
                                 className="transition-colors hover:text-foreground"
                             >
-                                Statut
+                                {t("status")}
                             </a>
                         </p>
                     </div>
@@ -74,7 +80,7 @@ export function Footer() {
                         >
                             <a
                                 href={profile.links.github}
-                                aria-label="Profil GitHub"
+                                aria-label={t("github")}
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
@@ -100,7 +106,7 @@ export function Footer() {
                             variant="ghost"
                             size="icon-sm"
                             onClick={() => setContactOpen(true)}
-                            aria-label="Me contacter"
+                            aria-label={t("contact")}
                             className="text-muted-foreground hover:text-foreground"
                         >
                             <UserRound className="h-5 w-5" />
