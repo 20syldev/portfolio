@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 
+import { Redirect } from "@/components/utils/redirect";
 import { getRedirectTitle, redirects } from "@/data/redirects";
+import { redirectMetadata, resolveTarget } from "@/lib/redirect";
 
 export const dynamicParams = false;
 
@@ -23,15 +24,11 @@ export async function generateStaticParams() {
  *
  * @param props - Page props
  * @param props.params - Dynamic route parameters containing the slug
- * @returns Page metadata with redirect title
+ * @returns Page metadata with redirect title, canonical address and indexing rules
  */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
-    const target = redirects[slug];
-    return {
-        title: `Redirection vers ${getRedirectTitle(slug)}...`,
-        ...(target.startsWith("/") && { alternates: { canonical: `${target}/` } }),
-    };
+    return redirectMetadata(getRedirectTitle(slug), redirects[slug]);
 }
 
 /**
@@ -39,9 +36,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  *
  * @param props - Page props
  * @param props.params - Dynamic route parameters containing the slug
- * @returns Never renders, redirects immediately
+ * @returns The redirection notice, whose meta refresh forwards to the target
  */
 export default async function RedirectPage({ params }: Props) {
     const { slug } = await params;
-    redirect(redirects[slug]);
+    return <Redirect to={resolveTarget(redirects[slug])} name={getRedirectTitle(slug)} />;
 }

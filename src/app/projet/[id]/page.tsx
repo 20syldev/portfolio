@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
+import { Redirect } from "@/components/utils/redirect";
 import { projects } from "@/data/projects";
 import { renamedProjects } from "@/data/redirects";
 import { getProjectContent, getProjectImages } from "@/lib/content";
 import { getProject } from "@/lib/projects";
+import { redirectMetadata } from "@/lib/redirect";
 
 import { Doc } from "./doc";
 
@@ -30,7 +32,7 @@ export async function generateStaticParams() {
 
 /**
  * Generates metadata for the project documentation page.
- * A former ID of a renamed project only gets a placeholder title, as its page redirects.
+ * A former ID of a renamed project gets the redirection metadata of the page that replaced it.
  *
  * @param props - Page props
  * @param props.params - Dynamic route parameters containing the project ID
@@ -41,10 +43,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const project = getProject(id);
 
     if (renamedProjects[id]) {
-        return {
-            title: "Redirection...",
-            alternates: { canonical: `/projet/${renamedProjects[id]}/` },
-        };
+        const current = renamedProjects[id];
+        return redirectMetadata(getProject(current)?.name ?? current, `/projet/${current}/`);
     }
 
     if (!project) {
@@ -73,7 +73,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function Page({ params }: Props) {
     const { id } = await params;
-    if (renamedProjects[id]) redirect(`/projet/${renamedProjects[id]}`);
+    const current = renamedProjects[id];
+    if (current) {
+        return <Redirect to={`/projet/${current}/`} name={getProject(current)?.name ?? current} />;
+    }
 
     const project = getProject(id);
     const content = getProjectContent(id);
