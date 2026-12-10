@@ -5,6 +5,7 @@ import { StatusBadge } from "@/components/ui/status";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Project } from "@/data/projects";
 import { type ProjectStatus } from "@/hooks/status";
+import { useT } from "@/i18n/provider";
 
 type ProjectLike = Pick<Project, "name" | "archived" | "paused" | "github" | "npm">;
 
@@ -25,13 +26,15 @@ interface MetaProps {
  * @returns The rendered metadata badges
  */
 export function Meta({ version, status, project }: MetaProps) {
+    const t = useT("projects");
+
     return (
         <div className="flex items-center gap-1">
             {version &&
                 (project?.npm || project?.github ? (
                     <a
                         href={project?.npm ?? `${project.github}/releases/latest`}
-                        aria-label={`Version ${version} de ${project.name}`}
+                        aria-label={t("meta.version", { version, name: project.name })}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex"
@@ -74,6 +77,7 @@ interface MetaBadgesProps {
  * @returns The rendered badges, or null if project has no flags
  */
 export function MetaBadges({ project, variant = "full" }: MetaBadgesProps) {
+    const t = useT("projects");
     if (!project?.archived && !project?.paused) return null;
 
     const { archived, paused } = project;
@@ -88,7 +92,7 @@ export function MetaBadges({ project, variant = "full" }: MetaBadgesProps) {
                                 <Archive className="h-3 w-3" />
                             </Badge>
                         </TooltipTrigger>
-                        <TooltipContent>Ce projet n'est plus maintenu</TooltipContent>
+                        <TooltipContent>{t("meta.archived.tooltip")}</TooltipContent>
                     </Tooltip>
                 )}
                 {paused && (
@@ -98,7 +102,7 @@ export function MetaBadges({ project, variant = "full" }: MetaBadgesProps) {
                                 <Clock className="h-3 w-3" />
                             </Badge>
                         </TooltipTrigger>
-                        <TooltipContent>Travail en pause</TooltipContent>
+                        <TooltipContent>{t("meta.paused.tooltip")}</TooltipContent>
                     </Tooltip>
                 )}
             </div>
@@ -110,7 +114,7 @@ export function MetaBadges({ project, variant = "full" }: MetaBadgesProps) {
             {archived && (
                 <Badge variant="secondary" className="text-xs gap-1">
                     <Archive className="h-2.5 w-2.5" />
-                    Archivé
+                    {t("meta.archived")}
                 </Badge>
             )}
             {paused && (
@@ -120,7 +124,7 @@ export function MetaBadges({ project, variant = "full" }: MetaBadgesProps) {
                     className="text-xs bg-amber-500/10 gap-1"
                 >
                     <Clock className="h-2.5 w-2.5" />
-                    En pause
+                    {t("meta.paused")}
                 </Badge>
             )}
         </>

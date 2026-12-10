@@ -5,6 +5,7 @@ import { XIcon } from "lucide-react";
 import * as React from "react";
 
 import { useModalMark } from "@/hooks/modal";
+import { useT } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
 /**
@@ -95,6 +96,8 @@ function DialogContent({
     showCloseButton?: boolean;
     autoFocusClose?: boolean;
 }) {
+    const t = useT("common");
+
     return (
         <DialogPortal data-slot="dialog-portal">
             <DialogOverlay />
@@ -121,7 +124,7 @@ function DialogContent({
                         className="absolute top-4.5 right-4.5 inline-flex size-8.5 items-center justify-center outline-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
                     >
                         <XIcon />
-                        <span className="sr-only">Close</span>
+                        <span className="sr-only">{t("dialog.close")}</span>
                     </DialogPrimitive.Close>
                 )}
             </DialogPrimitive.Content>

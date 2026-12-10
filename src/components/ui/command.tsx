@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { useSmoothScroll } from "@/hooks/scroll";
 import { useSlide } from "@/hooks/slide";
+import { useT } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
 /**
@@ -41,8 +42,8 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
  * @returns The rendered command dialog
  */
 function CommandDialog({
-    title = "Command Palette",
-    description = "Search for a command to run...",
+    title,
+    description,
     children,
     className,
     showCloseButton = true,
@@ -55,6 +56,8 @@ function CommandDialog({
     showCloseButton?: boolean;
     filter?: (value: string, search: string, keywords?: string[]) => number;
 }) {
+    const t = useT("common");
+
     return (
         <Dialog {...props}>
             <DialogContent
@@ -67,8 +70,8 @@ function CommandDialog({
                 showCloseButton={showCloseButton}
             >
                 <DialogHeader className="sr-only">
-                    <DialogTitle>{title}</DialogTitle>
-                    <DialogDescription>{description}</DialogDescription>
+                    <DialogTitle>{title ?? t("command.title")}</DialogTitle>
+                    <DialogDescription>{description ?? t("command.description")}</DialogDescription>
                 </DialogHeader>
                 <Command
                     filter={filter}

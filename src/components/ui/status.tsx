@@ -2,6 +2,7 @@ import { Construction, RefreshCw, Sparkles, Wrench } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { type ProjectStatus } from "@/hooks/status";
+import { useT } from "@/i18n/provider";
 
 export type { ProjectStatus };
 
@@ -13,23 +14,11 @@ interface StatusBadgeProps {
     variant?: "absolute" | "inline";
 }
 
-const config = {
-    new: {
-        label: "Nouveau",
-        icon: Sparkles,
-    },
-    patched: {
-        label: "Patché",
-        icon: Wrench,
-    },
-    updated: {
-        label: "Mis à jour",
-        icon: RefreshCw,
-    },
-    wip: {
-        label: "En cours",
-        icon: Construction,
-    },
+const icons = {
+    new: Sparkles,
+    patched: Wrench,
+    updated: RefreshCw,
+    wip: Construction,
 };
 
 /**
@@ -44,23 +33,24 @@ const config = {
  * @returns The rendered status badge, or null if no status
  */
 export function StatusBadge({ status, github, npm, name, variant = "absolute" }: StatusBadgeProps) {
+    const t = useT("projects");
     if (!status) return null;
 
-    const cfg = config[status];
-    const Icon = cfg.icon;
+    const Icon = icons[status];
+    const label = t(`status.${status}`);
     const href = npm ?? (github ? `${github}/releases/latest` : undefined);
 
     const badge = (
         <Badge data-status={status} className="gap-2 text-xs h-5 border-0">
             <Icon className="h-3 w-3" />
-            {cfg.label}
+            {label}
         </Badge>
     );
 
     const linked = href ? (
         <a
             href={href}
-            aria-label={name ? `${cfg.label} : ${name}` : undefined}
+            aria-label={name ? t("status.link", { status: label, name }) : undefined}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex"

@@ -7,6 +7,7 @@ import { Tile } from "@/components/ui/tile";
 import { type Project } from "@/data/projects";
 import { useApi } from "@/hooks/api";
 import { useStatus } from "@/hooks/status";
+import { useT } from "@/i18n/provider";
 
 interface ProjectCardProps {
     project: Project;
@@ -23,6 +24,7 @@ interface ProjectCardProps {
  * @returns The rendered project card
  */
 export function ProjectCard({ project, onOpen }: ProjectCardProps) {
+    const t = useT("projects");
     const { versions, loading } = useApi();
     const status = useStatus()(project.id);
     const version = versions?.[project.id];
@@ -59,7 +61,7 @@ export function ProjectCard({ project, onOpen }: ProjectCardProps) {
                             href ? (
                                 <a
                                     href={href}
-                                    aria-label={`Version ${version} de ${project.name}`}
+                                    aria-label={t("meta.version", { version, name: project.name })}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onClick={(e) => e.stopPropagation()}

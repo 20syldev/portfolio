@@ -3,6 +3,7 @@
 import { type MouseEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useT } from "@/i18n/provider";
 import { popConfetti } from "@/lib/confetti";
 
 // How long a tip opened by touch stays up before closing by itself (ms)
@@ -32,6 +33,7 @@ interface FavoriteTipProps {
  * @returns The rendered link with its tooltip
  */
 export function FavoriteTip({ name, href, className, label, children }: FavoriteTipProps) {
+    const t = useT("common");
     const anchorRef = useRef<HTMLAnchorElement>(null);
     const pointerType = useRef("mouse");
     const byTouch = useRef(false);
@@ -108,9 +110,7 @@ export function FavoriteTip({ name, href, className, label, children }: Favorite
                 className="favorite-tip flex flex-col items-center gap-0.5 font-semibold"
             >
                 <span>{name}</span>
-                {touch && (
-                    <span className="text-[10px] opacity-70">Touchez à nouveau pour ouvrir</span>
-                )}
+                {touch && <span className="text-[10px] opacity-70">{t("favorite.touch")}</span>}
             </TooltipContent>
         </Tooltip>
     );

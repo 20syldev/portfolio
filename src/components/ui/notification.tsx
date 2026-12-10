@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import * as React from "react";
 
+import { useT } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
 interface NotificationProps {
@@ -21,6 +22,7 @@ interface NotificationProps {
  * @param props.isHiding - Whether the notification is being hidden externally (default: false)
  */
 export function Notification({ children, onDismiss, isHiding = false }: NotificationProps) {
+    const t = useT("common");
     const [hiding, setHiding] = React.useState(false);
 
     const handleDismiss = () => {
@@ -44,7 +46,7 @@ export function Notification({ children, onDismiss, isHiding = false }: Notifica
                     onClick={handleDismiss}
                     data-slot="notification-close"
                     className="-mt-1 -mr-1 flex size-7 shrink-0 items-center justify-center rounded-full leading-none"
-                    aria-label="Fermer"
+                    aria-label={t("close")}
                 >
                     <X className="size-3.25" />
                 </button>

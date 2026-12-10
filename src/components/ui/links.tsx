@@ -4,6 +4,7 @@ import React from "react";
 
 import { Button } from "@/components/ui/button";
 import type { Project } from "@/data/projects";
+import { useT } from "@/i18n/provider";
 
 interface LinksProps {
     project: Project;
@@ -21,6 +22,8 @@ interface LinksProps {
  * @returns The rendered link buttons
  */
 export function Links({ project, className, extra }: LinksProps) {
+    const t = useT("projects");
+
     return (
         <div className={className ?? "flex flex-wrap gap-2"}>
             {project.github && (
@@ -35,7 +38,7 @@ export function Links({ project, className, extra }: LinksProps) {
                 <Button asChild size="sm" variant="default">
                     <a href={project.demo} target="_blank" rel="noopener noreferrer">
                         <ExternalLink className="mr-2 h-4 w-4" />
-                        Démo
+                        {t("links.demo")}
                     </a>
                 </Button>
             )}
@@ -43,7 +46,7 @@ export function Links({ project, className, extra }: LinksProps) {
                 <Button asChild size="sm" variant="outline">
                     <a href={project.article} target="_blank" rel="noopener noreferrer">
                         <Newspaper className="mr-2 h-4 w-4" />
-                        Article
+                        {t("links.article")}
                     </a>
                 </Button>
             )}
@@ -67,7 +70,7 @@ export function Links({ project, className, extra }: LinksProps) {
                 <Button asChild size="sm" variant="default">
                     <Link href={`/help/${project.docs}`}>
                         <BookCheck className="mr-2 h-4 w-4" />
-                        Guide complet
+                        {t("links.docs")}
                     </Link>
                 </Button>
             )}

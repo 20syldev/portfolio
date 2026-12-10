@@ -19,6 +19,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Certification, CertificationCategory } from "@/data/achievements";
 import { useDragScroll } from "@/hooks/scroll";
+import { formatDay } from "@/i18n/date";
+import { useLocale, useT } from "@/i18n/provider";
 
 interface RelatedPage {
     label: string;
@@ -82,6 +84,9 @@ const tooltipSize = 220;
  * @returns The rendered tooltip content
  */
 export function GalleryTooltipContent({ cert }: { cert: Certification }) {
+    const t = useT("achievements");
+    const locale = useLocale();
+
     return (
         <TooltipContent side="top" data-variant="card" className="w-[250px]">
             <div className="flex flex-col items-center gap-3 p-4">
@@ -104,7 +109,9 @@ export function GalleryTooltipContent({ cert }: { cert: Certification }) {
                     <p className="font-medium text-sm leading-tight">{cert.name}</p>
                     <p className="text-xs text-muted-foreground">{providerLabels[cert.provider]}</p>
                     {cert.date && (
-                        <p className="text-xs text-muted-foreground">Obtenu le {cert.date}</p>
+                        <p className="text-xs text-muted-foreground">
+                            {t("gallery.obtained", { date: formatDay(cert.date, locale) })}
+                        </p>
                     )}
                     {cert.level && (
                         <Badge variant="outline" className="text-[10px] py-0">
@@ -113,10 +120,10 @@ export function GalleryTooltipContent({ cert }: { cert: Certification }) {
                     )}
                     {cert.type && (
                         <Badge
-                            variant={cert.type === "Examen" ? "default" : "outline"}
+                            variant={cert.type === "exam" ? "default" : "outline"}
                             className="text-[10px] py-0"
                         >
-                            {cert.type}
+                            {t(`type.${cert.type}`)}
                         </Badge>
                     )}
                 </div>
@@ -155,7 +162,9 @@ function BadgeItem({
     onLoad: (e: React.SyntheticEvent<HTMLImageElement>) => void;
     labelClass?: string;
 }) {
+    const t = useT("achievements");
     const rounding = badgeRounding(item);
+
     return (
         <>
             <div className="relative" style={containerStyle(item, ratio, size)}>
@@ -186,10 +195,10 @@ function BadgeItem({
             )}
             {item.type && (
                 <Badge
-                    variant={item.type === "Examen" ? "default" : "outline"}
+                    variant={item.type === "exam" ? "default" : "outline"}
                     className="text-[10px] py-0"
                 >
-                    {item.type}
+                    {t(`type.${item.type}`)}
                 </Badge>
             )}
         </>
@@ -214,6 +223,7 @@ export function Gallery({
     backHref = "/",
     relatedPages,
 }: GalleryProps) {
+    const t = useT("achievements");
     const [currentCategory, setCurrentCategory] = useState(0);
     const [relatedOpen, setRelatedOpen] = useState(false);
     const [loaded, setLoaded] = useState<Set<string>>(new Set());
@@ -281,7 +291,7 @@ export function Gallery({
                         asChild
                         className="text-muted-foreground hover:text-foreground transition-colors"
                     >
-                        <Link href={backHref} aria-label="Retour">
+                        <Link href={backHref} aria-label={t("gallery.back")}>
                             <ArrowLeft className="h-4 w-4" />
                         </Link>
                     </Button>
@@ -298,8 +308,10 @@ export function Gallery({
                             <Dialog open={relatedOpen} onOpenChange={setRelatedOpen}>
                                 <DialogContent className="sm:max-w-sm">
                                     <DialogHeader>
-                                        <DialogTitle>Voir aussi</DialogTitle>
-                                        <DialogDescription>Autres galeries</DialogDescription>
+                                        <DialogTitle>{t("gallery.related.title")}</DialogTitle>
+                                        <DialogDescription>
+                                            {t("gallery.related.description")}
+                                        </DialogDescription>
                                     </DialogHeader>
                                     <div className="flex flex-col gap-2">
                                         {relatedPages.map((page) => (
@@ -399,7 +411,7 @@ export function Gallery({
                         {categories.map((_, index) => (
                             <PagerDot
                                 key={index}
-                                label={`Catégorie ${index + 1}`}
+                                label={t("gallery.category", { number: index + 1 })}
                                 onClick={() =>
                                     scrollRef.current?.scrollTo({
                                         left: index * (scrollRef.current?.offsetWidth || 0),
