@@ -9,6 +9,13 @@ const website = {
     "@id": "https://sylvain.sh/#website",
     url: "https://sylvain.sh/",
     name: "Sylvain L.",
+    alternateName: [
+        "Sylvain L. - Portfolio",
+        "Sylvain L. - Développeur Full-Stack",
+        "20syldev",
+        "Portfolio de Sylvain L.",
+        "20syl",
+    ],
     description: siteDescription,
     inLanguage: "fr-FR",
     author: { "@id": "https://sylvain.sh/#person" },
