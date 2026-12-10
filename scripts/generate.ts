@@ -37,6 +37,15 @@ interface GeneratedProject extends ProjectMeta {
     hasContent: boolean;
 }
 
+// What an English page changes in a project, the other fields do not depend on the language
+interface ProjectText {
+    name?: string;
+    description?: string;
+    longDescription?: string;
+    tags?: string[];
+    hasContent: boolean;
+}
+
 interface VeilleMeta {
     id: string;
     title: string;
@@ -68,6 +77,20 @@ const projectsSource = path.join(process.cwd(), "projects");
 const projectsOutput = path.join(process.cwd(), "src", "data", "projects-index.json");
 const projectsContentOutput = path.join(process.cwd(), "src", "data", "projects-content.json");
 const projectsImagesOutput = path.join(process.cwd(), "src", "data", "projects-images.json");
+
+// English pages mirror the folder of the French ones: projects/en/<id>.md and projects/en/work/<id>.md
+const translationsSource = path.join(projectsSource, "en");
+const translationsOutput = path.join(process.cwd(), "src", "data", "projects-en.json");
+const translationsContentOutput = path.join(
+    process.cwd(),
+    "src",
+    "data",
+    "projects-content-en.json"
+);
+const translationsImagesOutput = path.join(process.cwd(), "src", "data", "projects-images-en.json");
+
+// Fields an English page may set, matched against the French page of the same project
+const translatedFields = ["name", "description", "longDescription", "tags"] as const;
 
 const veilleSource = path.join(process.cwd(), "veille");
 const veilleOutput = path.join(process.cwd(), "src", "data", "veille-index.json");
@@ -148,11 +171,152 @@ async function resolveImages(pageId: string, content: string): Promise<ContentIm
 }
 
 /**
- * Generates the projects JSON file from markdown sources.
+ * Lists the markdown pages of a projects folder, the ones in work/ carry the work flag.
+ *
+ * @param root - Folder that holds the pages and its work/ subfolder
+ * @returns The files with the folder they are in
+ */
+function listProjectFiles(root: string): { filename: string; dir: string; work: boolean }[] {
+    return [
+        { dir: root, work: false },
+        { dir: path.join(root, "work"), work: true },
+    ].flatMap(({ dir, work }) =>
+        fs.existsSync(dir)
+            ? fs
+                  .readdirSync(dir)
+                  .filter((file) => file.endsWith(".md"))
+                  .map((filename) => ({ filename, dir, work }))
+            : []
+    );
+}
+
+/**
+ * Lists the heading anchors of a markdown page, ignoring code blocks.
+ *
+ * @param content - Markdown content of the page
+ * @returns The anchors written as {#id}, in reading order
+ */
+function headingAnchors(content: string): string[] {
+    const prose = content.replace(/```[\s\S]*?```/g, "");
+    return [...prose.matchAll(/\{#([a-z0-9-]+)\}\s*$/gim)].map((match) => match[1]);
+}
+
+/**
+ * Lists the local images and videos of a markdown page, ignoring code blocks and inline code.
+ *
+ * @param content - Markdown content of the page
+ * @returns The paths, in reading order
+ */
+function mediaRefs(content: string): string[] {
+    const prose = content.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
+    return [...prose.matchAll(markdownImage)].map((match) => match[2]);
+}
+
+/**
+ * Lists the links of a markdown page that lead to the page of another project, with their anchor.
+ *
+ * @param content - Markdown content of the page
+ * @param prefix - Address the project pages of the language live under
+ * @returns The identifier of each project linked to, followed by its anchor, in reading order
+ */
+function projectLinks(content: string, prefix: string): string[] {
+    const prose = content.replace(/```[\s\S]*?```/g, "");
+    const links = new RegExp(`\\]\\(${prefix}([a-z0-9-]+)/?(#[^)\\s]*)?\\)`, "g");
+    return [...prose.matchAll(links)].map((match) => `${match[1]}${match[2] ?? ""}`);
+}
+
+/**
+ * Reads the English page of a project and checks it against the French one: same folder, same
+ * fields, same anchors and images, and links to the English pages of the other projects.
+ * The English page is kept apart from the French project, which stays the source of everything
+ * that does not depend on the language.
+ *
+ * @param french - The French project
+ * @param content - Markdown content of the French page
+ * @param file - The English page, when it exists
+ * @returns The English text, content and images of the project, with the problems found
+ */
+async function readTranslation(
+    french: GeneratedProject,
+    content: string,
+    file: { filename: string; dir: string; work: boolean } | undefined
+) {
+    const id = french.id;
+    const problems: string[] = [];
+    const empty = { problems, text: { hasContent: false } as ProjectText, content: "", images: [] };
+
+    if (!file) {
+        problems.push(
+            `${id}: no English page, expected projects/en/${french.work ? "work/" : ""}${id}.md`
+        );
+        return empty;
+    }
+
+    let parsed;
+
+    try {
+        parsed = matter(fs.readFileSync(path.join(file.dir, file.filename), "utf-8"));
+    } catch (e) {
+        problems.push(`${id}: cannot parse projects/en/${file.work ? "work/" : ""}${id}.md: ${e}`);
+        return empty;
+    }
+
+    const meta = parsed.data as Record<string, unknown>;
+    const body = parsed.content.trim();
+    const englishImages = await resolveImages(`${id} (en)`, body);
+
+    const extra = Object.keys(meta).filter(
+        (key) => !(translatedFields as readonly string[]).includes(key)
+    );
+    if (extra.length) problems.push(`${id}: fields that do not depend on the language: ${extra}`);
+    if (!meta.description) problems.push(`${id}: no description`);
+    if (meta.description === french.description) {
+        problems.push(`${id}: the description is the French one`);
+    }
+    if (french.longDescription && !meta.longDescription) problems.push(`${id}: no longDescription`);
+    if (!french.longDescription && meta.longDescription) {
+        problems.push(`${id}: longDescription, which the French page does not have`);
+    }
+    if (Array.isArray(meta.tags) && meta.tags.length !== french.tags.length) {
+        problems.push(`${id}: ${meta.tags.length} tags, the French page has ${french.tags.length}`);
+    }
+
+    if (body.length > 0 !== content.length > 0) {
+        problems.push(`${id}: the content exists in one language only`);
+    }
+    if (body.length > 0 && body === content) problems.push(`${id}: the content is the French one`);
+    if (headingAnchors(body).join() !== headingAnchors(content).join()) {
+        problems.push(`${id}: the heading anchors differ from the French page`);
+    }
+    if (mediaRefs(body).join() !== mediaRefs(content).join()) {
+        problems.push(`${id}: the images or videos differ from the French page`);
+    }
+    if (/\]\(\/projet\b|sylvain\.sh\/projet\b/.test(body)) {
+        problems.push(`${id}: a link to /projet, the English pages live under /en/project/`);
+    }
+    if (projectLinks(body, "/en/project/").join() !== projectLinks(content, "/projet/").join()) {
+        problems.push(`${id}: the links to other projects differ from the French page`);
+    }
+
+    const text: ProjectText = { hasContent: body.length > 0 };
+    for (const field of translatedFields) {
+        const value = meta[field] as never;
+        if (value !== undefined && JSON.stringify(value) !== JSON.stringify(french[field])) {
+            Object.assign(text, { [field]: value });
+        }
+    }
+
+    return { problems, text, content: body, images: englishImages };
+}
+
+/**
+ * Generates the projects JSON files from markdown sources.
  * Reads all .md files from the projects directory, parses frontmatter and content, resolves
  * the content images, sorts by archived status and order, and outputs to src/data/projects-index.json.
+ * The English pages under projects/en/ give a second set of files that only holds what differs:
+ * the text of the projects, their content and their images.
  *
- * @returns Promise that resolves when the file is written
+ * @returns Promise that resolves when the files are written
  */
 async function generateProjects(): Promise<void> {
     const projects: GeneratedProject[] = [];
@@ -165,20 +329,7 @@ async function generateProjects(): Promise<void> {
         process.exit(1);
     }
 
-    // Read all project .md files, the ones in work/ carry the work flag
-    const projectFiles = [
-        { dir: projectsSource, work: false },
-        { dir: path.join(projectsSource, "work"), work: true },
-    ].flatMap(({ dir, work }) =>
-        fs.existsSync(dir)
-            ? fs
-                  .readdirSync(dir)
-                  .filter((file) => file.endsWith(".md"))
-                  .map((filename) => ({ filename, dir, work }))
-            : []
-    );
-
-    for (const { filename, dir, work } of projectFiles) {
+    for (const { filename, dir, work } of listProjectFiles(projectsSource)) {
         const projectId = filename.replace(".md", "");
         const filePath = path.join(dir, filename);
 
@@ -215,23 +366,62 @@ async function generateProjects(): Promise<void> {
         } as GeneratedProject);
     }
 
+    // Read the English page of every project, and the ones that have no French page
+    const translations = listProjectFiles(translationsSource);
+    const texts: Record<string, ProjectText> = {};
+    const translatedContents: Record<string, string> = {};
+    const translatedImages: Record<string, ContentImage[]> = {};
+    const key = (id: string, work: boolean) => `${work ? "work/" : ""}${id}`;
+    const wanted = new Set(projects.map((p) => key(p.id, !!p.work)));
+    const problems = translations
+        .map(({ filename, work }) => key(filename.replace(".md", ""), work))
+        .filter((found) => !wanted.has(found))
+        .map((found) => `projects/en/${found}.md: no French page at projects/${found}.md`);
+
+    for (const project of projects) {
+        const file = translations.find(
+            ({ filename, work }) =>
+                key(filename.replace(".md", ""), work) === key(project.id, !!project.work)
+        );
+        const found = await readTranslation(project, contents[project.id] ?? "", file);
+
+        problems.push(...found.problems);
+        texts[project.id] = found.text;
+        if (found.content) translatedContents[project.id] = found.content;
+        if (found.images.length > 0) translatedImages[project.id] = found.images;
+    }
+
+    if (problems.length > 0) {
+        console.error(`Error: the English project pages do not match the French ones:`);
+        for (const problem of problems) console.error(`  - ${problem}`);
+        process.exit(1);
+    }
+
     // Sort: archived last, then by position
+    const position = (project: GeneratedProject) => {
+        const index = projectOrder.indexOf(project.id);
+        return index === -1 ? 999 : index;
+    };
     projects.sort((a, b) => {
         if (a.archived && !b.archived) return 1;
         if (!a.archived && b.archived) return -1;
-        const ai = projectOrder.indexOf(a.id);
-        const bi = projectOrder.indexOf(b.id);
-        return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+        return position(a) - position(b);
     });
 
-    // Write the JSON file
+    // Write the JSON files
     fs.writeFileSync(projectsOutput, JSON.stringify(projects, null, 4), "utf-8");
     fs.writeFileSync(projectsContentOutput, JSON.stringify(contents), "utf-8");
     fs.writeFileSync(projectsImagesOutput, JSON.stringify(projectImages), "utf-8");
+    fs.writeFileSync(translationsOutput, JSON.stringify(texts), "utf-8");
+    fs.writeFileSync(translationsContentOutput, JSON.stringify(translatedContents), "utf-8");
+    fs.writeFileSync(translationsImagesOutput, JSON.stringify(translatedImages), "utf-8");
 
     console.log(`Generated ${projects.length} projects to ${projectsOutput}`);
     console.log(`  - ${projects.filter((p) => p.hasContent).length} with content`);
     console.log(`  - ${projects.filter((p) => p.archived).length} archived`);
+    console.log(
+        `  - ${Object.values(texts).filter((t) => t.hasContent).length} with English content`
+    );
 }
 
 /**
@@ -489,9 +679,16 @@ function generateSitemap(): void {
         urls.push(buildUrlEntry(baseUrl + page.path, now, page.priority, page.changefreq));
     }
 
+    // A project page exists in both languages: the generation fails when only one has content
     for (const project of projects.filter((p) => p.hasContent)) {
         const lastmod = project.lastUpdated ? new Date(project.lastUpdated).toISOString() : now;
-        urls.push(buildUrlEntry(`${baseUrl}/projet/${project.id}/`, lastmod, "0.7", "monthly"));
+        const french = `${baseUrl}/projet/${project.id}/`;
+        const english = `${baseUrl}/en/project/${project.id}/`;
+        const alternates = { fr: french, en: english, "x-default": french };
+
+        for (const href of [french, english]) {
+            urls.push(buildUrlEntry(href, lastmod, "0.7", "monthly", alternates));
+        }
     }
 
     for (const veille of veilles.filter((v) => v.hasContent)) {
