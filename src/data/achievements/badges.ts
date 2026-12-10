@@ -11,7 +11,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/ml-fairness.svg",
                 url: "https://developers.google.com/profile/badges/playlists/machine-learning-crash-course/fairness",
                 provider: "google",
-                date: "25 févr. 2026",
+                date: "2026-02-25",
                 shape: "round",
             },
             {
@@ -19,7 +19,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/ml-production-systems.svg",
                 url: "https://developers.google.com/profile/badges/playlists/machine-learning-crash-course/production-ml-systems",
                 provider: "google",
-                date: "25 févr. 2026",
+                date: "2026-02-25",
                 shape: "round",
             },
             {
@@ -27,7 +27,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/ml-linear-regression.svg",
                 url: "https://developers.google.com/profile/badges/playlists/machine-learning-crash-course/linear-regression",
                 provider: "google",
-                date: "25 févr. 2026",
+                date: "2026-02-25",
                 shape: "round",
             },
             {
@@ -35,7 +35,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/ml-llms.svg",
                 url: "https://developers.google.com/profile/badges/playlists/machine-learning-crash-course/llms",
                 provider: "google",
-                date: "25 févr. 2026",
+                date: "2026-02-25",
                 shape: "round",
             },
         ],
@@ -48,7 +48,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/gemini-enterprise-agent.svg",
                 url: "https://developers.google.com/profile/badges/community/gear",
                 provider: "google",
-                date: "27 févr. 2026",
+                date: "2026-02-27",
                 shape: "round",
             },
             {
@@ -56,7 +56,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/innovators-plus.webp",
                 url: "https://developers.google.com/profile/badges/community/innovators/cloud/innovators_plus",
                 provider: "google",
-                date: "19 févr. 2026",
+                date: "2026-02-19",
                 shape: "round",
             },
             {
@@ -64,7 +64,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/gdg-member.svg",
                 url: "https://developers.google.com/profile/badges/community/gdg/member",
                 provider: "google",
-                date: "30 oct. 2025",
+                date: "2025-10-30",
                 shape: "round",
             },
             {
@@ -72,7 +72,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/code-wiki.svg",
                 url: "https://developers.google.com/profile/badges/community/sdlcagents/gca-agents",
                 provider: "google",
-                date: "1 sept. 2025",
+                date: "2025-09-01",
                 shape: "round",
             },
             {
@@ -80,7 +80,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/firebase-studio.webp",
                 url: "https://developers.google.com/profile/badges/community/firebasestudio/firebase-studio",
                 provider: "google",
-                date: "1 sept. 2025",
+                date: "2025-09-01",
                 shape: "round",
             },
             {
@@ -88,7 +88,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/nvidia-community.webp",
                 url: "https://developers.google.com/profile/badges/nvidia-developer",
                 provider: "google",
-                date: "1 sept. 2025",
+                date: "2025-09-01",
                 shape: "round",
             },
             {
@@ -96,7 +96,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/tec-member.svg",
                 url: "https://developers.google.com/profile/badges/community/tec/member",
                 provider: "google",
-                date: "21 févr. 2025",
+                date: "2025-02-21",
                 shape: "round",
             },
             {
@@ -104,7 +104,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/maps-innovators.svg",
                 url: "https://developers.google.com/profile/badges/community/innovators/maps",
                 provider: "google",
-                date: "21 août 2024",
+                date: "2024-08-21",
                 shape: "round",
             },
             {
@@ -112,7 +112,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/firebase-data-connect.svg",
                 url: "https://developers.google.com/profile/badges/community/firebase/dataconnect",
                 provider: "google",
-                date: "27 juin 2024",
+                date: "2024-06-27",
                 shape: "round",
             },
             {
@@ -120,7 +120,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/wtm-member.webp",
                 url: "https://developers.google.com/profile/badges/community/wtm/member",
                 provider: "google",
-                date: "27 juin 2024",
+                date: "2024-06-27",
                 shape: "round",
             },
             {
@@ -128,7 +128,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/cloud-innovator.svg",
                 url: "https://developers.google.com/profile/badges/community/innovators/cloud/2021_member",
                 provider: "google",
-                date: "27 juin 2024",
+                date: "2024-06-27",
                 shape: "round",
             },
             {
@@ -136,7 +136,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/gde-follower.webp",
                 url: "https://developers.google.com/profile/badges/community/gde/follower",
                 provider: "google",
-                date: "27 juin 2024",
+                date: "2024-06-27",
                 shape: "round",
             },
         ],
@@ -149,7 +149,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/io-2026.webp",
                 url: "https://developers.google.com/profile/badges/events/io/2026/registered",
                 provider: "google",
-                date: "6 mars 2026",
+                date: "2026-03-06",
                 shape: "round",
             },
             {
@@ -157,7 +157,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/google-skills.webp",
                 url: "https://developers.google.com/profile/badges/skillsboost/earned-badge",
                 provider: "google",
-                date: "26 févr. 2026",
+                date: "2026-02-26",
                 shape: "round",
             },
             {
@@ -165,7 +165,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/io-2025.webp",
                 url: "https://developers.google.com/profile/badges/events/io/2025/registered",
                 provider: "google",
-                date: "21 févr. 2025",
+                date: "2025-02-21",
                 shape: "round",
             },
             {
@@ -173,7 +173,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/cloud-run-configure.webp",
                 url: "https://developers.google.com/profile/badges/events/io/2022/cloud/3-configure",
                 provider: "google",
-                date: "21 févr. 2025",
+                date: "2025-02-21",
                 shape: "round",
             },
             {
@@ -181,7 +181,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/passkeys-web.svg",
                 url: "https://developers.google.com/profile/badges/playlists/passkeys-web",
                 provider: "google",
-                date: "21 févr. 2025",
+                date: "2025-02-21",
                 shape: "round",
             },
             {
@@ -189,7 +189,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/android-basic-layout.webp",
                 url: "https://developers.google.com/profile/badges/playlists/android/android-basics-kotlin-pathway-three",
                 provider: "google",
-                date: "27 juin 2024",
+                date: "2024-06-27",
                 shape: "round",
             },
             {
@@ -197,7 +197,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/learnings.webp",
                 url: "/labs",
                 provider: "google",
-                date: "27 juin 2024",
+                date: "2024-06-27",
                 shape: "round",
                 counter: totalLabs,
             },
@@ -211,7 +211,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/looker-forum.webp",
                 url: "https://developers.google.com/profile/badges/community/forums/user/looker",
                 provider: "google",
-                date: "27 févr. 2026",
+                date: "2026-02-27",
                 shape: "round",
             },
             {
@@ -219,7 +219,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/appsheet-forum.webp",
                 url: "https://developers.google.com/profile/badges/community/forums/user/appsheet",
                 provider: "google",
-                date: "27 févr. 2026",
+                date: "2026-02-27",
                 shape: "round",
             },
             {
@@ -227,7 +227,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/cloud-forum.svg",
                 url: "https://developers.google.com/profile/badges/community/forums/user/cloud",
                 provider: "google",
-                date: "27 févr. 2026",
+                date: "2026-02-27",
                 shape: "round",
             },
             {
@@ -235,7 +235,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/workspace-forum.svg",
                 url: "https://developers.google.com/profile/badges/community/forums/user/workspace",
                 provider: "google",
-                date: "27 févr. 2026",
+                date: "2026-02-27",
                 shape: "round",
             },
             {
@@ -243,7 +243,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/cloud-shell.svg",
                 url: "https://developers.google.com/profile/badges/activity/cloud/activate-cloud-shell",
                 provider: "google",
-                date: "25 févr. 2026",
+                date: "2026-02-25",
                 shape: "round",
             },
             {
@@ -251,7 +251,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/project-idx.webp",
                 url: "https://developers.google.com/profile/badges/activity/idx/idx-user",
                 provider: "google",
-                date: "4 nov. 2024",
+                date: "2024-11-04",
                 shape: "round",
             },
             {
@@ -259,7 +259,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/android-studio-user.svg",
                 url: "https://developers.google.com/profile/badges/activity/android/install-android-studio",
                 provider: "google",
-                date: "27 juin 2024",
+                date: "2024-06-27",
                 shape: "round",
             },
             {
@@ -267,7 +267,7 @@ export const gdevBadges: CertificationCategory[] = [
                 icon: "/icons/google/google-developers-profile.webp",
                 url: "https://developers.google.com/profile/badges/profile/created-profile",
                 provider: "google",
-                date: "12 oct. 2023",
+                date: "2023-10-12",
                 shape: "round",
             },
         ],
