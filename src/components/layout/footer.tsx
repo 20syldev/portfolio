@@ -38,7 +38,7 @@ export function Footer() {
                             <Link href="/" className="transition-colors hover:text-foreground ml-1">
                                 sylvain.sh
                             </Link>
-                            . Tout droits réservés.
+                            . Tous droits réservés.
                         </p>
                         <p className="text-xs text-muted-foreground">
                             <Link
