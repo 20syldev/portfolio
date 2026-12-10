@@ -65,18 +65,53 @@ function routeOf(pathname: string): { route: Route; locale: Locale } | null {
     return null;
 }
 
+// Pages that every project has, one address prefix for each language
+const projectPages = [
+    { fr: "/projet/", en: "/en/project/" },
+    { fr: "/card/", en: "/en/card/" },
+];
+
+/**
+ * Finds the project page that an address belongs to, in any language.
+ *
+ * @param pathname - Address of a page, with or without its trailing slash
+ * @returns The prefixes of the page and the project it shows, or null if it is not one
+ */
+function projectOf(pathname: string) {
+    for (const page of projectPages) {
+        for (const prefix of Object.values(page)) {
+            const id = pathname.startsWith(prefix) ? pathname.slice(prefix.length) : "";
+            if (/^[a-z0-9-]+\/?$/.test(id)) return { page, id: id.replace(/\/$/, "") };
+        }
+    }
+    return null;
+}
+
 /**
  * Gives the address of the same page in another language.
  * A page without a twin in that language sends the visitor to the home page of the language.
+ * The page of a project has one in each language, as the generation fails otherwise, but an
+ * address that only looks like one (a typo, a former identifier) has none: the caller that knows
+ * the projects says which identifiers exist.
  *
  * @param pathname - Address of the page that is open
  * @param locale - Language to switch to
+ * @param exists - Tells whether a project identifier has pages, every identifier does by default
  * @returns The address to open
  */
-export function localize(pathname: string, locale: Locale): string {
+export function localize(
+    pathname: string,
+    locale: Locale,
+    exists: (id: string) => boolean = () => true
+): string {
     const found = routeOf(pathname);
-    if (!found) return path("home", locale);
-    return hasPage(found.route, locale) ? path(found.route, locale) : path("home", locale);
+    if (found) {
+        return hasPage(found.route, locale) ? path(found.route, locale) : path("home", locale);
+    }
+
+    const project = projectOf(pathname);
+    if (!project || !exists(project.id)) return path("home", locale);
+    return `${project.page[locale]}${project.id}/`;
 }
 
 /**

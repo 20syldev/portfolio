@@ -1,10 +1,12 @@
 import type { Namespace } from "./catalog";
 
 // Messages that every page reads: the header, the footer, the palette and the dialogs it opens,
-// which include the contact dialog and the training it shows
+// which include the contact dialog and the training it shows, and the labels of the documentation
+// pages (project pages, help, tech watch)
 export const siteNamespaces: Namespace[] = [
     "common",
     "contact",
+    "detail",
     "dialogs",
     "footer",
     "nav",

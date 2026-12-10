@@ -1,0 +1,21 @@
+{
+    "nav.title": "On this page",
+    "copy": "Copy code",
+    "figure.zoom": "Enlarge: {alt}",
+    "lightbox.previous": "Previous image",
+    "lightbox.next": "Next image",
+    "lightbox.close": "Close",
+    "loading": "Loading...",
+    "video.play": "Play the video: {title}",
+    "video.close": "Close",
+    "video.unsupported": "Your browser does not support video playback.",
+    "video.pause": "Pause",
+    "video.resume": "Play",
+    "video.noAudio": "No sound",
+    "video.unmute": "Turn the sound on",
+    "video.mute": "Mute",
+    "video.volume": "Volume",
+    "video.noAudioTip": "This video has no sound",
+    "video.exitFullscreen": "Exit full screen",
+    "video.fullscreen": "Full screen"
+}

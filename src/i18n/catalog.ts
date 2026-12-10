@@ -2,6 +2,7 @@ import enAchievements from "@/messages/en/achievements.json";
 import enCommon from "@/messages/en/common.json";
 import enContact from "@/messages/en/contact.json";
 import enCv from "@/messages/en/cv.json";
+import enDetail from "@/messages/en/detail.json";
 import enDialogs from "@/messages/en/dialogs.json";
 import enFooter from "@/messages/en/footer.json";
 import enHero from "@/messages/en/hero.json";
@@ -18,6 +19,7 @@ import frAchievements from "@/messages/fr/achievements.json";
 import frCommon from "@/messages/fr/common.json";
 import frContact from "@/messages/fr/contact.json";
 import frCv from "@/messages/fr/cv.json";
+import frDetail from "@/messages/fr/detail.json";
 import frDialogs from "@/messages/fr/dialogs.json";
 import frFooter from "@/messages/fr/footer.json";
 import frHero from "@/messages/fr/hero.json";
@@ -36,6 +38,7 @@ const fr = {
     common: frCommon,
     contact: frContact,
     cv: frCv,
+    detail: frDetail,
     dialogs: frDialogs,
     footer: frFooter,
     hero: frHero,
@@ -59,6 +62,7 @@ const en: { [N in Namespace]: Dictionary<N> } = {
     common: enCommon,
     contact: enContact,
     cv: enCv,
+    detail: enDetail,
     dialogs: enDialogs,
     footer: enFooter,
     hero: enHero,
