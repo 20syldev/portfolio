@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 
 import { Selected } from "@/components/layout/selected";
 import { projects } from "@/data/projects";
-import { getProject } from "@/lib/projects";
+import { getProject } from "@/data/translated";
+import { openGraphAt } from "@/lib/alternates";
 
 export const dynamicParams = false;
 
@@ -22,26 +23,34 @@ export async function generateStaticParams() {
 
 /**
  * Generates metadata for the project card page.
- * The card is a view of the projects list, kept out of the index like the French one: the page
- * of the project is the one that carries the content.
+ * The card is a view of the projects list, so its canonical address is the page of the project,
+ * which carries the content, like the French one. A project without a page is its own canonical.
  *
  * @param props - Page props
  * @param props.params - Dynamic route parameters containing the project ID
- * @returns Page metadata with title and description
+ * @returns Page metadata with title, description, canonical address and Open Graph card
  */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { id } = await params;
-    const project = getProject(id);
+    const project = getProject(id, "en");
 
     if (!project) {
         return { title: "Project not found" };
     }
 
+    const page = project.hasContent ? `/en/project/${id}/` : `/en/card/${id}/`;
+
     return {
         title: `${project.name} - Sylvain L.`,
         description: project.description,
-        robots: { index: false, follow: true },
-        alternates: { canonical: `/en/card/${id}/` },
+        alternates: { canonical: page },
+        openGraph: openGraphAt(
+            page,
+            "en",
+            `${project.name} - Sylvain L.`,
+            project.description,
+            "article"
+        ),
     };
 }
 
@@ -54,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function Page({ params }: Props) {
     const { id } = await params;
-    if (!getProject(id)) notFound();
+    if (!getProject(id, "en")) notFound();
 
     return <Selected projectId={id} locale="en" />;
 }

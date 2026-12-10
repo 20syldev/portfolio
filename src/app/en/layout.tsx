@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { EnglishProjects } from "@/components/layout/english";
 import { Shell } from "@/components/layout/shell";
 import { getSchema } from "@/data/schema";
 import { siteNamespaces } from "@/i18n/namespaces";
@@ -50,7 +51,7 @@ export default function EnglishLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <Shell lang="en" namespaces={siteNamespaces}>
+        <Shell lang="en" namespaces={siteNamespaces} wrapper={EnglishProjects}>
             {children}
         </Shell>
     );

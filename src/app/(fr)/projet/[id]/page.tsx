@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { Doc } from "@/components/layout/doc";
 import { Redirect } from "@/components/utils/redirect";
 import { projects } from "@/data/projects";
 import { renamedProjects } from "@/data/redirects";
+import { getProject } from "@/data/translated";
+import { projectAlternates, projectOpenGraph } from "@/lib/alternates";
 import { getProjectContent, getProjectImages } from "@/lib/content";
-import { getProject } from "@/lib/projects";
 import { redirectMetadata } from "@/lib/redirect";
-
-import { Doc } from "./doc";
 
 export const dynamicParams = false;
 
@@ -54,12 +54,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
         title: `${project.name} - Sylvain L.`,
         description: project.description,
-        alternates: { canonical: `/projet/${id}/` },
-        openGraph: {
-            title: `${project.name} - Sylvain L.`,
-            description: project.description,
-            type: "article",
-        },
+        alternates: projectAlternates(id, "fr"),
+        openGraph: projectOpenGraph(id, "fr", `${project.name} - Sylvain L.`, project.description),
     };
 }
 

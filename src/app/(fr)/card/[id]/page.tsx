@@ -5,7 +5,8 @@ import { Selected } from "@/components/layout/selected";
 import { Redirect } from "@/components/utils/redirect";
 import { projects } from "@/data/projects";
 import { renamedProjects } from "@/data/redirects";
-import { getProject } from "@/lib/projects";
+import { getProject } from "@/data/translated";
+import { openGraphAt } from "@/lib/alternates";
 import { redirectMetadata } from "@/lib/redirect";
 
 export const dynamicParams = false;
@@ -45,15 +46,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         return { title: "Projet non trouvé" };
     }
 
+    const page = project.hasContent ? `/projet/${id}/` : `/card/${id}/`;
+
     return {
         title: `${project.name} - Sylvain L.`,
         description: project.description,
-        alternates: { canonical: `/projet/${id}/` },
-        openGraph: {
-            title: `${project.name} - Sylvain L.`,
-            description: project.description,
-            type: "article",
-        },
+        alternates: { canonical: page },
+        openGraph: openGraphAt(
+            page,
+            "fr",
+            `${project.name} - Sylvain L.`,
+            project.description,
+            "article"
+        ),
     };
 }
 
