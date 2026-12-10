@@ -105,8 +105,9 @@ interface ShellProps {
  * Document shell shared by the root layouts of every language and by the global 404 page.
  * It writes the html and body elements, loads the fonts, and wraps the page in the messages of the
  * namespaces it needs, the theme and the command palette, which read those messages. A layout
- * can add a provider around all of them: the English one gives the projects their English text,
- * and it is passed in rather than imported here so that the French pages never load it.
+ * can add a provider around all of them: the English one gives the projects and the veilles
+ * their English text, and it is passed in rather than imported here so that the French pages
+ * never load it.
  *
  * @param props - Shell props
  * @param props.lang - Language of the document

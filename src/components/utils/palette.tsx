@@ -51,9 +51,9 @@ import { useFont } from "@/components/utils/font";
 import { useMotion } from "@/components/utils/motion";
 import { docs } from "@/data/docs";
 import { formatShortcut, getShortcut } from "@/data/shortcuts";
-import { veilles } from "@/data/veille";
 import { useProjects } from "@/hooks/projects";
 import { type ProjectStatus, useStatus } from "@/hooks/status";
+import { useVeilles } from "@/hooks/veille";
 import type { Locale } from "@/i18n/config";
 import { useLocale, usePath, useT } from "@/i18n/provider";
 import { localize } from "@/i18n/routes";
@@ -210,6 +210,7 @@ export function Palette({
     const path = usePath();
     const locale = useLocale();
     const projects = useProjects();
+    const veilles = useVeilles();
     const pathname = usePathname();
     const { open, setOpen, query, setQuery } = useCommand();
     const [search, setSearch] = React.useState("");

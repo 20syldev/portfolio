@@ -10,12 +10,12 @@ import { ProjectCard } from "@/components/ui/project";
 import { articles } from "@/data/articles";
 import { contributions } from "@/data/contributions";
 import type { Project } from "@/data/projects";
-import { veilles } from "@/data/veille";
 import { useApi } from "@/hooks/api";
 import { useCard } from "@/hooks/card";
 import { useProjects } from "@/hooks/projects";
 import { useSmoothScroll } from "@/hooks/scroll";
 import { useStatus } from "@/hooks/status";
+import { useVeilles } from "@/hooks/veille";
 import { usePath, useT } from "@/i18n/provider";
 
 interface RepositoriesProps {
@@ -37,6 +37,7 @@ export function Repositories({ initialProjectId }: RepositoriesProps) {
     const { versions } = useApi();
     const getProjectStatus = useStatus();
     const projects = useProjects();
+    const veilles = useVeilles();
     const personalProjects = projects.filter((p) => !p.work);
     const workProjects = projects.filter((p) => p.work);
     const { project: selected, open, close } = useCard(initialProjectId);
