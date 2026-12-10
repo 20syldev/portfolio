@@ -154,7 +154,7 @@ export const alternance: ParcoursWork[] = [
     {
         id: "zenetys-fullstack",
         company: "Zenetys",
-        role: "Développeur Full Stack",
+        role: "Développeur Full-Stack",
         start: "2026-08-31",
         end: "2027-10-31",
         from: "août 2026",

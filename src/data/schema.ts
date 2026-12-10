@@ -27,7 +27,7 @@ const person = {
     name: "Sylvain L.",
     url: "https://sylvain.sh/",
     email: "contact@sylvain.sh",
-    jobTitle: "Développeur Full Stack",
+    jobTitle: "Développeur Full-Stack",
     worksFor: {
         "@type": "Organization",
         name: "Zenetys",

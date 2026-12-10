@@ -14,7 +14,7 @@ function yearsSince(year: number): string {
 // Main profile data (identity, education, experience, links)
 export const profile = {
     name: "Sylvain L.",
-    title: "Développeur Full Stack & Web Designer",
+    title: "Développeur Full-Stack & Web Designer",
     description: {
         template: "Je conçois des %s, des %s et des %s en tout genre. Je m'intéresse %s et %s.",
         variants: [
