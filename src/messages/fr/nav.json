@@ -1,0 +1,12 @@
+{
+    "tab.home": "Accueil",
+    "tab.projects": "Projets",
+    "tab.career": "Parcours",
+    "title.home": "Sylvain L. - Développeur Full-Stack",
+    "title.projects": "Projets - Sylvain L.",
+    "title.career": "Parcours - Sylvain L.",
+    "label": "Navigation principale",
+    "backHome": "Retour à l'accueil",
+    "section": "Section {number}",
+    "nextSection": "Section suivante"
+}

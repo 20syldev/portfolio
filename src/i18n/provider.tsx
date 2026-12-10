@@ -4,7 +4,7 @@ import { createContext, type ReactNode, useContext, useMemo } from "react";
 
 import type { Dictionary, Namespace } from "./catalog";
 import type { Locale } from "./config";
-import { format, type Values } from "./format";
+import { lookup, type Values } from "./format";
 import { path, type Route } from "./routes";
 
 type Dictionaries = { [N in Namespace]?: Dictionary<N> };
@@ -74,9 +74,7 @@ export function useT<N extends Namespace>(namespace: N) {
 
     return (key: keyof Dictionary<N> & string, values?: Values): string => {
         const dictionary: Record<string, string> | undefined = messages[namespace];
-        const message = dictionary?.[key];
-        if (message === undefined) throw new Error(`Missing message ${namespace}.${key}`);
-        return format(message, values);
+        return lookup(dictionary, namespace, key, values);
     };
 }
 
