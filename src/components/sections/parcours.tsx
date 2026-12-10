@@ -31,18 +31,13 @@ import { StatusBadge } from "@/components/ui/status";
 import { Tags } from "@/components/ui/tags";
 import { Tile } from "@/components/ui/tile";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import {
-    alternance,
-    bac,
-    parcours,
-    type ParcoursEntry,
-    type ParcoursProject,
-    type ParcoursWork,
-} from "@/data/parcours";
+import type { ParcoursEntry, ParcoursProject, ParcoursWork } from "@/data/parcours";
 import { projects as allProjects } from "@/data/projects";
 import { useApi } from "@/hooks/api";
+import { useParcours } from "@/hooks/parcours";
 import { useSmoothScroll } from "@/hooks/scroll";
 import { useStatus } from "@/hooks/status";
+import { usePath, useT } from "@/i18n/provider";
 
 const iconMap = {
     bot: Bot,
@@ -99,10 +94,11 @@ function useCompanyRail() {
  * attach itself to both.
  *
  * @param entry - The formation to look up
+ * @param works - The roles to pick from
  * @returns The roles overlapping that formation, most recent first
  */
-function rolesFor(entry: ParcoursEntry): ParcoursWork[] {
-    return alternance.filter((work) => work.start <= entry.end && work.end >= entry.start);
+function rolesFor(entry: ParcoursEntry, works: ParcoursWork[]): ParcoursWork[] {
+    return works.filter((work) => work.start <= entry.end && work.end >= entry.start);
 }
 
 /**
@@ -117,6 +113,7 @@ function rolesFor(entry: ParcoursEntry): ParcoursWork[] {
  * @returns The rendered project card
  */
 function ProjectCard({ project }: { project: ParcoursProject }) {
+    const t = useT("parcours");
     const Icon = iconMap[project.icon as keyof typeof iconMap] ?? BookOpen;
 
     const doc = allProjects.find((p) => p.id === project.repo);
@@ -177,7 +174,7 @@ function ProjectCard({ project }: { project: ParcoursProject }) {
                         <Button asChild variant="outline" size="icon" className="h-8 w-8">
                             <Link
                                 href={`/projet/${project.repo}`}
-                                aria-label={`Documentation de ${project.name}`}
+                                aria-label={t("card.docs", { name: project.name })}
                             >
                                 <BookOpen className="h-4 w-4" />
                             </Link>
@@ -189,7 +186,7 @@ function ProjectCard({ project }: { project: ParcoursProject }) {
                                 href={link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                aria-label={`Voir ${project.name} en ligne`}
+                                aria-label={t("card.demo", { name: project.name })}
                             >
                                 <Globe className="h-4 w-4" />
                             </a>
@@ -200,7 +197,7 @@ function ProjectCard({ project }: { project: ParcoursProject }) {
                             href={github}
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label={`Code source de ${project.name}`}
+                            aria-label={t("card.source", { name: project.name })}
                         >
                             <Github className="h-4 w-4" />
                         </a>
@@ -209,7 +206,7 @@ function ProjectCard({ project }: { project: ParcoursProject }) {
                         <a
                             href={`${github}/archive/refs/heads/${project.branch}.zip`}
                             download
-                            aria-label={`Télécharger l'archive de ${project.name}`}
+                            aria-label={t("card.archive", { name: project.name })}
                         >
                             <Download className="h-4 w-4" />
                         </a>
@@ -231,6 +228,8 @@ function ProjectCard({ project }: { project: ParcoursProject }) {
  * @returns The rendered role block
  */
 function WorkRole({ work, onProjects }: { work: ParcoursWork; onProjects?: () => void }) {
+    const t = useT("parcours");
+
     return (
         <div className="relative flex items-start justify-between gap-4 lg:block lg:text-right">
             <span
@@ -271,7 +270,7 @@ function WorkRole({ work, onProjects }: { work: ParcoursWork; onProjects?: () =>
                                 : undefined
                         }
                     >
-                        Projets
+                        {t("work.projects")}
                         <BriefcaseBusiness className="ml-1 h-3 w-3" />
                     </Link>
                 </Button>
@@ -285,11 +284,21 @@ function WorkRole({ work, onProjects }: { work: ParcoursWork; onProjects?: () =>
  *
  * @param props - Component properties
  * @param props.entry - The formation to display
+ * @param props.works - The work-study roles, of which those held during the formation are shown
  * @param props.onProjects - Called by the role buttons instead of navigating
  * @returns The rendered timeline section
  */
-function ParcoursSection({ entry, onProjects }: { entry: ParcoursEntry; onProjects?: () => void }) {
-    const roles = rolesFor(entry);
+function ParcoursSection({
+    entry,
+    works,
+    onProjects,
+}: {
+    entry: ParcoursEntry;
+    works: ParcoursWork[];
+    onProjects?: () => void;
+}) {
+    const t = useT("parcours");
+    const roles = rolesFor(entry, works);
 
     return (
         <section id={entry.id} className="relative">
@@ -308,7 +317,7 @@ function ParcoursSection({ entry, onProjects }: { entry: ParcoursEntry; onProjec
                         <h2 className="text-lg font-semibold sm:text-xl">{entry.school}</h2>
                         {entry.status === "upcoming" && (
                             <Badge variant="outline" className="text-xs">
-                                À venir
+                                {t("status.upcoming")}
                             </Badge>
                         )}
                         <Badge
@@ -394,7 +403,7 @@ function ParcoursSection({ entry, onProjects }: { entry: ParcoursEntry; onProjec
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <h3 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                             <GraduationCap className="h-4 w-4" aria-hidden />
-                            Projets réalisés
+                            {t("projects.title")}
                         </h3>
                         {entry.document && (
                             <Button variant="outline" size="sm" className="h-7 text-xs" asChild>
@@ -429,6 +438,9 @@ function ParcoursSection({ entry, onProjects }: { entry: ParcoursEntry; onProjec
  * @returns The rendered parcours section
  */
 export function Parcours({ onProjects }: { onProjects?: () => void }) {
+    const t = useT("parcours");
+    const path = usePath();
+    const { parcours, alternance, bac } = useParcours();
     const { scrollRef } = useSmoothScroll<HTMLDivElement>();
     const { ref: railRef, span: companyRail } = useCompanyRail();
     const totalProjects = parcours.reduce((acc, entry) => acc + (entry.projects?.length ?? 0), 0);
@@ -438,7 +450,7 @@ export function Parcours({ onProjects }: { onProjects?: () => void }) {
             <div className="flex-1 container mx-auto px-4 pt-page pb-12">
                 <div className="relative mb-10 text-center">
                     <Link
-                        href="/repositories/"
+                        href={path("projects")}
                         scroll={false}
                         onClick={
                             onProjects
@@ -453,16 +465,17 @@ export function Parcours({ onProjects }: { onProjects?: () => void }) {
                         <Button
                             variant="ghost"
                             size="sm"
-                            aria-label="Projets réalisés chez Zenetys"
+                            aria-label={t("header.work")}
                             className="text-muted-foreground hover:text-foreground transition-colors"
                         >
                             <BriefcaseBusiness className="h-4 w-4" />
                         </Button>
                     </Link>
-                    <h1 className="mb-2 text-4xl font-bold">Parcours</h1>
+                    <h1 className="mb-2 text-4xl font-bold">{t("title")}</h1>
                     <p className="text-xl text-muted-foreground">
-                        {parcours.length + 1} formations <Dot className="inline h-5 w-5" />{" "}
-                        {totalProjects} projets
+                        {t("count.formations", { count: parcours.length + 1 })}{" "}
+                        <Dot className="inline h-5 w-5" />{" "}
+                        {t("count.projects", { count: totalProjects })}
                     </p>
                 </div>
 
@@ -486,6 +499,7 @@ export function Parcours({ onProjects }: { onProjects?: () => void }) {
                                 <ParcoursSection
                                     key={entry.id}
                                     entry={entry}
+                                    works={alternance}
                                     onProjects={onProjects}
                                 />
                             ))}

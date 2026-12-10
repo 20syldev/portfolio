@@ -4,7 +4,7 @@ import { FileUser, Github, Linkedin } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { preload } from "react-dom";
 
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { profile } from "@/data/profile";
 import { useKonami, useMultiTap } from "@/hooks/konami";
 import { useDraggablePhysics } from "@/hooks/physics";
 import { useSparkle } from "@/hooks/sparkle";
+import { usePath, useT } from "@/i18n/provider";
 
 const loadVortex = () => import("@/components/utils/vortex");
 
@@ -23,6 +24,10 @@ const Vortex = dynamic(() => loadVortex().then((m) => m.Vortex), { ssr: false })
 const Result = dynamic(() => loadVortex().then((m) => m.Result), { ssr: false });
 
 const avatarSet = "/avatar-120.webp 1x, /avatar.webp 2x";
+
+// Variants of the description and the words each one puts in the slots of the template
+const descriptionVariants = [1, 2, 3] as const;
+const descriptionSlots = [1, 2, 3, 4, 5] as const;
 
 /**
  * Simplified hero section.
@@ -32,6 +37,16 @@ const avatarSet = "/avatar-120.webp 1x, /avatar.webp 2x";
  */
 export function Hero() {
     preload("/avatar.webp", { as: "image", imageSrcSet: avatarSet, fetchPriority: "high" });
+    const t = useT("hero");
+    const p = useT("profile");
+    const path = usePath();
+    const variants = useMemo(
+        () =>
+            descriptionVariants.map((variant) =>
+                descriptionSlots.map((slot) => p(`description.${variant}.${slot}`))
+            ),
+        [p]
+    );
     const { setDialogOpen } = useFont();
     const { theme, resolvedTheme, setTheme } = useTheme();
     const themeRef = useRef(theme);
@@ -170,12 +185,12 @@ export function Hero() {
                     >
                         <Name>{profile.name}</Name>
                     </h1>
-                    <p className="text-lg text-muted-foreground">{profile.title}</p>
+                    <p className="text-lg text-muted-foreground">{p("title")}</p>
                 </div>
 
                 <Rotating
-                    template={profile.description.template}
-                    variants={profile.description.variants}
+                    template={p("description.template")}
+                    variants={variants}
                     className="mt-4 max-w-md text-sm text-muted-foreground short:mt-2"
                 />
 
@@ -191,7 +206,7 @@ export function Hero() {
                                 >
                                     <a
                                         href={profile.links.github}
-                                        aria-label="Profil GitHub"
+                                        aria-label={t("github")}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                     >
@@ -231,7 +246,7 @@ export function Hero() {
                                     variant="ghost"
                                     className="h-12 w-12 rounded-full transition-all hover:bg-accent dark:hover:bg-accent/50"
                                 >
-                                    <Link href={profile.links.cv} prefetch={false} aria-label="CV">
+                                    <Link href={path("cv")} prefetch={false} aria-label={t("cv")}>
                                         <FileUser className="h-5 w-5" />
                                     </Link>
                                 </Button>

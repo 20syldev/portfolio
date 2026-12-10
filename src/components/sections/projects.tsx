@@ -10,6 +10,7 @@ import { projects } from "@/data/projects";
 import { useApi } from "@/hooks/api";
 import { useCard } from "@/hooks/card";
 import { useStatus } from "@/hooks/status";
+import { usePath, useT } from "@/i18n/provider";
 import { sortByStatus } from "@/lib/projects";
 
 // Row stride in pixels (card height) for row calculation
@@ -77,6 +78,8 @@ function useProjectGrid() {
  * @returns The rendered projects grid section
  */
 export function Projects() {
+    const t = useT("home");
+    const path = usePath();
     const { versions, loading } = useApi();
     const getProjectStatus = useStatus();
     const { project: selected, open, close } = useCard();
@@ -105,10 +108,10 @@ export function Projects() {
                         ))}
                     </div>
                     <Link
-                        href="/repositories"
+                        href={path("projects")}
                         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
                     >
-                        Voir tous les projets
+                        {t("projects.all")}
                         <ArrowRight className="h-4 w-4" />
                     </Link>
                 </div>

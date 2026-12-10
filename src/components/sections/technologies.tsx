@@ -16,6 +16,7 @@ import {
 } from "@/data/technologies";
 import { useMedia } from "@/hooks/media";
 import { useDragScroll } from "@/hooks/scroll";
+import { usePath, useT } from "@/i18n/provider";
 
 // Approximate height of one row of tech icons in the carousel
 const itemRowHeight = 101;
@@ -112,6 +113,8 @@ function useTechCarousel(ref: RefObject<HTMLElement | null>) {
  * @returns The rendered technologies section
  */
 export function Technologies({ preview }: { preview?: boolean }) {
+    const t = useT("home");
+    const path = usePath();
     const contentRef = useRef<HTMLDivElement>(null);
     const itemsPerCategory = useTechCarousel(contentRef);
     const wide = useMedia("(min-width: 1024px)");
@@ -146,7 +149,9 @@ export function Technologies({ preview }: { preview?: boolean }) {
             className={`flex min-h-full flex-col items-center px-4 ${preview ? "pt-bar pb-chevron" : "pt-page pb-20"}`}
         >
             <div className="w-full max-w-4xl flex-1 flex flex-col justify-center-safe">
-                <h2 className="text-2xl font-bold text-center mb-6 lg:mb-8">Technologies</h2>
+                <h2 className="text-2xl font-bold text-center mb-6 lg:mb-8">
+                    {t("technologies.title")}
+                </h2>
 
                 {/* Mobile/Tablet: Carousel */}
                 <div className="lg:hidden flex flex-col">
@@ -156,11 +161,11 @@ export function Technologies({ preview }: { preview?: boolean }) {
                     >
                         {mobileCategories.map((category) => (
                             <div
-                                key={category.name}
+                                key={category.id}
                                 className="flex-shrink-0 w-full snap-center px-2"
                             >
                                 <h3 className="text-sm font-medium text-muted-foreground mb-4 text-center">
-                                    {category.name}
+                                    {t(`category.${category.id}`)}
                                 </h3>
                                 <div className="grid grid-cols-3">
                                     {(preview
@@ -199,7 +204,7 @@ export function Technologies({ preview }: { preview?: boolean }) {
                                     {preview && category.items.length > itemsPerCategory - 1 && (
                                         <div className="flex flex-col items-center gap-1.5 p-2">
                                             <Link
-                                                href="/tech"
+                                                href={path("technologies")}
                                                 className="w-16 h-16 flex items-center justify-center rounded-lg bg-muted/50 hover:bg-muted transition-colors"
                                             >
                                                 <span className="text-sm font-medium text-muted-foreground">
@@ -219,7 +224,7 @@ export function Technologies({ preview }: { preview?: boolean }) {
                         {mobileCategories.map((_, index) => (
                             <PagerDot
                                 key={index}
-                                label={`Catégorie ${index + 1}`}
+                                label={t("technologies.page", { number: index + 1 })}
                                 onClick={() => {
                                     scrollRef.current?.scrollTo({
                                         left: index * (scrollRef.current?.offsetWidth || 0),
@@ -241,11 +246,11 @@ export function Technologies({ preview }: { preview?: boolean }) {
                     <div className="hidden lg:block lg:columns-4 gap-4">
                         {techCategories.map((category) => (
                             <div
-                                key={category.name}
+                                key={category.id}
                                 className="bg-muted/30 rounded-xl p-4 border border-border/50 break-inside-avoid mb-4"
                             >
                                 <h3 className="text-sm font-medium text-muted-foreground mb-3 text-center">
-                                    {category.name}
+                                    {t(`category.${category.id}`)}
                                 </h3>
                                 <div className="flex flex-wrap justify-center gap-1.5">
                                     {category.items.map((tech) =>

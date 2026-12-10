@@ -15,6 +15,7 @@ import { useApi } from "@/hooks/api";
 import { useCard } from "@/hooks/card";
 import { useSmoothScroll } from "@/hooks/scroll";
 import { useStatus } from "@/hooks/status";
+import { usePath, useT } from "@/i18n/provider";
 
 const personalProjects = projects.filter((p) => !p.work);
 const workProjects = projects.filter((p) => p.work);
@@ -32,6 +33,8 @@ interface RepositoriesProps {
  * @returns The rendered projects list
  */
 export function Repositories({ initialProjectId }: RepositoriesProps) {
+    const t = useT("repositories");
+    const path = usePath();
     const { scrollRef } = useSmoothScroll<HTMLDivElement>();
     const { versions } = useApi();
     const getProjectStatus = useStatus();
@@ -49,10 +52,12 @@ export function Repositories({ initialProjectId }: RepositoriesProps) {
         <div ref={scrollRef} className="flex flex-col h-dvh overflow-y-auto scrollbar-none">
             <div className="flex-1 container mx-auto px-4 pt-page pb-12">
                 <div className="mb-12 text-center">
-                    <h1 className="mb-2 text-4xl font-bold">Projets</h1>
+                    <h1 className="mb-2 text-4xl font-bold">{t("title")}</h1>
                     <p className="text-xl text-muted-foreground">
-                        {personalProjects.length} projets personnels et {workProjects.length}{" "}
-                        réalisés chez Zenetys
+                        {t("subtitle", {
+                            personal: personalProjects.length,
+                            work: workProjects.length,
+                        })}
                     </p>
                 </div>
 
@@ -60,27 +65,24 @@ export function Repositories({ initialProjectId }: RepositoriesProps) {
                     <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
                         <h2 className="text-2xl font-bold">Zenetys</h2>
                         <span className="text-right text-sm text-muted-foreground">
-                            {workProjects.length} projets réalisés en alternance
+                            {t("work.count", { count: workProjects.length })}
                         </span>
                     </div>
                     <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-                        <p className="text-sm text-muted-foreground">
-                            Société créée en 2016, spécialisée dans la supervision et la gestion des
-                            infrastructures informatiques.
-                        </p>
+                        <p className="text-sm text-muted-foreground">{t("work.about")}</p>
                         <div className="flex shrink-0 flex-wrap gap-x-4 gap-y-1 text-sm">
                             <Link
-                                href="/contributions"
+                                href={path("contributions")}
                                 className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
                             >
-                                Contributions externes ({contributions.length})
+                                {t("work.contributions", { count: contributions.length })}
                                 <ArrowRight className="h-4 w-4" />
                             </Link>
                             <Link
-                                href="/articles"
+                                href={path("articles")}
                                 className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
                             >
-                                Articles ({articles.length})
+                                {t("work.articles", { count: articles.length })}
                                 <ArrowRight className="h-4 w-4" />
                             </Link>
                         </div>
@@ -93,9 +95,9 @@ export function Repositories({ initialProjectId }: RepositoriesProps) {
 
                 <section id="personnels" className="mt-16">
                     <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4">
-                        <h2 className="text-2xl font-bold">Personnels</h2>
+                        <h2 className="text-2xl font-bold">{t("personal.title")}</h2>
                         <span className="text-right text-sm text-muted-foreground">
-                            {personalProjects.length} projets
+                            {t("personal.count", { count: personalProjects.length })}
                         </span>
                     </div>
 
@@ -106,12 +108,12 @@ export function Repositories({ initialProjectId }: RepositoriesProps) {
 
                 <section id="veille" className="mt-16">
                     <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4">
-                        <h2 className="text-2xl font-bold">Veille</h2>
+                        <h2 className="text-2xl font-bold">{t("watch.title")}</h2>
                         <Link
-                            href="/veille"
+                            href={path("watch")}
                             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                         >
-                            Voir les {veilles.length} veilles
+                            {t("watch.all", { count: veilles.length })}
                             <ArrowRight className="h-4 w-4" />
                         </Link>
                     </div>

@@ -31,11 +31,13 @@ import {
     totalGdevBadges,
 } from "@/data/achievements";
 import { contributions } from "@/data/contributions";
-import { alternance, parcours } from "@/data/parcours";
 import { profile } from "@/data/profile";
 import { useApi } from "@/hooks/api";
+import { useParcours } from "@/hooks/parcours";
 import { useDragScroll } from "@/hooks/scroll";
 import { useVisible } from "@/hooks/visible";
+import { formatYears } from "@/i18n/date";
+import { useLocale, usePath, useT } from "@/i18n/provider";
 import { random } from "@/lib/utils";
 
 const certPool: Certification[] = certifications.flatMap((cat) => cat.items);
@@ -63,8 +65,6 @@ function pickRandomCerts(
     return { items: random.shuffle(pool).slice(0, n), poolIndex: i };
 }
 
-const latestParcours = parcours.slice(0, 2);
-const currentWork = alternance.find((work) => work.current) ?? alternance[0];
 const count = 3;
 
 /**
@@ -75,17 +75,24 @@ const count = 3;
  * @param props.className - Optional CSS class.
  */
 function ParcoursCard({ className }: { className?: string }) {
+    const t = useT("home");
+    const path = usePath();
+    const locale = useLocale();
+    const { parcours, alternance } = useParcours();
+    const latestParcours = parcours.slice(0, 2);
+    const currentWork = alternance.find((work) => work.current) ?? alternance[0];
+
     return (
         <Card className={`card-hover relative ${className || ""}`}>
             <Link
-                href="/parcours/"
-                aria-label="Voir mon parcours"
+                href={path("career")}
+                aria-label={t("cards.parcours.link")}
                 className="absolute inset-0 z-0 rounded-xl"
             />
             <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-sm lg:text-base xl:text-lg font-medium">
                     <GraduationCap className="h-4 w-4 lg:h-5 lg:w-5 xl:h-6 xl:w-6 text-primary" />
-                    Parcours
+                    {t("cards.parcours.title")}
                 </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm lg:text-base xl:text-lg">
@@ -120,12 +127,12 @@ function ParcoursCard({ className }: { className?: string }) {
                             </p>
                         </div>
                         <Link
-                            href="/repositories/"
+                            href={path("projects")}
                             scroll={false}
                             className="relative z-10 shrink-0"
                         >
                             <Button variant="outline" size="sm" className="h-6 px-2 text-xs">
-                                Projets
+                                {t("cards.parcours.projects")}
                                 <BriefcaseBusiness className="ml-1 h-3 w-3" />
                             </Button>
                         </Link>
@@ -133,12 +140,18 @@ function ParcoursCard({ className }: { className?: string }) {
                 </div>
                 <div className="border-t pt-3 space-y-1 text-xs">
                     <div className="flex justify-between">
-                        <span className="text-muted-foreground">Front-End</span>
-                        <span className="font-medium">{profile.experience.frontend}</span>
+                        <span className="text-muted-foreground">
+                            {t("cards.parcours.frontend")}
+                        </span>
+                        <span className="font-medium">
+                            {formatYears(profile.experience.frontend, locale)}
+                        </span>
                     </div>
                     <div className="flex justify-between">
-                        <span className="text-muted-foreground">Back-End</span>
-                        <span className="font-medium">{profile.experience.backend}</span>
+                        <span className="text-muted-foreground">{t("cards.parcours.backend")}</span>
+                        <span className="font-medium">
+                            {formatYears(profile.experience.backend, locale)}
+                        </span>
                     </div>
                 </div>
             </CardContent>
@@ -164,6 +177,8 @@ function GitHubCard({
     loading?: boolean;
     className?: string;
 }) {
+    const t = useT("home");
+    const path = usePath();
     const [displayed, setDisplayed] = useState<typeof contributions>([]);
 
     useEffect(() => {
@@ -187,7 +202,7 @@ function GitHubCard({
                 >
                     @20syldev
                 </a>
-                <Link href="/stats" aria-label="Statistiques GitHub">
+                <Link href={path("stats")} aria-label={t("cards.github.stats")}>
                     {loading ? (
                         <Skeleton className="h-[75px] w-full rounded" />
                     ) : (
@@ -198,13 +213,13 @@ function GitHubCard({
                     <div className="flex items-center justify-between gap-1.5 text-muted-foreground mb-2">
                         <div className="flex items-center gap-1.5">
                             <GitPullRequest className="h-3 w-3" />
-                            <span>Contributions externes</span>
+                            <span>{t("cards.github.external")}</span>
                         </div>
                         <Link
-                            href="/contributions"
+                            href={path("contributions")}
                             className="hover:text-primary transition-colors"
                         >
-                            Voir les {contributions.length} contributions
+                            {t("cards.github.all", { count: contributions.length })}
                         </Link>
                     </div>
                     {displayed.map((pr) => (
@@ -233,6 +248,8 @@ function GitHubCard({
  * @param props.className - Optional CSS class.
  */
 function CertificationsCard({ className }: { className?: string }) {
+    const t = useT("home");
+    const path = usePath();
     const [displayed, setDisplayed] = useState<Certification[]>([]);
     const [visible, setVisible] = useState(true);
     const [loaded, setLoaded] = useState<Set<string>>(new Set());
@@ -279,7 +296,7 @@ function CertificationsCard({ className }: { className?: string }) {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-sm lg:text-base xl:text-lg font-medium">
                     <Award className="h-4 w-4 lg:h-5 lg:w-5 xl:h-6 xl:w-6 text-primary" />
-                    Certifications
+                    {t("cards.certifications.title")}
                 </CardTitle>
             </CardHeader>
             <CardContent className="flex-1 flex flex-col">
@@ -332,31 +349,31 @@ function CertificationsCard({ className }: { className?: string }) {
                 </div>
                 <div className="flex justify-center gap-3 border-t pt-3">
                     <Link
-                        href="/certifications"
+                        href={path("certifications")}
                         className="text-xs text-muted-foreground hover:text-primary transition-colors"
                     >
-                        <span className="sm:hidden">Tout voir</span>
+                        <span className="sm:hidden">{t("cards.certifications.all")}</span>
                         <span className="hidden sm:inline">
-                            +{totalCertifications} certifications
+                            {t("cards.certifications.count", { count: totalCertifications })}
                         </span>
                     </Link>
                     <span className="hidden sm:inline">
                         <Dot className="h-3 w-3 text-muted-foreground" />
                     </span>
                     <Link
-                        href="/completion"
+                        href={path("completion")}
                         className="hidden sm:inline text-xs text-muted-foreground hover:text-primary transition-colors"
                     >
-                        +{totalCompletionBadges} complétion
+                        {t("cards.certifications.completion", { count: totalCompletionBadges })}
                     </Link>
                     <span className="hidden sm:inline">
                         <Dot className="h-3 w-3 text-muted-foreground" />
                     </span>
                     <Link
-                        href="/badges"
+                        href={path("badges")}
                         className="hidden sm:inline text-xs text-muted-foreground hover:text-primary transition-colors"
                     >
-                        +{totalGdevBadges} badges
+                        {t("cards.certifications.badges", { count: totalGdevBadges })}
                     </Link>
                 </div>
             </CardContent>
@@ -372,6 +389,7 @@ function CertificationsCard({ className }: { className?: string }) {
  * @returns The rendered info cards section
  */
 export function Cards() {
+    const t = useT("home");
     const { stats, loading } = useApi();
     const scrollRef = useRef<HTMLDivElement>(null);
     const [scrollProgress, setScrollProgress] = useState(0);
@@ -440,7 +458,7 @@ export function Cards() {
                     return (
                         <PagerDot
                             key={index}
-                            label={`Carte ${index + 1}`}
+                            label={t("cards.page", { number: index + 1 })}
                             onClick={() => scrollToCard(index)}
                             className={`h-2 ${isActive ? "bg-primary" : "bg-muted-foreground/30"}`}
                             style={{ width: getDotWidth(index) }}

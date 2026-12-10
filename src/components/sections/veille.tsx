@@ -8,16 +8,18 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { type Veille as VeilleEntry, veilles } from "@/data/veille";
 import { useSmoothScroll } from "@/hooks/scroll";
+import { usePath, useT } from "@/i18n/provider";
 
+// Filters are told apart by id, and match the keywords that the veilles carry, in French and in code
 const filters = [
     {
-        label: "Frontend",
+        id: "frontend",
         keywords: [
             "Frontend",
             "UI",
             "Composants",
             "SPA",
-            "Accessibilité",
+            "Accessibilit\u00e9",
             "React",
             "Vue.js",
             "Radix UI",
@@ -26,18 +28,20 @@ const filters = [
         ],
     },
     {
-        label: "Backend",
+        id: "backend",
         keywords: ["Backend", "Node.js", "Server", "Runtime", "Microsoft"],
     },
     {
-        label: "JavaScript",
+        id: "javascript",
         keywords: ["JavaScript", "TypeScript", "Typage"],
     },
     {
-        label: "Frameworks",
+        id: "frameworks",
         keywords: ["Framework", "React", "Vue.js", "Next.js", "Node.js"],
     },
-];
+] as const;
+
+type FilterId = (typeof filters)[number]["id"];
 
 /**
  * Card of a single veille, linking to its article page.
@@ -48,8 +52,10 @@ const filters = [
  * @returns The rendered veille card
  */
 export function VeilleCard({ veille, className }: { veille: VeilleEntry; className?: string }) {
+    const path = usePath();
+
     return (
-        <Link href={`/veille/${veille.id}`} className={className}>
+        <Link href={`${path("watch")}${veille.id}`} className={className}>
             <Card className="h-full transition-colors hover:border-primary">
                 <CardHeader>
                     <CardTitle>{veille.title}</CardTitle>
@@ -79,21 +85,22 @@ export function VeilleCard({ veille, className }: { veille: VeilleEntry; classNa
  */
 export function Veille() {
     const { scrollRef } = useSmoothScroll<HTMLDivElement>();
-    const [activeFilters, setActiveFilters] = useState<string[]>([]);
+    const t = useT("repositories");
+    const [activeFilters, setActiveFilters] = useState<FilterId[]>([]);
 
     const filtered =
         activeFilters.length === 0
             ? veilles
             : veilles.filter((v) =>
                   activeFilters.some((f) => {
-                      const gf = filters.find((g) => g.label === f);
+                      const gf = filters.find((g) => g.id === f);
                       return gf?.keywords.some((k) => v.keywords?.includes(k));
                   })
               );
 
-    function toggleFilter(label: string) {
+    function toggleFilter(id: FilterId) {
         setActiveFilters((prev) =>
-            prev.includes(label) ? prev.filter((k) => k !== label) : [...prev, label]
+            prev.includes(id) ? prev.filter((k) => k !== id) : [...prev, id]
         );
     }
 
@@ -105,21 +112,19 @@ export function Veille() {
             <div data-lenis-prevent-horizontal className="px-4 pt-page pb-12 flex-1">
                 <div className="container mx-auto max-w-4xl">
                     <div className="mb-8 text-center">
-                        <h1 className="mb-2 text-4xl font-bold">Veilles Technologiques</h1>
-                        <p className="text-xl text-muted-foreground">
-                            Suivi des actualités et évolutions technologiques
-                        </p>
+                        <h1 className="mb-2 text-4xl font-bold">{t("watchPage.title")}</h1>
+                        <p className="text-xl text-muted-foreground">{t("watchPage.subtitle")}</p>
                     </div>
 
                     {/* Category filters */}
                     <div className="flex flex-wrap justify-center gap-1.5 mb-5">
-                        {filters.map(({ label }) => (
-                            <button key={label} onClick={() => toggleFilter(label)}>
+                        {filters.map(({ id }) => (
+                            <button key={id} onClick={() => toggleFilter(id)}>
                                 <Badge
-                                    variant={activeFilters.includes(label) ? "default" : "outline"}
+                                    variant={activeFilters.includes(id) ? "default" : "outline"}
                                     className="cursor-pointer text-xs"
                                 >
-                                    {label}
+                                    {t(`filter.${id}`)}
                                 </Badge>
                             </button>
                         ))}
@@ -127,7 +132,9 @@ export function Veille() {
 
                     {/* Results */}
                     {filtered.length === 0 ? (
-                        <p className="text-center text-muted-foreground py-12">Aucun résultat</p>
+                        <p className="text-center text-muted-foreground py-12">
+                            {t("watchPage.empty")}
+                        </p>
                     ) : (
                         <div className="grid gap-6 md:grid-cols-2">
                             {filtered.map((veille, index) => (
