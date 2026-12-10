@@ -13,6 +13,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { docs } from "@/data/docs";
+import { usePath, useT } from "@/i18n/provider";
 import { getCategoryName } from "@/lib/docs";
 import { random } from "@/lib/utils";
 
@@ -34,6 +35,8 @@ function pickRandomDoc(exclude?: string) {
  * @returns The rendered random button with dialog
  */
 export function RandomButton() {
+    const t = useT("dialogs");
+    const path = usePath();
     const [open, setOpen] = useState(false);
     const [doc, setDoc] = useState(() => pickRandomDoc());
 
@@ -50,7 +53,7 @@ export function RandomButton() {
                 variant="ghost"
                 size="sm"
                 className="text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Documentation aléatoire"
+                aria-label={t("random.title")}
                 onClick={handleOpen}
             >
                 <Dices className="h-4 w-4" />
@@ -58,8 +61,8 @@ export function RandomButton() {
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
-                        <DialogTitle>Documentation aléatoire</DialogTitle>
-                        <DialogDescription>Découvrir un guide au hasard</DialogDescription>
+                        <DialogTitle>{t("random.title")}</DialogTitle>
+                        <DialogDescription>{t("random.description")}</DialogDescription>
                     </DialogHeader>
 
                     <div className="flex flex-col gap-4">
@@ -76,12 +79,12 @@ export function RandomButton() {
                         <div className="flex gap-2">
                             <Button variant="outline" className="flex-1" onClick={reroll}>
                                 <Dices className="h-4 w-4 mr-2" />
-                                Autre
+                                {t("random.again")}
                             </Button>
                             <Button asChild className="flex-1">
-                                <Link href={`/help/${doc.category}/${doc.slug}`}>
+                                <Link href={`${path("help")}${doc.category}/${doc.slug}`}>
                                     <ExternalLink className="h-4 w-4 mr-2" />
-                                    Lire
+                                    {t("random.read")}
                                 </Link>
                             </Button>
                         </div>

@@ -13,6 +13,7 @@ import {
     GraduationCap,
     Home,
     Keyboard,
+    Languages,
     LayoutList,
     Monitor,
     Moon,
@@ -28,7 +29,7 @@ import {
     Wrench,
     Zap,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import * as React from "react";
 import ReactDOM from "react-dom";
@@ -53,6 +54,9 @@ import { projects } from "@/data/projects";
 import { formatShortcut, getShortcut } from "@/data/shortcuts";
 import { veilles } from "@/data/veille";
 import { type ProjectStatus, useStatus } from "@/hooks/status";
+import type { Locale } from "@/i18n/config";
+import { useLocale, usePath, useT } from "@/i18n/provider";
+import { localize } from "@/i18n/routes";
 import { getCategoryName } from "@/lib/docs";
 import { projectPath, sortByStatus } from "@/lib/projects";
 import { cn } from "@/lib/utils";
@@ -72,6 +76,16 @@ type CommandItemConfig = {
     keywords?: string[];
     shortcut?: string;
 };
+
+/**
+ * Split a message that holds a comma-separated list of search keywords.
+ *
+ * @param list - Keywords separated by commas
+ * @returns The keywords, without the spaces around them
+ */
+function words(list: string): string[] {
+    return list.split(",").map((word) => word.trim());
+}
 
 /**
  * Normalize a string for accent-insensitive comparison.
@@ -192,6 +206,10 @@ export function Palette({
     onContact: () => void;
     onShortcuts: () => void;
 }) {
+    const t = useT("palette");
+    const path = usePath();
+    const locale = useLocale();
+    const pathname = usePathname();
     const { open, setOpen, query, setQuery } = useCommand();
     const [search, setSearch] = React.useState("");
     const [scrolled, setScrolled] = React.useState(false);
@@ -254,40 +272,64 @@ export function Palette({
         [setOpen]
     );
 
+    const otherLocale: Locale = locale === "fr" ? "en" : "fr";
+
     const navigationItems: CommandItemConfig[] = [
-        { label: "Accueil", icon: Home, action: () => router.push("/") },
-        { label: "Tous les projets", icon: LayoutList, action: () => router.push("/repositories") },
-        { label: "Documentations", icon: BookOpen, action: () => router.push("/help") },
-        { label: "Mes technologies", icon: Wrench, action: () => router.push("/tech") },
+        { label: t("nav.home"), icon: Home, action: () => router.push(path("home")) },
         {
-            label: "Statistiques",
+            label: t("nav.projects"),
+            icon: LayoutList,
+            action: () => router.push(path("projects")),
+        },
+        { label: t("nav.docs"), icon: BookOpen, action: () => router.push(path("help")) },
+        {
+            label: t("nav.technologies"),
+            icon: Wrench,
+            action: () => router.push(path("technologies")),
+        },
+        {
+            label: t("nav.stats"),
             icon: ChartBar,
-            action: () => router.push("/stats"),
-            keywords: ["stats", "statistiques", "métriques", "projets", "certifications"],
+            action: () => router.push(path("stats")),
+            keywords: words(t("keywords.stats")),
         },
     ];
 
     const profilItems: CommandItemConfig[] = [
-        { label: "À propos de moi", icon: UserRound, action: onContact },
+        { label: t("profile.about"), icon: UserRound, action: onContact },
         {
-            label: "Mon parcours",
+            label: t("profile.career"),
             icon: GraduationCap,
-            action: () => router.push("/parcours"),
-            keywords: ["formation", "école", "ensitech", "ipssi", "bts", "diplôme", "bac"],
+            action: () => router.push(path("career")),
+            keywords: words(t("keywords.career")),
         },
-        { label: "CV", icon: FileUser, action: () => router.push("/cv") },
+        {
+            label: t("profile.cv"),
+            icon: FileUser,
+            action: () => router.push(path("cv")),
+            keywords: words(t("keywords.cv")),
+        },
+    ];
+
+    const languageItems: CommandItemConfig[] = [
+        {
+            label: t("language.name"),
+            icon: Languages,
+            action: () => window.location.assign(localize(pathname, otherLocale)),
+            keywords: words(t("keywords.language")),
+        },
     ];
 
     const shortcutsCommandItem = (
         <CommandItem
             key="shortcuts"
-            value="Raccourcis clavier Actions"
+            value={`${t("shortcuts.full")} ${t("shortcuts.short")}`}
             onSelect={() => runCommand(onShortcuts)}
         >
             <Keyboard className="mr-2 h-4 w-4 max-md:hidden" />
             <Zap className="mr-2 h-4 w-4 md:hidden" />
-            <span className="max-md:hidden">Raccourcis clavier</span>
-            <span className="md:hidden">Actions</span>
+            <span className="max-md:hidden">{t("shortcuts.full")}</span>
+            <span className="md:hidden">{t("shortcuts.short")}</span>
             <CommandShortcut>{formatShortcut(getShortcut("shortcuts")!.keys)}</CommandShortcut>
         </CommandItem>
     );
@@ -301,7 +343,7 @@ export function Palette({
         )
             ? [
                   {
-                      label: `${cursorEnabled ? "Désactiver" : "Activer"} le curseur personnalisé`,
+                      label: cursorEnabled ? t("cursor.disable") : t("cursor.enable"),
                       icon: MousePointer2,
                       action: () => setCursorEnabled(!cursorEnabled),
                       shortcut: formatShortcut(getShortcut("cursor")!.keys),
@@ -309,24 +351,24 @@ export function Palette({
               ]
             : []),
         {
-            label: `${motionEnabled ? "Désactiver" : "Activer"} les animations`,
+            label: motionEnabled ? t("motion.disable") : t("motion.enable"),
             icon: Sparkles,
             action: () => setMotionEnabled(!motionEnabled),
-            keywords: ["animation", "motion", "mouvement", "effet"],
+            keywords: words(t("keywords.motion")),
             shortcut: formatShortcut(getShortcut("motion")!.keys),
         },
         {
-            label: "Changer la police",
+            label: t("font"),
             icon: Type,
             action: () => setFontDialogOpen(true),
-            value: "Changer la police",
-            keywords: ["font", "police", "typographie", "écriture"],
+            value: t("font"),
+            keywords: words(t("keywords.font")),
             shortcut: formatShortcut(getShortcut("font")!.keys),
         },
         ...(theme !== "light"
             ? [
                   {
-                      label: "Thème clair",
+                      label: t("theme.light"),
                       icon: Sun,
                       action: () => setTheme("light"),
                       shortcut: themeShortcut,
@@ -336,7 +378,7 @@ export function Palette({
         ...(theme !== "dark"
             ? [
                   {
-                      label: "Thème sombre",
+                      label: t("theme.dark"),
                       icon: Moon,
                       action: () => setTheme("dark"),
                       shortcut: themeShortcut,
@@ -346,7 +388,7 @@ export function Palette({
         ...(theme !== "system"
             ? [
                   {
-                      label: "Thème système",
+                      label: t("theme.system"),
                       icon: Monitor,
                       action: () => setTheme("system"),
                       shortcut: themeShortcut,
@@ -357,22 +399,22 @@ export function Palette({
 
     const realisationsItems: CommandItemConfig[] = [
         {
-            label: "Certifications",
+            label: t("achievements.certifications"),
             icon: Award,
-            action: () => router.push("/certifications"),
-            keywords: ["google", "cisco", "netacad", "credly", "certification"],
+            action: () => router.push(path("certifications")),
+            keywords: words(t("keywords.certifications")),
         },
         {
-            label: "Badges",
+            label: t("achievements.badges"),
             icon: BadgeCheck,
-            action: () => router.push("/badges"),
-            keywords: ["google", "developer", "badge", "machine learning", "communauté"],
+            action: () => router.push(path("badges")),
+            keywords: words(t("keywords.badges")),
         },
         {
-            label: "Completion",
+            label: t("achievements.completion"),
             icon: Trophy,
-            action: () => router.push("/completion"),
-            keywords: ["google", "cloud", "skills", "boost", "ai", "workspace"],
+            action: () => router.push(path("completion")),
+            keywords: words(t("keywords.completion")),
         },
     ];
 
@@ -394,9 +436,10 @@ export function Palette({
     const maxRecentProjects =
         personnalisationItems.length +
         profilItems.length +
-        realisationsItems.length -
+        realisationsItems.length +
+        languageItems.length -
         navigationItems.length +
-        1;
+        3;
 
     const handleHover = (
         e: React.MouseEvent,
@@ -418,7 +461,7 @@ export function Palette({
                     key={project.id}
                     value={project.name}
                     keywords={[project.description, ...project.tags]}
-                    onSelect={() => runCommand(() => router.push(projectPath(project)))}
+                    onSelect={() => runCommand(() => router.push(projectPath(project, locale)))}
                     onMouseEnter={(e) =>
                         handleHover(e, {
                             title: project.name,
@@ -440,30 +483,30 @@ export function Palette({
     const pageItems = (
         <>
             <CommandItem
-                value="Projets Zenetys"
-                keywords={["alternance", "entreprise", "développement", "web"]}
-                onSelect={() => runCommand(() => router.push("/repositories/"))}
+                value={t("page.projects")}
+                keywords={words(t("keywords.page.projects"))}
+                onSelect={() => runCommand(() => router.push(path("projects")))}
             >
                 <Briefcase className="mr-2 h-4 w-4" />
-                Projets Zenetys
-                <span className="ml-2 text-xs text-muted-foreground">Alternance</span>
+                {t("page.projects")}
+                <span className="ml-2 text-xs text-muted-foreground">{t("page.projects.tag")}</span>
             </CommandItem>
             <CommandItem
-                value="Articles Zenetys"
-                keywords={["blog", "article", "mise en forme", "intégration"]}
-                onSelect={() => runCommand(() => router.push("/articles/"))}
+                value={t("page.articles")}
+                keywords={words(t("keywords.page.articles"))}
+                onSelect={() => runCommand(() => router.push(path("articles")))}
             >
                 <Newspaper className="mr-2 h-4 w-4" />
-                Articles Zenetys
-                <span className="ml-2 text-xs text-muted-foreground">Blog</span>
+                {t("page.articles")}
+                <span className="ml-2 text-xs text-muted-foreground">{t("page.articles.tag")}</span>
             </CommandItem>
             <CommandItem
-                value="Veilles technologiques"
-                keywords={["node.js", "typescript", "radix", "next.js", "vue.js"]}
-                onSelect={() => runCommand(() => router.push("/veille/"))}
+                value={t("page.watch")}
+                keywords={words(t("keywords.page.watch"))}
+                onSelect={() => runCommand(() => router.push(path("watch")))}
             >
                 <Newspaper className="mr-2 h-4 w-4" />
-                Veilles technologiques
+                {t("page.watch")}
                 <span className="ml-2 text-xs text-muted-foreground">Node.js</span>
             </CommandItem>
         </>
@@ -473,8 +516,10 @@ export function Palette({
         <CommandItem
             key={doc.id}
             value={doc.title}
-            keywords={[doc.description, doc.category, "documentation", "aide", "help", "guide"]}
-            onSelect={() => runCommand(() => router.push(`/help/${doc.category}/${doc.slug}`))}
+            keywords={[doc.description, doc.category, ...words(t("keywords.docs"))]}
+            onSelect={() =>
+                runCommand(() => router.push(`${path("help")}${doc.category}/${doc.slug}`))
+            }
             onMouseEnter={(e) =>
                 handleHover(e, {
                     title: doc.title,
@@ -499,12 +544,9 @@ export function Palette({
             keywords={[
                 veille.description,
                 ...(veille.keywords || []),
-                "veille",
-                "veilles",
-                "technologique",
-                "technologiques",
+                ...words(t("keywords.watch")),
             ]}
-            onSelect={() => runCommand(() => router.push(`/veille/${veille.id}`))}
+            onSelect={() => runCommand(() => router.push(`${path("watch")}${veille.id}`))}
             onMouseEnter={(e) =>
                 handleHover(e, {
                     title: veille.title,
@@ -529,7 +571,7 @@ export function Palette({
                 key={project.id}
                 value={project.name}
                 keywords={[project.description, ...project.tags]}
-                onSelect={() => runCommand(() => router.push(projectPath(project)))}
+                onSelect={() => runCommand(() => router.push(projectPath(project, locale)))}
                 onMouseEnter={(e) =>
                     handleHover(e, {
                         title: project.name,
@@ -562,7 +604,7 @@ export function Palette({
                 className={cn(scrolled && "md:max-w-[calc(100%-6rem)] lg:max-w-4xl")}
             >
                 <CommandInput
-                    placeholder="Rechercher..."
+                    placeholder={t("placeholder")}
                     value={search}
                     onValueChange={setSearch}
                 />
@@ -577,10 +619,10 @@ export function Palette({
                         {normalize(search).includes("sylvain") ? (
                             <span className="flex items-center justify-center gap-2">
                                 <Smile className="h-4 w-4" />
-                                Salut !
+                                {t("hello")}
                             </span>
                         ) : (
-                            "Aucun résultat."
+                            t("empty")
                         )}
                     </CommandEmpty>
 
@@ -591,6 +633,7 @@ export function Palette({
                             {renderItems(personnalisationItems)}
                             {renderItems(profilItems)}
                             {renderItems(realisationsItems)}
+                            {renderItems(languageItems)}
                             {recentProjectItems}
                             {pageItems}
                             {docItems}
@@ -604,21 +647,21 @@ export function Palette({
                         >
                             <div data-slot="command-column">
                                 <div data-slot="command-panel">
-                                    <CommandGroup heading="Navigation">
+                                    <CommandGroup heading={t("group.navigation")}>
                                         {renderItems(navigationItems)}
                                     </CommandGroup>
                                 </div>
                                 <CommandSeparator />
                                 <div data-slot="command-panel">
-                                    <CommandGroup heading="Projets mis en avant">
+                                    <CommandGroup heading={t("group.featured")}>
                                         {recentProjectItems}
                                         <CommandItem
                                             onSelect={() =>
-                                                runCommand(() => router.push("/repositories"))
+                                                runCommand(() => router.push(path("projects")))
                                             }
                                         >
                                             <FolderOpen className="mr-2 h-4 w-4" />
-                                            Voir tout
+                                            {t("all")}
                                         </CommandItem>
                                     </CommandGroup>
                                 </div>
@@ -626,21 +669,27 @@ export function Palette({
                             <div data-slot="command-column">
                                 <CommandSeparator />
                                 <div data-slot="command-panel">
-                                    <CommandGroup heading="Personnalisation">
+                                    <CommandGroup heading={t("group.customization")}>
                                         {shortcutsCommandItem}
                                         {renderItems(personnalisationItems)}
                                     </CommandGroup>
                                 </div>
                                 <CommandSeparator />
                                 <div data-slot="command-panel">
-                                    <CommandGroup heading="Profil">
+                                    <CommandGroup heading={t("group.profile")}>
                                         {renderItems(profilItems)}
                                     </CommandGroup>
                                 </div>
                                 <CommandSeparator />
                                 <div data-slot="command-panel">
-                                    <CommandGroup heading="Réalisations">
+                                    <CommandGroup heading={t("group.achievements")}>
                                         {renderItems(realisationsItems)}
+                                    </CommandGroup>
+                                </div>
+                                <CommandSeparator />
+                                <div data-slot="command-panel">
+                                    <CommandGroup heading={t("group.language")}>
+                                        {renderItems(languageItems)}
                                     </CommandGroup>
                                 </div>
                             </div>

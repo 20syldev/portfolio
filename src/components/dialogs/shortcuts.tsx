@@ -10,6 +10,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { shortcuts } from "@/data/shortcuts";
+import { useT } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
 function Keycap({ children }: { children: React.ReactNode }) {
@@ -35,14 +36,16 @@ export function ShortcutsDialog({
     onOpenChange: (open: boolean) => void;
     actions?: Record<string, () => void>;
 }) {
+    const t = useT("dialogs");
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-w-max sm:max-w-md lg:max-w-lg" autoFocusClose>
                 <DialogHeader>
-                    <DialogTitle className="max-md:hidden">Raccourcis clavier</DialogTitle>
-                    <DialogTitle className="md:hidden">Actions</DialogTitle>
+                    <DialogTitle className="max-md:hidden">{t("shortcuts.title")}</DialogTitle>
+                    <DialogTitle className="md:hidden">{t("shortcuts.title.short")}</DialogTitle>
                     <DialogDescription className="max-md:hidden">
-                        Personnalisations accessibles via un raccourci
+                        {t("shortcuts.description")}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-1.5">
@@ -67,7 +70,7 @@ export function ShortcutsDialog({
                             >
                                 <span className="flex items-center gap-4 text-sm">
                                     <s.icon className="h-4 w-4 text-muted-foreground" />
-                                    {s.label}
+                                    {t(`shortcut.${s.id}`)}
                                 </span>
                                 <span className="hidden items-center gap-1 md:flex">
                                     {s.keys.map((key, i) => (

@@ -32,13 +32,12 @@ import {
 import { Period } from "@/components/ui/period";
 import { Shine } from "@/components/ui/shine";
 import { totalCertifications, totalCompletionBadges, totalGdevBadges } from "@/data/achievements";
-import type { ParcoursEntry } from "@/data/parcours";
-import { alternance, parcours } from "@/data/parcours";
-import type { ContactLink } from "@/data/profile";
+import type { PageLink } from "@/data/profile";
 import { contacts, pageLinks, profile } from "@/data/profile";
 import { techCategories } from "@/data/technologies";
 import { veilles } from "@/data/veille";
-import { cn } from "@/lib/utils";
+import { useParcours } from "@/hooks/parcours";
+import { usePath, useT } from "@/i18n/provider";
 
 const links: Record<string, React.ReactNode> = {
     mail: <Mail className="h-4 w-4 shrink-0" />,
@@ -73,17 +72,9 @@ const links: Record<string, React.ReactNode> = {
     wrench: <Wrench className="h-4 w-4 shrink-0" />,
 };
 
-const work = alternance.find((entry) => entry.current) ?? alternance[0];
-const formation = parcours.find((entry) => entry.status === "current") ?? parcours[0];
 const totalTech = techCategories.reduce((acc, cat) => acc + cat.items.length, 0);
 
-const formationStatus: Record<ParcoursEntry["status"], string> = {
-    upcoming: "À venir",
-    current: "En cours",
-    done: "Terminé",
-};
-
-const counters: Record<NonNullable<ContactLink["counter"]>, number> = {
+const counters: Record<NonNullable<PageLink["counter"]>, number> = {
     tech: totalTech,
     veille: veilles.length,
     certifications: totalCertifications,
@@ -93,6 +84,16 @@ const counters: Record<NonNullable<ContactLink["counter"]>, number> = {
 
 const btnClass = "justify-start gap-3 p-3 h-auto text-muted-foreground";
 
+interface Entry {
+    id: string;
+    icon: string;
+    label: string;
+    detail: string;
+    href?: string;
+    action?: "copy" | "route";
+    count?: number;
+}
+
 interface ContactDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
@@ -100,40 +101,28 @@ interface ContactDialogProps {
 }
 
 /**
- * Inner layout shared by every dialog button: icon, label, optional detail line and counter.
+ * Inner layout shared by every dialog button: icon, label, detail line and counter.
  * The detail line and the counter are only rendered above the md breakpoint.
  *
  * @param props - Component props
- * @param props.contact - Contact link configuration
+ * @param props.entry - Link to display, with its texts already written for the current language
  * @param props.trailing - Optional node rendered at the end of the row
  * @returns The rendered button content
  */
-function ContactContent({
-    contact,
-    trailing,
-}: {
-    contact: ContactLink;
-    trailing?: React.ReactNode;
-}) {
-    const count = contact.counter ? counters[contact.counter] : undefined;
-
+function ContactContent({ entry, trailing }: { entry: Entry; trailing?: React.ReactNode }) {
     return (
         <>
-            {links[contact.icon]}
+            {links[entry.icon]}
             <span className="min-w-0 flex-1 text-left">
-                <span className={cn("block truncate text-sm", contact.detail && "text-foreground")}>
-                    {contact.label}
-                </span>
-                {contact.detail && (
-                    <span className="block truncate text-xs font-normal">{contact.detail}</span>
-                )}
+                <span className="block truncate text-sm text-foreground">{entry.label}</span>
+                <span className="block truncate text-xs font-normal">{entry.detail}</span>
             </span>
-            {count !== undefined && (
+            {entry.count !== undefined && (
                 <Badge
                     variant="secondary"
                     className="inline-flex px-1.5 py-0 text-[10px] font-normal"
                 >
-                    {count}
+                    {entry.count}
                 </Badge>
             )}
             {trailing}
@@ -146,26 +135,26 @@ function ContactContent({
  * Supports copy-to-clipboard, internal route and external link actions.
  *
  * @param props - Component props
- * @param props.contact - Contact link configuration with action type
+ * @param props.entry - Link to display, with its action type
  * @param props.onNavigate - Called before an internal navigation so the dialog can close
  * @returns The rendered contact button
  */
-function ContactButton({ contact, onNavigate }: { contact: ContactLink; onNavigate?: () => void }) {
+function ContactButton({ entry, onNavigate }: { entry: Entry; onNavigate?: () => void }) {
     const [copied, setCopied] = React.useState(false);
 
-    if (contact.action === "copy") {
+    if (entry.action === "copy") {
         return (
             <Button
                 variant="outline"
                 className={btnClass}
                 onClick={() => {
-                    navigator.clipboard.writeText(contact.label);
+                    navigator.clipboard.writeText(entry.label);
                     setCopied(true);
                     setTimeout(() => setCopied(false), 2000);
                 }}
             >
                 <ContactContent
-                    contact={contact}
+                    entry={entry}
                     trailing={
                         copied ? (
                             <Check className="h-4 w-4 shrink-0 text-green-500" />
@@ -178,11 +167,11 @@ function ContactButton({ contact, onNavigate }: { contact: ContactLink; onNaviga
         );
     }
 
-    if (contact.action === "route") {
+    if (entry.action === "route") {
         return (
             <Button variant="outline" asChild className={btnClass} onClick={() => onNavigate?.()}>
-                <a href={contact.url}>
-                    <ContactContent contact={contact} />
+                <a href={entry.href}>
+                    <ContactContent entry={entry} />
                 </a>
             </Button>
         );
@@ -190,8 +179,8 @@ function ContactButton({ contact, onNavigate }: { contact: ContactLink; onNaviga
 
     return (
         <Button variant="outline" asChild className={btnClass}>
-            <a href={contact.url} target="_blank" rel="noopener noreferrer">
-                <ContactContent contact={contact} />
+            <a href={entry.href} target="_blank" rel="noopener noreferrer">
+                <ContactContent entry={entry} />
             </a>
         </Button>
     );
@@ -225,19 +214,24 @@ function GroupTitle({ icon, label }: { icon: React.ReactNode; label: string }) {
  * @returns The rendered contact dialog
  */
 export function ContactDialog({ open, onOpenChange, autoFocusClose }: ContactDialogProps) {
+    const t = useT("contact");
+    const p = useT("profile");
+    const toPath = usePath();
+    const { parcours, alternance } = useParcours();
     const pushedRef = React.useRef(false);
+    const address = toPath("contact");
 
     React.useEffect(() => {
         if (open) {
-            if (location.pathname !== "/me/") {
-                history.pushState({ dialog: "me" }, "", "/me/");
+            if (location.pathname !== address) {
+                history.pushState({ dialog: "me" }, "", address);
                 pushedRef.current = true;
             }
         } else if (pushedRef.current) {
             history.back();
             pushedRef.current = false;
         }
-    }, [open]);
+    }, [open, address]);
 
     React.useEffect(() => {
         const onPopState = () => {
@@ -252,6 +246,28 @@ export function ContactDialog({ open, onOpenChange, autoFocusClose }: ContactDia
 
     const close = () => onOpenChange(false);
 
+    const work = alternance.find((entry) => entry.current) ?? alternance[0];
+    const formation = parcours.find((entry) => entry.status === "current") ?? parcours[0];
+
+    const contactEntries: Entry[] = contacts.map((contact) => ({
+        id: contact.id,
+        icon: contact.icon,
+        label: contact.id === "cv" ? t("cv.label") : contact.label,
+        detail: t(`${contact.id}.detail`),
+        href: contact.route ? toPath(contact.route) : contact.url,
+        action: contact.action,
+    }));
+
+    const pageEntries: Entry[] = pageLinks.map((link) => ({
+        id: link.id,
+        icon: link.icon,
+        label: t(`${link.id}.label`),
+        detail: t(`${link.id}.detail`),
+        href: toPath(link.route),
+        action: "route",
+        count: link.counter ? counters[link.counter] : undefined,
+    }));
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
@@ -263,12 +279,12 @@ export function ContactDialog({ open, onOpenChange, autoFocusClose }: ContactDia
                     <DialogTitle>
                         <Shine>{profile.name}</Shine>
                     </DialogTitle>
-                    <DialogDescription>{profile.title}</DialogDescription>
+                    <DialogDescription>{p("title")}</DialogDescription>
                     <div className="hidden flex-col gap-1 text-xs text-muted-foreground lg:flex">
                         <span className="flex flex-wrap items-center gap-1.5">
                             <Badge variant="secondary" className="font-normal">
                                 <Briefcase />
-                                Alternance chez {work.company}
+                                {t("work", { company: work.company })}
                             </Badge>
                             <Period from={work.from} to={work.to} />
                         </span>
@@ -279,7 +295,7 @@ export function ContactDialog({ open, onOpenChange, autoFocusClose }: ContactDia
                             </Badge>
                             <Period from={formation.from} to={formation.to} />
                             <Dot className="h-4 w-4 shrink-0" />
-                            {formationStatus[formation.status]}
+                            {t(`status.${formation.status}`)}
                         </span>
                     </div>
                 </DialogHeader>
@@ -289,19 +305,19 @@ export function ContactDialog({ open, onOpenChange, autoFocusClose }: ContactDia
                         <div className="flex flex-col gap-2 [&>a]:flex-1 [&>button]:flex-1">
                             <GroupTitle
                                 icon={<Mail className="h-4 w-4 text-primary" />}
-                                label="Me contacter"
+                                label={t("group.contact")}
                             />
-                            {contacts.map((contact) => (
-                                <ContactButton key={contact.icon} contact={contact} />
+                            {contactEntries.map((entry) => (
+                                <ContactButton key={entry.id} entry={entry} />
                             ))}
                         </div>
                         <div className="flex flex-col gap-2 md:border-l md:pl-6 [&>a]:flex-1 [&>button]:flex-1">
                             <GroupTitle
                                 icon={<Compass className="h-4 w-4 text-primary" />}
-                                label="Explorer"
+                                label={t("group.explore")}
                             />
-                            {pageLinks.map((link) => (
-                                <ContactButton key={link.icon} contact={link} onNavigate={close} />
+                            {pageEntries.map((entry) => (
+                                <ContactButton key={entry.id} entry={entry} onNavigate={close} />
                             ))}
                         </div>
                     </div>

@@ -14,10 +14,9 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useFont } from "@/components/utils/font";
 import { defaultFontSize, maxFontSize, minFontSize } from "@/components/utils/font";
+import { useT } from "@/i18n/provider";
 import { defaultFontId, type FontConfig, fonts } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
-
-const previewText = "Le vif zéphyr jubile sur les kumquats du clown gracieux";
 
 function FontSlider({
     min,
@@ -100,6 +99,7 @@ function FontCard({
     active: boolean;
     onSelect: () => void;
 }) {
+    const t = useT("dialogs");
     const card = (
         <button
             onClick={onSelect}
@@ -112,7 +112,7 @@ function FontCard({
             )}
             {config.id === defaultFontId && (
                 <span className="absolute top-1.5 right-2 text-[9px] text-muted-foreground">
-                    défaut
+                    {t("font.default")}
                 </span>
             )}
             <span
@@ -128,14 +128,14 @@ function FontCard({
         return (
             <Tooltip>
                 <TooltipTrigger asChild>{card}</TooltipTrigger>
-                <TooltipContent side="top">Police par défaut du site</TooltipContent>
+                <TooltipContent side="top">{t("font.defaultTip")}</TooltipContent>
             </Tooltip>
         );
     } else if (config.accessibility) {
         return (
             <Tooltip>
                 <TooltipTrigger asChild>{card}</TooltipTrigger>
-                <TooltipContent side="top">Conçue pour les personnes dyslexiques</TooltipContent>
+                <TooltipContent side="top">{t("font.dyslexiaTip")}</TooltipContent>
             </Tooltip>
         );
     }
@@ -150,7 +150,9 @@ function FontCard({
  * @param props.fontVariable - CSS variable name for the font (e.g. `--font-inter`)
  */
 function FontPreview({ fontVariable }: { fontVariable: string }) {
+    const t = useT("dialogs");
     const family = `var(${fontVariable})`;
+    const previewText = t("font.preview");
 
     return (
         <div data-slot="dialog-panel" className="p-4 space-y-2">
@@ -177,6 +179,7 @@ function FontPreview({ fontVariable }: { fontVariable: string }) {
  * @returns The rendered font selection dialog
  */
 export function FontDialog() {
+    const t = useT("dialogs");
     const { font, setFont, fontSize, setFontSize, dialogOpen, setDialogOpen } = useFont();
     const [preview, setPreview] = React.useState(font);
     const [draftSize, setDraftSize] = React.useState(fontSize);
@@ -197,8 +200,8 @@ export function FontDialog() {
                 autoFocusClose
             >
                 <DialogHeader>
-                    <DialogTitle>Police de caractères</DialogTitle>
-                    <DialogDescription>Choisissez la police utilisée sur le site</DialogDescription>
+                    <DialogTitle>{t("font.title")}</DialogTitle>
+                    <DialogDescription>{t("font.description")}</DialogDescription>
                 </DialogHeader>
 
                 <div className="scroll-fade -mx-1 flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain px-1 py-1">
@@ -219,8 +222,7 @@ export function FontDialog() {
                     <div className="space-y-0">
                         <Collapsible open={!!currentConfig?.accessibility}>
                             <p className="text-xs text-muted-foreground pb-3">
-                                Cette police a été conçue pour réduire le stress visuel et améliorer
-                                la lisibilité pour les personnes dyslexiques.
+                                {t("font.dyslexiaNote")}
                             </p>
                         </Collapsible>
                         {currentConfig && <FontPreview fontVariable={currentConfig.variable} />}
@@ -228,7 +230,7 @@ export function FontDialog() {
 
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium">Taille globale</span>
+                            <span className="text-sm font-medium">{t("font.size")}</span>
                             <div className="flex items-center gap-2">
                                 {draftSize !== defaultFontSize && (
                                     <button
@@ -238,7 +240,7 @@ export function FontDialog() {
                                         }}
                                         className="text-xs text-muted-foreground hover:text-foreground transition-colors"
                                     >
-                                        Réinitialiser
+                                        {t("font.reset")}
                                     </button>
                                 )}
                                 <span className="text-sm tabular-nums w-10 text-right">

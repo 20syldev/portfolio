@@ -16,6 +16,7 @@ import { Links } from "@/components/ui/links";
 import { Meta } from "@/components/ui/meta";
 import type { Project } from "@/data/projects";
 import type { ProjectStatus } from "@/hooks/status";
+import { useT } from "@/i18n/provider";
 import { hasProjectContent } from "@/lib/projects";
 
 interface CardDialogProps {
@@ -37,6 +38,8 @@ interface CardDialogProps {
  * @returns The rendered card dialog
  */
 export function CardDialog({ project, version, status, onOpenChange }: CardDialogProps) {
+    const t = useT("home");
+
     return (
         <Dialog open={!!project} onOpenChange={() => onOpenChange(false)}>
             <DialogContent className="sm:max-w-lg">
@@ -67,7 +70,7 @@ export function CardDialog({ project, version, status, onOpenChange }: CardDialo
                                 <Button size="sm" variant="secondary" asChild>
                                     <Link href={`/projet/${project.id}`}>
                                         <BookOpen className="mr-2 h-4 w-4" />
-                                        En savoir plus
+                                        {t("card.more")}
                                     </Link>
                                 </Button>
                             )

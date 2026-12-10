@@ -4,6 +4,7 @@ import { Command } from "lucide-react";
 import * as React from "react";
 
 import { Notification } from "@/components/ui/notification";
+import { useT } from "@/i18n/provider";
 import { version } from "@root/package.json";
 
 interface CursorContextType {
@@ -101,18 +102,34 @@ export function CursorProvider({ children }: { children: React.ReactNode }) {
                     onDismiss={() => setShowNotification(false)}
                     isHiding={isNotificationHiding}
                 >
-                    Vous pouvez désactiver le curseur personnalisé avec{" "}
-                    <kbd className="font-mono text-xs bg-muted px-1 py-0.5 rounded">ALT + C</kbd>,
-                    via le menu{" "}
-                    <kbd className="font-mono text-xs bg-muted px-1 py-0.5 rounded">CTRL + K</kbd>{" "}
-                    ou avec{" "}
-                    <kbd className="inline-flex items-center gap-1 font-mono text-xs bg-muted px-1 py-0.5 rounded">
-                        <Command className="w-3 h-3" />K
-                    </kbd>
-                    .
+                    <CursorNotice />
                 </Notification>
             )}
         </CursorContext.Provider>
+    );
+}
+
+/**
+ * Text of the notification that tells how to turn the custom cursor off.
+ * It is a component of its own so that the messages are only read once the notification shows.
+ *
+ * @returns The sentence with the three shortcuts that disable the cursor
+ */
+function CursorNotice() {
+    const t = useT("common");
+
+    return (
+        <>
+            {t("cursor.notice.start")}{" "}
+            <kbd className="font-mono text-xs bg-muted px-1 py-0.5 rounded">ALT + C</kbd>
+            {t("cursor.notice.menu")}{" "}
+            <kbd className="font-mono text-xs bg-muted px-1 py-0.5 rounded">CTRL + K</kbd>{" "}
+            {t("cursor.notice.end")}{" "}
+            <kbd className="inline-flex items-center gap-1 font-mono text-xs bg-muted px-1 py-0.5 rounded">
+                <Command className="w-3 h-3" />K
+            </kbd>
+            .
+        </>
     );
 }
 

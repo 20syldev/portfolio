@@ -12,6 +12,7 @@ import { useFont } from "@/components/utils/font";
 import { useMotion } from "@/components/utils/motion";
 import { useXray } from "@/components/utils/xray";
 import { useOnce } from "@/hooks/once";
+import { useT } from "@/i18n/provider";
 
 const loadPalette = () => import("@/components/utils/palette").then((m) => m.Palette);
 
@@ -67,6 +68,7 @@ export function CommandProvider({ children }: { children: React.ReactNode }) {
  * @returns The rendered search button
  */
 export function SearchButton() {
+    const t = useT("palette");
     const { setOpen } = useCommand();
 
     return (
@@ -76,7 +78,7 @@ export function SearchButton() {
             onClick={() => setOpen(true)}
             onPointerEnter={loadPalette}
             onFocus={loadPalette}
-            aria-label="Rechercher"
+            aria-label={t("search")}
             className="h-9 w-9"
         >
             <Search className="h-4 w-4" />
