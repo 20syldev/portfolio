@@ -2,7 +2,7 @@ export interface FontConfig {
     id: string;
     name: string;
     variable: string;
-    accessibility?: string;
+    accessibility?: boolean;
 }
 
 export const fonts: FontConfig[] = [
@@ -12,7 +12,7 @@ export const fonts: FontConfig[] = [
         id: "lexend",
         name: "Lexend",
         variable: "--font-lexend",
-        accessibility: "Recommandée pour la dyslexie",
+        accessibility: true,
     },
     { id: "poppins", name: "Poppins", variable: "--font-poppins" },
     { id: "montserrat", name: "Montserrat", variable: "--font-montserrat" },
