@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { Shell } from "@/components/layout/shell";
 import { experience, siteDescription } from "@/data/schema";
 import { siteNamespaces } from "@/i18n/namespaces";
+import { alternatesFor } from "@/lib/alternates";
+import { icons, manifest } from "@/lib/site";
 
 import "../globals.css";
 
@@ -12,17 +14,9 @@ export const metadata: Metadata = {
     description: siteDescription,
     keywords: ["développeur", "full-stack", "web", "react", "node.js", "javascript"],
     authors: [{ name: "Sylvain L." }],
-    alternates: {
-        canonical: "/",
-    },
-    icons: {
-        icon: [
-            { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-            { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-        ],
-        apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-    },
-    manifest: "/site.webmanifest",
+    alternates: alternatesFor("home", "fr"),
+    icons,
+    manifest,
     openGraph: {
         title: "Sylvain L. - Développeur Full-Stack",
         description: experience,

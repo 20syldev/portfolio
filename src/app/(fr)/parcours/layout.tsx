@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
+import { alternatesFor, openGraphFor } from "@/lib/alternates";
+
+const description = "Mon parcours de formation : BTS SIO SLAM à Ensitech, Bachelor CDA à l'IPSSI.";
+
 export const metadata: Metadata = {
     title: "Parcours - Sylvain L.",
-    description: "Mon parcours de formation : BTS SIO SLAM à Ensitech, Bachelor CDA à l'IPSSI.",
-    alternates: { canonical: "/parcours/" },
-    openGraph: {
-        title: "Parcours - Sylvain L.",
-        description: "Mon parcours de formation : BTS SIO SLAM à Ensitech, Bachelor CDA à l'IPSSI.",
-        type: "website",
-    },
+    description,
+    alternates: alternatesFor("career", "fr"),
+    openGraph: openGraphFor("career", "fr", "Parcours - Sylvain L.", description),
 };
 
 /**

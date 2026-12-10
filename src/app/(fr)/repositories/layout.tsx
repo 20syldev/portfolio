@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 
+import { alternatesFor, openGraphFor } from "@/lib/alternates";
+
+const description =
+    "Mes projets réalisés chez Zenetys et mes projets personnels, open source ou non, avec leur documentation.";
+
 export const metadata: Metadata = {
     title: "Projets - Sylvain L.",
-    description:
-        "Mes projets réalisés chez Zenetys et mes projets personnels, open source ou non, avec leur documentation.",
-    alternates: { canonical: "/repositories/" },
-    openGraph: {
-        title: "Projets - Sylvain L.",
-        description:
-            "Mes projets réalisés chez Zenetys et mes projets personnels, open source ou non, avec leur documentation.",
-        type: "website",
-    },
+    description,
+    alternates: alternatesFor("projects", "fr"),
+    openGraph: openGraphFor("projects", "fr", "Projets - Sylvain L.", description),
 };
 
 /**

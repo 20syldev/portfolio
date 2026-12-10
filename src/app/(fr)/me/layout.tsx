@@ -2,18 +2,16 @@ import type { Metadata } from "next";
 
 import { JsonLd } from "@/components/utils/jsonld";
 import { personSchema } from "@/data/schema";
+import { alternatesFor, openGraphFor } from "@/lib/alternates";
+
+const description =
+    "Différentes façons de me contacter pour discuter, collaborer ou poser des questions sur mes projets.";
 
 export const metadata: Metadata = {
     title: "Contact - Sylvain L.",
-    description:
-        "Différentes façons de me contacter pour discuter, collaborer ou poser des questions sur mes projets.",
-    alternates: { canonical: "/me/" },
-    openGraph: {
-        title: "Contact - Sylvain L.",
-        description:
-            "Différentes façons de me contacter pour discuter, collaborer ou poser des questions sur mes projets.",
-        type: "website",
-    },
+    description,
+    alternates: alternatesFor("contact", "fr"),
+    openGraph: openGraphFor("contact", "fr", "Contact - Sylvain L.", description),
 };
 
 /**
