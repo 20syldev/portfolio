@@ -25,4 +25,4 @@ function build(locale: Locale) {
 export const navigation = { fr: build("fr"), en: build("en") };
 
 // Tabs of the French site, which the pages that have no English twin still use
-export const { tabs, urls, titles } = navigation.fr;
+export const { tabs, urls } = navigation.fr;

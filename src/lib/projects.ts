@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/config";
 import { type Project, projects } from "@/data/projects";
 import type { ProjectStatus } from "@/hooks/status";
 
@@ -16,12 +17,15 @@ export function hasProjectContent(projectId: string): boolean {
 
 /**
  * Builds the internal URL of a project: its page when it has content, its card otherwise.
+ * The project pages are French until their content is translated, the cards follow the language.
  *
  * @param project - The project to link to
+ * @param locale - Language of the page that links to it
  * @returns The project page or card pathname
  */
-export function projectPath(project: Project): string {
-    return project.hasContent ? `/projet/${project.id}` : `/card/${project.id}/`;
+export function projectPath(project: Project, locale: Locale = "fr"): string {
+    if (project.hasContent) return `/projet/${project.id}`;
+    return locale === "en" ? `/en/card/${project.id}/` : `/card/${project.id}/`;
 }
 
 /**
