@@ -3,11 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Project } from "@/data/projects";
-import { titles, urls } from "@/lib/nav";
+import type { Locale } from "@/i18n/config";
+import { useLocale } from "@/i18n/provider";
+import { navigation } from "@/lib/nav";
 import { getProject } from "@/lib/projects";
-
-// Location restored when a card opened from a shared link is closed
-const fallback = { path: "/repositories/", title: "Projets - Sylvain L." };
 
 // Instance that opened the card shown by the URL, among the lists mounted on a page
 let owner: symbol | null = null;
@@ -15,9 +14,11 @@ let owner: symbol | null = null;
 /**
  * Reads the title of the tab shown at the current URL.
  *
+ * @param locale - Language of the page
  * @returns The title, or null if the URL is not the one of a tab
  */
-function tabTitle(): string | null {
+function tabTitle(locale: Locale): string | null {
+    const { urls, titles } = navigation[locale];
     const path = location.pathname.replace(/\/$/, "");
     const index = urls.findIndex((url) => url.replace(/\/$/, "") === path);
     return index === -1 ? null : titles[index];
@@ -27,10 +28,11 @@ function tabTitle(): string | null {
  * Builds the shareable URL of a project card.
  *
  * @param id - The unique project identifier
+ * @param locale - Language of the page, which the card address keeps
  * @returns The card pathname
  */
-function cardPath(id: string): string {
-    return `/card/${id}/`;
+function cardPath(id: string, locale: Locale): string {
+    return locale === "en" ? `/en/card/${id}/` : `/card/${id}/`;
 }
 
 /**
@@ -40,7 +42,7 @@ function cardPath(id: string): string {
  * @returns The project identifier, or null if the path is not a card URL
  */
 function cardId(path: string): string | null {
-    return path.match(/^\/card\/([^/]+)\/?$/)?.[1] ?? null;
+    return path.match(/^(?:\/en)?\/card\/([^/]+)\/?$/)?.[1] ?? null;
 }
 
 /**
@@ -55,6 +57,7 @@ function cardId(path: string): string | null {
  * @returns The opened project with its open and close handlers
  */
 export function useCard(initialProjectId?: string) {
+    const locale = useLocale();
     const [project, setProject] = useState<Project | null>(
         () => (initialProjectId ? getProject(initialProjectId) : undefined) ?? null
     );
@@ -62,16 +65,19 @@ export function useCard(initialProjectId?: string) {
     const pushed = useRef(false);
     const self = useRef(Symbol());
 
-    const open = useCallback((next: Project) => {
-        owner = self.current;
-        origin.current = {
-            path: location.pathname + location.search + location.hash,
-            title: document.title,
-        };
-        history.pushState(null, "", cardPath(next.id));
-        pushed.current = true;
-        setProject(next);
-    }, []);
+    const open = useCallback(
+        (next: Project) => {
+            owner = self.current;
+            origin.current = {
+                path: location.pathname + location.search + location.hash,
+                title: document.title,
+            };
+            history.pushState(null, "", cardPath(next.id, locale));
+            pushed.current = true;
+            setProject(next);
+        },
+        [locale]
+    );
 
     const close = useCallback(() => {
         setProject(null);
@@ -81,9 +87,9 @@ export function useCard(initialProjectId?: string) {
             pushed.current = false;
             history.back();
         } else if (cardId(location.pathname)) {
-            history.replaceState(null, "", fallback.path);
+            history.replaceState(null, "", navigation[locale].urls[1]);
         }
-    }, []);
+    }, [locale]);
 
     // Follow back and forward navigation between a card URL and its origin
     useEffect(() => {
@@ -105,13 +111,13 @@ export function useCard(initialProjectId?: string) {
     useEffect(() => {
         if (!project) return;
 
-        const previous = origin.current?.title ?? fallback.title;
+        const previous = origin.current?.title ?? navigation[locale].titles[1];
         document.title = `${project.name} - Sylvain L.`;
 
         return () => {
-            document.title = tabTitle() ?? previous;
+            document.title = tabTitle(locale) ?? previous;
         };
-    }, [project]);
+    }, [project, locale]);
 
     return { project, open, close };
 }
