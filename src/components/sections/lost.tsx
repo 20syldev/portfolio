@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { CommandMenu, useCommand } from "@/components/utils/command";
+import { useT } from "@/i18n/provider";
 
 /**
  * Reads the address that was asked for, without its trailing slash.
@@ -27,9 +28,14 @@ function requestedPath(): string {
  * @returns The rendered search box and the address that was requested
  */
 export function Lost() {
+    const t = useT("notfound");
     const { setOpen, setQuery } = useCommand();
     const [address, setAddress] = useState("");
     const [value, setValue] = useState("");
+
+    useEffect(() => {
+        document.title = t("metaTitle");
+    }, [t]);
 
     useEffect(() => {
         const path = requestedPath();
@@ -60,8 +66,8 @@ export function Lost() {
                     type="search"
                     value={value}
                     onChange={(event) => setValue(event.target.value)}
-                    aria-label="Rechercher sur le site"
-                    placeholder="Rechercher sur le site"
+                    aria-label={t("search")}
+                    placeholder={t("search")}
                     autoComplete="off"
                     spellCheck={false}
                     className="min-w-0 flex-1 bg-transparent text-lg font-medium outline-none placeholder:font-normal placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
@@ -70,14 +76,14 @@ export function Lost() {
                     Ctrl K
                 </kbd>
                 <Button type="submit" size="lg" className="rounded-xl">
-                    Rechercher
+                    {t("submit")}
                 </Button>
             </form>
             <p className="mt-4 flex min-h-7 flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
                 {address && (
                     <>
                         <Unlink aria-hidden className="size-4" />
-                        Adresse demandée
+                        {t("asked")}
                         <code className="max-w-full truncate rounded-md bg-muted px-2 py-0.5 font-mono text-[13px] text-foreground">
                             {address}
                         </code>
