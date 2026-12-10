@@ -16,6 +16,7 @@ import { preconnect } from "react-dom";
 import { ThemeProvider } from "@/components/provider";
 import { CommandProvider } from "@/components/utils/command";
 import { experience, siteDescription } from "@/data/schema";
+import { Messages } from "@/i18n/messages";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -152,7 +153,11 @@ export default function RootLayout({
                     enableSystem
                     disableTransitionOnChange
                 >
-                    <CommandProvider>{children}</CommandProvider>
+                    <CommandProvider>
+                        <Messages locale="fr" namespaces={["footer"]}>
+                            {children}
+                        </Messages>
+                    </CommandProvider>
                 </ThemeProvider>
             </body>
         </html>
