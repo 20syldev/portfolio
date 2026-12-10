@@ -1,33 +1,15 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-
-import { ContactDialog } from "@/components/dialogs/contact";
-
-import Home from "../page";
+import { Contact } from "@/components/layout/contact";
+import { Tabs } from "@/components/layout/tabs";
 
 /**
- * Contact/about page component.
- * Opens the contact dialog automatically with auto-focus on close button.
+ * Contact address of the French site: the home page with the contact dialog open on it.
  *
- * @returns The rendered page with home content and contact dialog
+ * @returns The rendered contact page
  */
 export default function MePage() {
-    const router = useRouter();
-    const [open, setOpen] = useState(true);
-
     return (
-        <>
-            <Home />
-            <ContactDialog
-                open={open}
-                autoFocusClose
-                onOpenChange={(value) => {
-                    setOpen(value);
-                    if (!value) router.push("/");
-                }}
-            />
-        </>
+        <Tabs locale="fr">
+            <Contact />
+        </Tabs>
     );
 }

@@ -1,4 +1,5 @@
 import { Shell } from "@/components/layout/shell";
+import { siteNamespaces } from "@/i18n/namespaces";
 
 import NotFound from "./(fr)/not-found";
 
@@ -15,7 +16,7 @@ export { metadata } from "./(fr)/not-found";
  */
 export default function GlobalNotFound() {
     return (
-        <Shell lang="fr" namespaces={["footer"]}>
+        <Shell lang="fr" namespaces={siteNamespaces}>
             <NotFound />
         </Shell>
     );

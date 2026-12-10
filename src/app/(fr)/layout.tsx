@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { Shell } from "@/components/layout/shell";
 import { experience, siteDescription } from "@/data/schema";
+import { siteNamespaces } from "@/i18n/namespaces";
 
 import "../globals.css";
 
@@ -53,7 +54,7 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <Shell lang="fr" namespaces={["footer"]}>
+        <Shell lang="fr" namespaces={siteNamespaces}>
             {children}
         </Shell>
     );
