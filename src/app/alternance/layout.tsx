@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
     title: "Redirection - Sylvain L.",
+    alternates: { canonical: null },
     robots: { index: false },
 };
 

@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, GraduationCap, Home, LayoutList } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Lost } from "@/components/sections/lost";
@@ -29,6 +30,14 @@ const shortcuts = [
         description: "Formation, alternance et expériences.",
     },
 ];
+
+export const metadata: Metadata = {
+    title: "Page non trouvée - Sylvain L.",
+    description: "La page demandée n'existe pas ou a changé d'adresse.",
+    alternates: { canonical: null },
+    openGraph: null,
+    twitter: null,
+};
 
 /**
  * Global 404 page displayed when a route is not found.
