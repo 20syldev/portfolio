@@ -1,0 +1,42 @@
+import { type Project, projects } from "@/data/projects";
+import type { Locale } from "@/i18n/config";
+
+import englishData from "./projects-en.json";
+
+type ProjectText = Partial<Pick<Project, "name" | "description" | "longDescription" | "tags">> &
+    Pick<Project, "hasContent">;
+
+// What the English pages change in each project, loaded from projects-en.json
+const english: Record<string, ProjectText> = englishData;
+
+/**
+ * The projects with the text of their English pages.
+ * The fields that do not depend on the language come from the French entries, the text and
+ * whether the page has content come from the English pages. The English data only reaches the
+ * browser through the provider of the /en layout, so the French pages never download it.
+ */
+export const translatedProjects: Project[] = projects.map((project) => ({
+    ...project,
+    ...english[project.id],
+}));
+
+/**
+ * Gives the projects in a language, for the server pages.
+ *
+ * @param locale - Language to read the projects in
+ * @returns The projects, in their curated order
+ */
+export function projectsIn(locale: Locale): Project[] {
+    return locale === "en" ? translatedProjects : projects;
+}
+
+/**
+ * Finds a project by its identifier, for the server pages.
+ *
+ * @param projectId - The unique project identifier
+ * @param locale - Language to read the project in
+ * @returns The matching project, or undefined if not found
+ */
+export function getProject(projectId: string, locale: Locale = "fr"): Project | undefined {
+    return projectsIn(locale).find((p) => p.id === projectId);
+}
