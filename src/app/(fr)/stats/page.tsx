@@ -44,6 +44,7 @@ import { veilles } from "@/data/veille";
 import { useApi } from "@/hooks/api";
 import { useBrowserStats } from "@/hooks/browser";
 import { useSmoothScroll } from "@/hooks/scroll";
+import { formatYears } from "@/i18n/date";
 import { tabs, urls } from "@/lib/nav";
 
 const totalTech = techCategories.reduce((acc, cat) => acc + cat.items.length, 0);
@@ -183,12 +184,12 @@ export default function StatsPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <StatCard
                                 label="Expérience Front-End"
-                                value={profile.experience.frontend}
+                                value={formatYears(profile.experience.frontend, "fr")}
                                 icon={Code2}
                             />
                             <StatCard
                                 label="Expérience Back-End"
-                                value={profile.experience.backend}
+                                value={formatYears(profile.experience.backend, "fr")}
                                 icon={Code2}
                             />
                         </div>
@@ -243,7 +244,7 @@ export default function StatsPage() {
                             <StatCard
                                 label="Langages"
                                 value={
-                                    techCategories.find((c) => c.name === "Langages")?.items
+                                    techCategories.find((c) => c.id === "languages")?.items
                                         .length ?? 0
                                 }
                                 icon={BookOpen}

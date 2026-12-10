@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { Selected } from "@/components/layout/selected";
 import { Redirect } from "@/components/utils/redirect";
 import { projects } from "@/data/projects";
 import { renamedProjects } from "@/data/redirects";
 import { getProject } from "@/lib/projects";
 import { redirectMetadata } from "@/lib/redirect";
-
-import { Card } from "./card";
 
 export const dynamicParams = false;
 
@@ -79,5 +78,5 @@ export default async function Page({ params }: Props) {
         notFound();
     }
 
-    return <Card projectId={id} />;
+    return <Selected projectId={id} locale="fr" />;
 }

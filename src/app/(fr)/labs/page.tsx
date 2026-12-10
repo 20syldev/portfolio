@@ -8,6 +8,7 @@ import { Nav } from "@/components/layout/nav";
 import { Button } from "@/components/ui/button";
 import { labs, totalLabs } from "@/data/achievements";
 import { useSmoothScroll } from "@/hooks/scroll";
+import { formatDay } from "@/i18n/date";
 import { tabs, urls } from "@/lib/nav";
 
 /**
@@ -67,7 +68,7 @@ export default function LabsPage() {
                                                 </span>
                                                 <div className="flex items-center shrink-0">
                                                     <span className="text-xs text-muted-foreground">
-                                                        {item.date}
+                                                        {formatDay(item.date, "fr")}
                                                     </span>
                                                     <ExternalLink className="h-3 w-3 text-muted-foreground opacity-0 group-hover:ml-4 group-hover:opacity-100 transition-all" />
                                                 </div>

@@ -1,26 +1,17 @@
-"use client";
+import { Messages } from "@/i18n/messages";
 
-import { Footer } from "@/components/layout/footer";
-import { Nav } from "@/components/layout/nav";
-import { Technologies } from "@/components/sections/technologies";
-import { useSmoothScroll } from "@/hooks/scroll";
-import { tabs, urls } from "@/lib/nav";
+import { Tech } from "./tech";
 
 /**
- * Technologies page.
+ * Technologies page. It sits outside the home tabs, so it hands the home messages to the
+ * technologies itself.
  *
  * @returns The rendered technologies page
  */
 export default function TechPage() {
-    const { scrollRef } = useSmoothScroll<HTMLDivElement>();
-
     return (
-        <div ref={scrollRef} className="flex flex-col h-dvh overflow-y-auto scrollbar-none">
-            <Nav currentTab={-1} tabs={tabs} links={urls} />
-            <main className="flex-1 container mx-auto">
-                <Technologies />
-            </main>
-            <Footer />
-        </div>
+        <Messages locale="fr" namespaces={["home"]}>
+            <Tech />
+        </Messages>
     );
 }
