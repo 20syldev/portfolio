@@ -7,6 +7,7 @@ import sharp from "sharp";
 import type { ContentImage } from "../src/data/projects";
 import { projectOrder } from "../src/lib/order";
 
+import { checkMessages } from "./i18n";
 import { buildIco } from "./ico";
 
 interface ProjectMeta {
@@ -549,11 +550,13 @@ async function generateFavicons(): Promise<void> {
 }
 
 /**
- * Runs every generator in order. The sitemap reads the JSON files written before it.
+ * Runs every generator in order, after the messages check. The sitemap reads the JSON files
+ * written before it.
  *
  * @returns Promise that resolves when every file is generated
  */
 async function main(): Promise<void> {
+    checkMessages();
     await generateProjects();
     generateVeilles();
     await generateDocs();
