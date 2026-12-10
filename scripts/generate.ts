@@ -59,6 +59,12 @@ interface GeneratedVeille extends VeilleMeta {
     hasContent: boolean;
 }
 
+// What an English entry changes in a veille, the other fields do not depend on the language
+interface VeilleText {
+    description?: string;
+    keywords?: string[];
+}
+
 interface DocMeta {
     id: string;
     title: string;
@@ -95,6 +101,13 @@ const translatedFields = ["name", "description", "longDescription", "tags"] as c
 const veilleSource = path.join(process.cwd(), "veille");
 const veilleOutput = path.join(process.cwd(), "src", "data", "veille-index.json");
 const veilleContentOutput = path.join(process.cwd(), "src", "data", "veille-content.json");
+
+// English entries mirror the French ones: veille/en/<id>.md, with a front matter and no body
+const veilleTranslationsSource = path.join(veilleSource, "en");
+const veilleTranslationsOutput = path.join(process.cwd(), "src", "data", "veille-en.json");
+
+// Fields an English entry may set, matched against the French entry of the same veille
+const translatedVeilleFields = ["description", "keywords"] as const;
 
 const docsSource = path.join(process.cwd(), "docs");
 const docsOutput = path.join(process.cwd(), "src", "data", "docs-index.json");
@@ -425,9 +438,67 @@ async function generateProjects(): Promise<void> {
 }
 
 /**
+ * Reads the English entry of a veille and checks it against the French one: same fields, same
+ * number of keywords, no body. The articles themselves have no English version yet.
+ *
+ * @param french - The French veille
+ * @returns The English text of the veille, with the problems found
+ */
+function readVeilleTranslation(french: GeneratedVeille) {
+    const id = french.id;
+    const problems: string[] = [];
+    const text: VeilleText = {};
+    const file = path.join(veilleTranslationsSource, `${id}.md`);
+
+    if (!fs.existsSync(file)) {
+        problems.push(`${id}: no English entry, expected veille/en/${id}.md`);
+        return { problems, text };
+    }
+
+    let parsed;
+
+    try {
+        parsed = matter(fs.readFileSync(file, "utf-8"));
+    } catch (e) {
+        problems.push(`${id}: cannot parse veille/en/${id}.md: ${e}`);
+        return { problems, text };
+    }
+
+    const meta = parsed.data as Record<string, unknown>;
+    const count = (value: unknown) => (Array.isArray(value) ? value.length : 0);
+
+    const extra = Object.keys(meta).filter(
+        (key) => !(translatedVeilleFields as readonly string[]).includes(key)
+    );
+    if (extra.length) problems.push(`${id}: fields that do not depend on the language: ${extra}`);
+    if (parsed.content.trim().length > 0) {
+        problems.push(`${id}: a body, the articles have no English version`);
+    }
+    if (!meta.description) problems.push(`${id}: no description`);
+    if (meta.description === french.description) {
+        problems.push(`${id}: the description is the French one`);
+    }
+    if (count(meta.keywords) !== count(french.keywords)) {
+        problems.push(
+            `${id}: ${count(meta.keywords)} keywords, the French entry has ${count(french.keywords)}`
+        );
+    }
+
+    for (const field of translatedVeilleFields) {
+        const value = meta[field] as never;
+        if (value !== undefined && JSON.stringify(value) !== JSON.stringify(french[field])) {
+            Object.assign(text, { [field]: value });
+        }
+    }
+
+    return { problems, text };
+}
+
+/**
  * Generates the veille (tech watch) JSON file from markdown sources.
  * Reads all .md files from the veille directory, parses frontmatter and content,
  * sorts by order, and outputs to src/data/veille-index.json.
+ * The English entries under veille/en/ give a second file that only holds the text that differs.
  *
  * @returns void
  */
@@ -473,12 +544,36 @@ function generateVeilles(): void {
         } as GeneratedVeille);
     }
 
+    // Read the English entry of every veille, and the ones that have no French article
+    const texts: Record<string, VeilleText> = {};
+    const translated = fs.existsSync(veilleTranslationsSource)
+        ? fs.readdirSync(veilleTranslationsSource).filter((file) => file.endsWith(".md"))
+        : [];
+    const problems = translated
+        .map((file) => file.replace(".md", ""))
+        .filter((id) => !veilles.some((veille) => veille.id === id))
+        .map((id) => `veille/en/${id}.md: no French article at veille/${id}.md`);
+
+    for (const veille of veilles) {
+        const found = readVeilleTranslation(veille);
+
+        problems.push(...found.problems);
+        texts[veille.id] = found.text;
+    }
+
+    if (problems.length > 0) {
+        console.error(`Error: the English veille entries do not match the French ones:`);
+        for (const problem of problems) console.error(`  - ${problem}`);
+        process.exit(1);
+    }
+
     // Sort by order
     veilles.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
 
-    // Write the JSON file
+    // Write the JSON files
     fs.writeFileSync(veilleOutput, JSON.stringify(veilles, null, 4), "utf-8");
     fs.writeFileSync(veilleContentOutput, JSON.stringify(contents), "utf-8");
+    fs.writeFileSync(veilleTranslationsOutput, JSON.stringify(texts), "utf-8");
 
     console.log(`Generated ${veilles.length} veille entries to ${veilleOutput}`);
     console.log(`  - ${veilles.filter((v) => v.hasContent).length} with content`);
