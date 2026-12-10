@@ -1,18 +1,10 @@
-import { cvTitle } from "@/data/cv";
-
-import { Frame } from "./frame";
-import { Sheet } from "./sheet";
+import { CvView } from "@/components/cv/view";
 
 /**
- * CV page: the bento sheet rendered on the server, inside the site frame.
- * The same page is printed to /CV.pdf by scripts/cv.ts.
+ * CV page of the French site: the bento sheet inside the site frame.
  *
  * @returns The rendered CV page
  */
 export default function CvPage() {
-    return (
-        <Frame pdfName={`${cvTitle}.pdf`}>
-            <Sheet />
-        </Frame>
-    );
+    return <CvView locale="fr" />;
 }
