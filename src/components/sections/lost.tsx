@@ -34,10 +34,6 @@ export function Lost() {
     const [value, setValue] = useState("");
 
     useEffect(() => {
-        document.title = t("metaTitle");
-    }, [t]);
-
-    useEffect(() => {
         const path = requestedPath();
         setAddress(path);
         setValue(
