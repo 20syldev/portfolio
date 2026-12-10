@@ -17,7 +17,7 @@ const sans = Funnel_Sans({
 
 const title = cvTitle;
 const description =
-    "Mon curriculum vitæ, présentant mon parcours et mes technologies maîtrisées en tant que développeur Full Stack.";
+    "Mon curriculum vitæ, présentant mon parcours et mes technologies maîtrisées en tant que développeur Full-Stack.";
 
 // The social cards replace the root ones as a whole, so they carry the card image again
 export const metadata: Metadata = {

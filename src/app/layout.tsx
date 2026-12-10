@@ -94,9 +94,9 @@ const fira = Fira_Code({
 
 export const metadata: Metadata = {
     metadataBase: new URL("https://sylvain.sh"),
-    title: "Sylvain L. - Développeur Full Stack",
+    title: "Sylvain L. - Développeur Full-Stack",
     description: siteDescription,
-    keywords: ["développeur", "full stack", "web", "react", "node.js", "javascript"],
+    keywords: ["développeur", "full-stack", "web", "react", "node.js", "javascript"],
     authors: [{ name: "Sylvain L." }],
     alternates: {
         canonical: "/",
@@ -110,7 +110,7 @@ export const metadata: Metadata = {
     },
     manifest: "/site.webmanifest",
     openGraph: {
-        title: "Sylvain L. - Développeur Full Stack",
+        title: "Sylvain L. - Développeur Full-Stack",
         description: experience,
         url: "https://sylvain.sh",
         siteName: "Sylvain L.",
@@ -120,7 +120,7 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: "summary_large_image",
-        title: "Sylvain L. - Développeur Full Stack",
+        title: "Sylvain L. - Développeur Full-Stack",
         description: experience,
         images: ["/images/card.png"],
     },
