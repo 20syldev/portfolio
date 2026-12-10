@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Project } from "@/data/projects";
+import { useProjects } from "@/hooks/projects";
 import type { Locale } from "@/i18n/config";
 import { useLocale } from "@/i18n/provider";
 import { navigation } from "@/lib/nav";
-import { getProject } from "@/lib/projects";
 
 // Instance that opened the card shown by the URL, among the lists mounted on a page
 let owner: symbol | null = null;
@@ -58,8 +58,9 @@ function cardId(path: string): string | null {
  */
 export function useCard(initialProjectId?: string) {
     const locale = useLocale();
+    const projects = useProjects();
     const [project, setProject] = useState<Project | null>(
-        () => (initialProjectId ? getProject(initialProjectId) : undefined) ?? null
+        () => projects.find((p) => p.id === initialProjectId) ?? null
     );
     const origin = useRef<{ path: string; title: string } | null>(null);
     const pushed = useRef(false);
@@ -100,12 +101,12 @@ export function useCard(initialProjectId?: string) {
             if (id && owner !== self.current) return;
 
             pushed.current = !!id && !!origin.current;
-            setProject(id ? (getProject(id) ?? null) : null);
+            setProject(projects.find((p) => p.id === id) ?? null);
         }
 
         addEventListener("popstate", sync);
         return () => removeEventListener("popstate", sync);
-    }, [initialProjectId]);
+    }, [initialProjectId, projects]);
 
     // Mirror the card metadata in the tab title while it stays open
     useEffect(() => {
