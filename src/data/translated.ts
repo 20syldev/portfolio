@@ -1,13 +1,20 @@
 import { type Project, projects } from "@/data/projects";
+import { type Veille, veilles } from "@/data/veille";
 import type { Locale } from "@/i18n/config";
 
-import englishData from "./projects-en.json";
+import projectData from "./projects-en.json";
+import veilleData from "./veille-en.json";
 
 type ProjectText = Partial<Pick<Project, "name" | "description" | "longDescription" | "tags">> &
     Pick<Project, "hasContent">;
 
+type VeilleText = Partial<Pick<Veille, "description" | "keywords">>;
+
 // What the English pages change in each project, loaded from projects-en.json
-const english: Record<string, ProjectText> = englishData;
+const projectTexts: Record<string, ProjectText> = projectData;
+
+// What the English entries change in each veille, loaded from veille-en.json
+const veilleTexts: Record<string, VeilleText> = veilleData;
 
 /**
  * The projects with the text of their English pages.
@@ -17,7 +24,18 @@ const english: Record<string, ProjectText> = englishData;
  */
 export const translatedProjects: Project[] = projects.map((project) => ({
     ...project,
-    ...english[project.id],
+    ...projectTexts[project.id],
+}));
+
+/**
+ * The veilles with the text of their English entries.
+ * The title, the link and the order come from the French entries, the description and the
+ * keywords come from the English ones. Like the projects, they only reach the browser through the
+ * provider of the /en layout.
+ */
+export const translatedVeilles: Veille[] = veilles.map((veille) => ({
+    ...veille,
+    ...veilleTexts[veille.id],
 }));
 
 /**
