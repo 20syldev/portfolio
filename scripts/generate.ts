@@ -5,6 +5,8 @@ import matter from "gray-matter";
 import sharp from "sharp";
 
 import type { ContentImage } from "../src/data/projects";
+import { defaultLocale, locales } from "../src/i18n/config";
+import { hasPage, type Route, path as routePath } from "../src/i18n/routes";
 import { projectOrder } from "../src/lib/order";
 
 import { checkMessages } from "./i18n";
@@ -413,11 +415,23 @@ const sitemapOutput = path.join(process.cwd(), "public", "sitemap.xml");
  * @param lastmod - ISO date string
  * @param priority - Priority value (0.0 to 1.0)
  * @param changefreq - Change frequency
+ * @param alternates - Address of the same page in each language, when it has a twin
  * @returns XML string for the URL entry
  */
-function buildUrlEntry(loc: string, lastmod: string, priority: string, changefreq: string): string {
+function buildUrlEntry(
+    loc: string,
+    lastmod: string,
+    priority: string,
+    changefreq: string,
+    alternates: Record<string, string> = {}
+): string {
+    const links = Object.entries(alternates).map(
+        ([lang, href]) =>
+            `\n        <xhtml:link rel="alternate" hreflang="${lang}" href="${href}"/>`
+    );
+
     return `    <url>
-        <loc>${loc}</loc>
+        <loc>${loc}</loc>${links.join("")}
         <lastmod>${lastmod}</lastmod>
         <changefreq>${changefreq}</changefreq>
         <priority>${priority}</priority>
@@ -435,12 +449,8 @@ function generateSitemap(): void {
     const now = new Date().toISOString();
 
     const staticPages = [
-        { path: "/", priority: "1.0", changefreq: "weekly" },
-        { path: "/repositories/", priority: "0.8", changefreq: "monthly" },
         { path: "/articles/", priority: "0.6", changefreq: "monthly" },
         { path: "/help/", priority: "0.7", changefreq: "weekly" },
-        { path: "/me/", priority: "0.7", changefreq: "monthly" },
-        { path: "/parcours/", priority: "0.7", changefreq: "monthly" },
         { path: "/tech/", priority: "0.6", changefreq: "monthly" },
         { path: "/veille/", priority: "0.6", changefreq: "monthly" },
         { path: "/badges/", priority: "0.5", changefreq: "monthly" },
@@ -450,11 +460,30 @@ function generateSitemap(): void {
         { path: "/confidentialite/", priority: "0.3", changefreq: "yearly" },
     ];
 
+    const twinned: { route: Route; priority: string; changefreq: string }[] = [
+        { route: "home", priority: "1.0", changefreq: "weekly" },
+        { route: "projects", priority: "0.8", changefreq: "monthly" },
+        { route: "contact", priority: "0.7", changefreq: "monthly" },
+        { route: "career", priority: "0.7", changefreq: "monthly" },
+    ];
+
     const projects: GeneratedProject[] = JSON.parse(fs.readFileSync(projectsOutput, "utf-8"));
     const veilles: GeneratedVeille[] = JSON.parse(fs.readFileSync(veilleOutput, "utf-8"));
     const docs: GeneratedDoc[] = JSON.parse(fs.readFileSync(docsOutput, "utf-8"));
 
     const urls: string[] = [];
+
+    for (const { route, priority, changefreq } of twinned) {
+        const alternates: Record<string, string> = {};
+        for (const locale of locales) {
+            if (hasPage(route, locale)) alternates[locale] = baseUrl + routePath(route, locale);
+        }
+        alternates["x-default"] = baseUrl + routePath(route, defaultLocale);
+
+        for (const href of Object.values(alternates).filter((v, i, all) => all.indexOf(v) === i)) {
+            urls.push(buildUrlEntry(href, now, priority, changefreq, alternates));
+        }
+    }
 
     for (const page of staticPages) {
         urls.push(buildUrlEntry(baseUrl + page.path, now, page.priority, page.changefreq));
@@ -481,7 +510,7 @@ function generateSitemap(): void {
     }
 
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.join("\n")}
 </urlset>`;
 
