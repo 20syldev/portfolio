@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 
+import { JsonLd } from "@/components/utils/jsonld";
+import { personSchema } from "@/data/schema";
+
 export const metadata: Metadata = {
     title: "Contact - Sylvain L.",
     description:
@@ -14,12 +17,17 @@ export const metadata: Metadata = {
 };
 
 /**
- * Layout for the contact section providing page metadata.
+ * Layout for the contact section providing page metadata and the structured data of the person.
  *
  * @param props - Layout props
  * @param props.children - Page content
  * @returns The rendered layout
  */
 export default function MeLayout({ children }: { children: React.ReactNode }) {
-    return children;
+    return (
+        <>
+            <JsonLd data={personSchema} />
+            {children}
+        </>
+    );
 }

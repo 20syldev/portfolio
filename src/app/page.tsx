@@ -11,6 +11,8 @@ import { Cards } from "@/components/sections/cards";
 import { Hero } from "@/components/sections/hero";
 import { Projects } from "@/components/sections/projects";
 import { Technologies } from "@/components/sections/technologies";
+import { JsonLd } from "@/components/utils/jsonld";
+import { homeSchema } from "@/data/schema";
 import { useScroll } from "@/hooks/scroll";
 import { tabs, titles, urls } from "@/lib/nav";
 
@@ -39,7 +41,8 @@ function getTab(path: string): number {
 /**
  * Home page with horizontal tab navigation and vertical section scrolling.
  * Contains Hero, Technologies, Projects, Cards, Projets and Parcours tabs. The Projets and Parcours
- * tabs mount after the first interaction, or at once when the page opens on them.
+ * tabs mount after the first interaction, or at once when the page opens on them. The structured
+ * data of the site is only written on the home address, which the other two tabs share.
  *
  * @returns The rendered home page
  */
@@ -229,6 +232,7 @@ export default function HomePage() {
 
     return (
         <div ref={containerRef} className="snap-container">
+            {pathname === "/" && <JsonLd data={homeSchema} />}
             <Nav currentTab={currentTab} tabs={tabs} onTabChange={goToTab} />
 
             {currentTab === 0 && (

@@ -15,7 +15,7 @@ import { preconnect } from "react-dom";
 
 import { ThemeProvider } from "@/components/provider";
 import { CommandProvider } from "@/components/utils/command";
-import { profile } from "@/data/profile";
+import { experience, siteDescription } from "@/data/schema";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -92,12 +92,10 @@ const fira = Fira_Code({
     preload: false,
 });
 
-const experience = `Développeur Front-end depuis ${profile.experience.frontend} et Back-end depuis ${profile.experience.backend}.`;
-
 export const metadata: Metadata = {
     metadataBase: new URL("https://sylvain.sh"),
     title: "Sylvain L. - Développeur Full Stack",
-    description: `${experience} Portfolio présentant mes projets et compétences.`,
+    description: siteDescription,
     keywords: ["développeur", "full stack", "web", "react", "node.js", "javascript"],
     authors: [{ name: "Sylvain L." }],
     alternates: {
@@ -128,49 +126,6 @@ export const metadata: Metadata = {
     },
 };
 
-const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-        {
-            "@type": "WebSite",
-            "@id": "https://sylvain.sh/#website",
-            url: "https://sylvain.sh",
-            name: "Sylvain L.",
-            description: `${experience} Portfolio présentant mes projets et compétences.`,
-            inLanguage: "fr-FR",
-            author: { "@id": "https://sylvain.sh/#person" },
-        },
-        {
-            "@type": "Person",
-            "@id": "https://sylvain.sh/#person",
-            name: "Sylvain L.",
-            url: "https://sylvain.sh",
-            email: "contact@sylvain.sh",
-            jobTitle: "Développeur Full Stack",
-            worksFor: {
-                "@type": "Organization",
-                name: "Zenetys",
-            },
-            alumniOf: [
-                { "@type": "EducationalOrganization", name: "IPSSI" },
-                { "@type": "EducationalOrganization", name: "Ensitech" },
-            ],
-            knowsAbout: [
-                "Développement web",
-                "Front-end",
-                "Back-end",
-                "Cybersécurité",
-                "Intelligence artificielle",
-            ],
-            sameAs: [
-                "https://github.com/20syldev",
-                "https://linkedin.com/in/sylvainlmb",
-                "https://g.dev/20syl",
-            ],
-        },
-    ],
-};
-
 /**
  * Root layout wrapping the entire application with theme provider and fonts.
  *
@@ -191,10 +146,6 @@ export default function RootLayout({
                 className={`${outfit.variable} ${inter.variable} ${lexend.variable} ${montserrat.variable} ${raleway.variable} ${dm.variable} ${jakarta.variable} ${poppins.variable} ${fredoka.variable} ${fira.variable} font-sans antialiased`}
                 suppressHydrationWarning
             >
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
                 <ThemeProvider
                     attribute="class"
                     defaultTheme="system"
