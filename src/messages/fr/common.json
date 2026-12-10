@@ -1,1 +1,10 @@
-{}
+{
+    "close": "Fermer",
+    "dialog.close": "Close",
+    "command.title": "Command Palette",
+    "command.description": "Search for a command to run...",
+    "favorite.touch": "Touchez à nouveau pour ouvrir",
+    "cursor.notice.start": "Vous pouvez désactiver le curseur personnalisé avec",
+    "cursor.notice.menu": ", via le menu",
+    "cursor.notice.end": "ou avec"
+}

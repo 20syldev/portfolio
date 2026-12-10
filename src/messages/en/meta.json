@@ -1,1 +1,14 @@
-{}
+{
+    "experience": "Front-end developer for {frontend} and back-end developer for {backend}.",
+    "description": "{experience} Portfolio of my projects and skills.",
+    "jobTitle": "Full-Stack Developer",
+    "name.portfolio": "Sylvain L. - Portfolio",
+    "name.title": "Sylvain L. - Full-Stack Developer",
+    "name.of": "Sylvain L.'s portfolio",
+    "knows.web": "Web development",
+    "knows.front": "Front-end",
+    "knows.back": "Back-end",
+    "knows.security": "Cybersecurity",
+    "knows.ai": "Artificial intelligence",
+    "language": "en-US"
+}

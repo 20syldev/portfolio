@@ -1,1 +1,17 @@
-{}
+{
+    "title": "Page non trouvée",
+    "metaTitle": "Page non trouvée - Sylvain L.",
+    "metaDescription": "La page demandée n'existe pas ou a changé d'adresse.",
+    "over": "Ou allez directement à",
+    "home.title": "Accueil",
+    "home.description": "Présentation, projets mis en avant et contact.",
+    "projects.title": "Projets",
+    "projects.description": "Tous mes projets, avec leur documentation.",
+    "help.title": "Documentations",
+    "help.description": "Guides sur Linux, le réseau, la sécurité et les outils.",
+    "career.title": "Parcours",
+    "career.description": "Formation, alternance et expériences.",
+    "search": "Rechercher sur le site",
+    "submit": "Rechercher",
+    "asked": "Adresse demandée"
+}

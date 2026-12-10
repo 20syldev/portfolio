@@ -1,1 +1,27 @@
-{}
+{
+    "group.contact": "Contact me",
+    "group.explore": "Explore",
+    "work": "Apprenticeship at {company}",
+    "status.upcoming": "Upcoming",
+    "status.current": "In progress",
+    "status.done": "Completed",
+    "mail.detail": "Copy my email address",
+    "github.detail": "My repositories and activity",
+    "cv.detail": "View my resume, available as a PDF",
+    "sponsors.detail": "Support my open source work",
+    "linkedin.detail": "My professional background",
+    "discord.detail": "Reach me directly",
+    "career.label": "Career",
+    "career.detail": "Schools, apprenticeship and supervised projects",
+    "technologies.label": "Technologies",
+    "technologies.detail": "Languages, frameworks and everyday tools",
+    "watch.label": "Tech watch",
+    "watch.detail": "What I follow in the ecosystem",
+    "certifications.label": "Certifications",
+    "certifications.detail": "Earned and verifiable certifications",
+    "badges.label": "Badges",
+    "badges.detail": "Google Developer profile badges",
+    "completion.label": "Completions",
+    "completion.detail": "Completed modules and learning paths",
+    "cv.label": "Resume"
+}

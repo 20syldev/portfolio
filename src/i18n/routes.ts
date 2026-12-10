@@ -1,7 +1,7 @@
 import { defaultLocale, type Locale } from "./config";
 
 // A route without an English path has no English page, so the French one is used
-export const routes = {
+const routes = {
     home: { fr: "/", en: "/en/" },
     projects: { fr: "/repositories/", en: "/en/projects/" },
     career: { fr: "/parcours/", en: "/en/career/" },
@@ -54,7 +54,7 @@ export function hasPage(route: Route, locale: Locale): boolean {
  * @param pathname - Address of a page, with or without its trailing slash
  * @returns The route name and the language of the address, or null if no route has that address
  */
-export function routeOf(pathname: string): { route: Route; locale: Locale } | null {
+function routeOf(pathname: string): { route: Route; locale: Locale } | null {
     const wanted = pathname.replace(/\/+$/, "");
 
     for (const [route, paths] of Object.entries(routes) as [Route, Record<string, string>][]) {

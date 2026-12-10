@@ -1,1 +1,19 @@
-{}
+{
+    "title": "Projets",
+    "subtitle": "{personal} projets personnels et {work} réalisés chez Zenetys",
+    "work.count": "{count} projets réalisés en alternance",
+    "work.about": "Société créée en 2016, spécialisée dans la supervision et la gestion des infrastructures informatiques.",
+    "work.contributions": "Contributions externes ({count})",
+    "work.articles": "Articles ({count})",
+    "personal.title": "Personnels",
+    "personal.count": "{count} projets",
+    "watch.title": "Veille",
+    "watch.all": "Voir les {count} veilles",
+    "watchPage.title": "Veilles Technologiques",
+    "watchPage.subtitle": "Suivi des actualités et évolutions technologiques",
+    "watchPage.empty": "Aucun résultat",
+    "filter.frontend": "Frontend",
+    "filter.backend": "Backend",
+    "filter.javascript": "JavaScript",
+    "filter.frameworks": "Frameworks"
+}

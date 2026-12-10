@@ -1,0 +1,11 @@
+{
+    "type.course": "Cours",
+    "type.exam": "Examen",
+    "type.workshop": "Atelier",
+    "type.event": "Événement",
+    "gallery.obtained": "Obtenu le {date}",
+    "gallery.back": "Retour",
+    "gallery.related.title": "Voir aussi",
+    "gallery.related.description": "Autres galeries",
+    "gallery.category": "Catégorie {number}"
+}

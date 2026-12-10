@@ -1,5 +1,27 @@
 import type { Locale } from "./config";
 
+const monthFormats = new Map<Locale, Intl.DateTimeFormat>();
+const dayFormats = new Map<Locale, Intl.DateTimeFormat>();
+const yearFormats = new Map<Locale, Intl.NumberFormat>();
+
+/**
+ * Reads a formatter from a per-language cache, building it on the first request, so that a
+ * component that formats on every render does not build a new Intl object each time.
+ *
+ * @param cache - Formatters already built, by language
+ * @param locale - Language of the formatter
+ * @param create - Builds the formatter of a language
+ * @returns The cached formatter of the language
+ */
+function cached<T>(cache: Map<Locale, T>, locale: Locale, create: (locale: Locale) => T): T {
+    let formatter = cache.get(locale);
+    if (!formatter) {
+        formatter = create(locale);
+        cache.set(locale, formatter);
+    }
+    return formatter;
+}
+
 /**
  * Writes a month in the language of the page, e.g. "septembre 2024" or "September 2024".
  * Dates are stored as ISO months, so that no language has to be typed by hand in the data.
@@ -10,11 +32,36 @@ import type { Locale } from "./config";
  */
 export function formatMonth(month: string, locale: Locale): string {
     const [year, number] = month.split("-").map(Number);
-    return new Intl.DateTimeFormat(locale, {
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-    }).format(new Date(Date.UTC(year, number - 1, 1)));
+    const format = cached(
+        monthFormats,
+        locale,
+        (lang) => new Intl.DateTimeFormat(lang, { month: "long", year: "numeric", timeZone: "UTC" })
+    );
+    return format.format(new Date(Date.UTC(year, number - 1, 1)));
+}
+
+/**
+ * Writes a day with an abbreviated month in the language of the page, e.g. "7 sept. 2026" or
+ * "Sep 7, 2026". Days are stored as ISO days, so that no language has to be typed by hand.
+ *
+ * @param day - Day as YYYY-MM-DD
+ * @param locale - Language to write the day in
+ * @returns The day, the abbreviated month and the year, in the order of the language
+ */
+export function formatDay(day: string, locale: Locale): string {
+    const [year, month, number] = day.split("-").map(Number);
+    const format = cached(
+        dayFormats,
+        locale,
+        (lang) =>
+            new Intl.DateTimeFormat(lang, {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+                timeZone: "UTC",
+            })
+    );
+    return format.format(new Date(Date.UTC(year, month - 1, number)));
 }
 
 /**
@@ -25,9 +72,10 @@ export function formatMonth(month: string, locale: Locale): string {
  * @returns The duration with its unit
  */
 export function formatYears(years: number, locale: Locale): string {
-    return new Intl.NumberFormat(locale, {
-        style: "unit",
-        unit: "year",
-        unitDisplay: "long",
-    }).format(years);
+    const format = cached(
+        yearFormats,
+        locale,
+        (lang) => new Intl.NumberFormat(lang, { style: "unit", unit: "year", unitDisplay: "long" })
+    );
+    return format.format(years);
 }

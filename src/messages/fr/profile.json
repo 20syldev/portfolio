@@ -1,1 +1,19 @@
-{}
+{
+    "title": "Développeur Full-Stack & Web Designer",
+    "description.template": "Je conçois des %s, des %s et des %s en tout genre. Je m'intéresse %s et %s.",
+    "description.1.1": "sites web",
+    "description.1.2": "APIs",
+    "description.1.3": "outils",
+    "description.1.4": "à la cybersécurité",
+    "description.1.5": "à l'IA",
+    "description.2.1": "outils CLI",
+    "description.2.2": "plugins",
+    "description.2.3": "jeux",
+    "description.2.4": "au réseau",
+    "description.2.5": "au hacking",
+    "description.3.1": "apps",
+    "description.3.2": "bots",
+    "description.3.3": "scripts",
+    "description.3.4": "à la cryptographie",
+    "description.3.5": "à l'open source"
+}

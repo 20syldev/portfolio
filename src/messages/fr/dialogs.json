@@ -1,1 +1,25 @@
-{}
+{
+    "shortcuts.title": "Raccourcis clavier",
+    "shortcuts.title.short": "Actions",
+    "shortcuts.description": "Personnalisations accessibles via un raccourci",
+    "shortcut.cursor": "Curseur personnalisé",
+    "shortcut.font": "Police de caractères",
+    "shortcut.theme": "Changer de thème",
+    "shortcut.motion": "Animations",
+    "shortcut.xray": "X-Ray",
+    "shortcut.shortcuts": "Raccourcis clavier",
+    "shortcut.command": "Rechercher",
+    "font.title": "Police de caractères",
+    "font.description": "Choisissez la police utilisée sur le site",
+    "font.preview": "Le vif zéphyr jubile sur les kumquats du clown gracieux",
+    "font.default": "défaut",
+    "font.defaultTip": "Police par défaut du site",
+    "font.dyslexiaTip": "Conçue pour les personnes dyslexiques",
+    "font.dyslexiaNote": "Cette police a été conçue pour réduire le stress visuel et améliorer la lisibilité pour les personnes dyslexiques.",
+    "font.size": "Taille globale",
+    "font.reset": "Réinitialiser",
+    "random.title": "Documentation aléatoire",
+    "random.description": "Découvrir un guide au hasard",
+    "random.again": "Autre",
+    "random.read": "Lire"
+}

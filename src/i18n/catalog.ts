@@ -1,3 +1,4 @@
+import enAchievements from "@/messages/en/achievements.json";
 import enCommon from "@/messages/en/common.json";
 import enContact from "@/messages/en/contact.json";
 import enCv from "@/messages/en/cv.json";
@@ -11,7 +12,9 @@ import enNotfound from "@/messages/en/notfound.json";
 import enPalette from "@/messages/en/palette.json";
 import enParcours from "@/messages/en/parcours.json";
 import enProfile from "@/messages/en/profile.json";
+import enProjects from "@/messages/en/projects.json";
 import enRepositories from "@/messages/en/repositories.json";
+import frAchievements from "@/messages/fr/achievements.json";
 import frCommon from "@/messages/fr/common.json";
 import frContact from "@/messages/fr/contact.json";
 import frCv from "@/messages/fr/cv.json";
@@ -25,9 +28,11 @@ import frNotfound from "@/messages/fr/notfound.json";
 import frPalette from "@/messages/fr/palette.json";
 import frParcours from "@/messages/fr/parcours.json";
 import frProfile from "@/messages/fr/profile.json";
+import frProjects from "@/messages/fr/projects.json";
 import frRepositories from "@/messages/fr/repositories.json";
 
 const fr = {
+    achievements: frAchievements,
     common: frCommon,
     contact: frContact,
     cv: frCv,
@@ -41,6 +46,7 @@ const fr = {
     palette: frPalette,
     parcours: frParcours,
     profile: frProfile,
+    projects: frProjects,
     repositories: frRepositories,
 };
 
@@ -49,6 +55,7 @@ export type Namespace = keyof typeof fr;
 export type Dictionary<N extends Namespace> = Record<keyof (typeof fr)[N], string>;
 
 const en: { [N in Namespace]: Dictionary<N> } = {
+    achievements: enAchievements,
     common: enCommon,
     contact: enContact,
     cv: enCv,
@@ -62,6 +69,7 @@ const en: { [N in Namespace]: Dictionary<N> } = {
     palette: enPalette,
     parcours: enParcours,
     profile: enProfile,
+    projects: enProjects,
     repositories: enRepositories,
 };
 

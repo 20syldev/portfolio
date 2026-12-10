@@ -1,1 +1,19 @@
-{}
+{
+    "title": "Projects",
+    "subtitle": "{personal} personal projects and {work} built at Zenetys",
+    "work.count": "{count} projects built during my apprenticeship",
+    "work.about": "Company founded in 2016, specializing in the monitoring and management of IT infrastructure.",
+    "work.contributions": "External contributions ({count})",
+    "work.articles": "Articles ({count})",
+    "personal.title": "Personal",
+    "personal.count": "{count} projects",
+    "watch.title": "Tech watch",
+    "watch.all": "See all {count} watch topics",
+    "watchPage.title": "Tech Watch",
+    "watchPage.subtitle": "Following technology news and developments",
+    "watchPage.empty": "No results",
+    "filter.frontend": "Front-end",
+    "filter.backend": "Back-end",
+    "filter.javascript": "JavaScript",
+    "filter.frameworks": "Frameworks"
+}

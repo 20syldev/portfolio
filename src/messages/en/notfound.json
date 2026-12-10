@@ -1,1 +1,17 @@
-{}
+{
+    "title": "Page not found",
+    "metaTitle": "Page not found - Sylvain L.",
+    "metaDescription": "The page you asked for does not exist or has moved.",
+    "over": "Or go straight to",
+    "home.title": "Home",
+    "home.description": "Introduction, featured projects and contact.",
+    "projects.title": "Projects",
+    "projects.description": "All my projects, with their documentation.",
+    "help.title": "Documentation",
+    "help.description": "Guides on Linux, networking, security and tools, in French.",
+    "career.title": "Career",
+    "career.description": "Education, apprenticeship and experience.",
+    "search": "Search the site",
+    "submit": "Search",
+    "asked": "Requested address"
+}

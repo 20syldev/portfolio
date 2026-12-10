@@ -1,1 +1,25 @@
-{}
+{
+    "shortcuts.title": "Keyboard shortcuts",
+    "shortcuts.title.short": "Actions",
+    "shortcuts.description": "Customizations you can reach with a shortcut",
+    "shortcut.cursor": "Custom cursor",
+    "shortcut.font": "Font",
+    "shortcut.theme": "Switch theme",
+    "shortcut.motion": "Animations",
+    "shortcut.xray": "X-Ray",
+    "shortcut.shortcuts": "Keyboard shortcuts",
+    "shortcut.command": "Search",
+    "font.title": "Font",
+    "font.description": "Choose the font used on the site",
+    "font.preview": "The quick brown fox jumps over the lazy dog",
+    "font.default": "default",
+    "font.defaultTip": "Default font of the site",
+    "font.dyslexiaTip": "Designed for people with dyslexia",
+    "font.dyslexiaNote": "This font was designed to reduce visual stress and improve readability for people with dyslexia.",
+    "font.size": "Overall size",
+    "font.reset": "Reset",
+    "random.title": "Random documentation",
+    "random.description": "Discover a guide at random",
+    "random.again": "Another",
+    "random.read": "Read"
+}

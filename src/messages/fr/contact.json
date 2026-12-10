@@ -1,1 +1,27 @@
-{}
+{
+    "group.contact": "Me contacter",
+    "group.explore": "Explorer",
+    "work": "Alternance chez {company}",
+    "status.upcoming": "À venir",
+    "status.current": "En cours",
+    "status.done": "Terminé",
+    "mail.detail": "Copier mon adresse e-mail",
+    "github.detail": "Mes dépôts et mon activité",
+    "cv.detail": "Voir mon CV, téléchargeable en PDF",
+    "sponsors.detail": "Soutenir mon travail open source",
+    "linkedin.detail": "Mon parcours professionnel",
+    "discord.detail": "Me joindre directement",
+    "career.label": "Parcours",
+    "career.detail": "Écoles, alternance et projets encadrés",
+    "technologies.label": "Technologies",
+    "technologies.detail": "Langages, frameworks et outils du quotidien",
+    "watch.label": "Veille",
+    "watch.detail": "Ce que je suis dans l'écosystème",
+    "certifications.label": "Certifications",
+    "certifications.detail": "Certifications obtenues et vérifiables",
+    "badges.label": "Badges",
+    "badges.detail": "Badges du profil Google Developer",
+    "completion.label": "Complétions",
+    "completion.detail": "Modules et parcours terminés",
+    "cv.label": "CV"
+}

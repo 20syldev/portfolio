@@ -1,0 +1,15 @@
+{
+    "status.new": "Nouveau",
+    "status.patched": "Patché",
+    "status.updated": "Mis à jour",
+    "status.wip": "En cours",
+    "status.link": "{status} : {name}",
+    "meta.version": "Version {version} de {name}",
+    "meta.archived": "Archivé",
+    "meta.paused": "En pause",
+    "meta.archived.tooltip": "Ce projet n'est plus maintenu",
+    "meta.paused.tooltip": "Travail en pause",
+    "links.demo": "Démo",
+    "links.article": "Article",
+    "links.docs": "Guide complet"
+}

@@ -1,13 +1,13 @@
 "use client";
 
-import { createContext, type ReactNode, useContext, useMemo } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useMemo } from "react";
 
 import type { Dictionary, Namespace } from "./catalog";
 import type { Locale } from "./config";
 import { lookup, type Values } from "./format";
 import { path, type Route } from "./routes";
 
-type Dictionaries = { [N in Namespace]?: Dictionary<N> };
+export type Dictionaries = { [N in Namespace]?: Dictionary<N> };
 
 interface I18nContextValue {
     locale: Locale;
@@ -65,6 +65,7 @@ export function useLocale(): Locale {
 /**
  * Gives the function that translates the messages of one namespace.
  * A missing namespace or key throws, so that the gap fails the build instead of reaching the page.
+ * The function keeps its identity from one render to the next, so effects can list it.
  *
  * @param namespace - Namespace the messages belong to
  * @returns A function that returns a message, with its placeholders filled
@@ -72,10 +73,13 @@ export function useLocale(): Locale {
 export function useT<N extends Namespace>(namespace: N) {
     const { messages } = useI18n();
 
-    return (key: keyof Dictionary<N> & string, values?: Values): string => {
-        const dictionary: Record<string, string> | undefined = messages[namespace];
-        return lookup(dictionary, namespace, key, values);
-    };
+    return useCallback(
+        (key: keyof Dictionary<N> & string, values?: Values): string => {
+            const dictionary: Record<string, string> | undefined = messages[namespace];
+            return lookup(dictionary, namespace, key, values);
+        },
+        [messages, namespace]
+    );
 }
 
 /**
