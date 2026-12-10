@@ -1,41 +1,20 @@
-import type { Locale } from "@/i18n/config";
-import { type Project, projects } from "@/data/projects";
+import type { Project } from "@/data/projects";
 import type { ProjectStatus } from "@/hooks/status";
+import type { Locale } from "@/i18n/config";
 
 export { projectOrder } from "@/lib/order";
 
 /**
- * Checks whether a project has associated markdown content.
- *
- * @param projectId - The unique project identifier
- * @returns True if the project has content, false otherwise
- */
-export function hasProjectContent(projectId: string): boolean {
-    const project = projects.find((p) => p.id === projectId);
-    return project?.hasContent ?? false;
-}
-
-/**
  * Builds the internal URL of a project: its page when it has content, its card otherwise.
- * The project pages are French until their content is translated, the cards follow the language.
+ * Both follow the language of the page that links to them.
  *
  * @param project - The project to link to
  * @param locale - Language of the page that links to it
  * @returns The project page or card pathname
  */
 export function projectPath(project: Project, locale: Locale = "fr"): string {
-    if (project.hasContent) return `/projet/${project.id}`;
-    return locale === "en" ? `/en/card/${project.id}/` : `/card/${project.id}/`;
-}
-
-/**
- * Finds a project by its identifier.
- *
- * @param projectId - The unique project identifier
- * @returns The matching project, or undefined if not found
- */
-export function getProject(projectId: string): Project | undefined {
-    return projects.find((p) => p.id === projectId);
+    if (locale === "en") return `/en/${project.hasContent ? "project" : "card"}/${project.id}/`;
+    return project.hasContent ? `/projet/${project.id}` : `/card/${project.id}/`;
 }
 
 // Order of the statuses on the featured grid, anything without one comes after them

@@ -1,12 +1,21 @@
 import docsContent from "@/data/docs-content.json";
 import type { ContentImage } from "@/data/projects";
+import englishContent from "@/data/projects-content-en.json";
 import projectsContent from "@/data/projects-content.json";
+import englishImages from "@/data/projects-images-en.json";
 import projectsImages from "@/data/projects-images.json";
 import veilleContent from "@/data/veille-content.json";
+import type { Locale } from "@/i18n/config";
 
 const docsText: Record<string, string> = docsContent;
-const projectsText: Record<string, string> = projectsContent;
-const projectsMedia: Record<string, ContentImage[]> = projectsImages;
+const projectsText: Record<Locale, Record<string, string>> = {
+    fr: projectsContent,
+    en: englishContent,
+};
+const projectsMedia: Record<Locale, Record<string, ContentImage[]>> = {
+    fr: projectsImages,
+    en: englishImages,
+};
 const veilleText: Record<string, string> = veilleContent;
 
 /**
@@ -24,10 +33,11 @@ export function getDocContent(docId: string): string | null {
  * Retrieves the markdown content of a project by its identifier.
  *
  * @param projectId - The unique project identifier
+ * @param locale - Language of the page
  * @returns The project markdown content, or null if the project has none
  */
-export function getProjectContent(projectId: string): string | null {
-    return projectsText[projectId] ?? null;
+export function getProjectContent(projectId: string, locale: Locale = "fr"): string | null {
+    return projectsText[locale][projectId] ?? null;
 }
 
 /**
@@ -35,10 +45,11 @@ export function getProjectContent(projectId: string): string | null {
  * Kept apart from the project index so that the home bundle does not carry them.
  *
  * @param projectId - The unique project identifier
+ * @param locale - Language of the page, which gives the alternative text of the images
  * @returns The images in reading order, empty when the project has none
  */
-export function getProjectImages(projectId: string): ContentImage[] {
-    return projectsMedia[projectId] ?? [];
+export function getProjectImages(projectId: string, locale: Locale = "fr"): ContentImage[] {
+    return projectsMedia[locale][projectId] ?? [];
 }
 
 /**
