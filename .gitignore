@@ -15,4 +15,8 @@ src/data/veille-index.json
 src/data/docs-content.json
 src/data/projects-content.json
 src/data/projects-images.json
+src/data/projects-en.json
+src/data/projects-content-en.json
+src/data/projects-images-en.json
 src/data/veille-content.json
+src/data/veille-en.json
