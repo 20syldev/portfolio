@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
     agentRules: false,
     experimental: {
         agentUpgrade: false,
+        globalNotFound: true,
     },
     output: process.env.NODE_ENV === "production" ? "export" : undefined,
     trailingSlash: true,
