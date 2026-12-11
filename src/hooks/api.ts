@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { useLocale } from "@/i18n/provider";
+
 interface ActivityDay {
     date: string;
     count: number;
@@ -33,6 +35,7 @@ export type StatusName = (typeof statusNames)[number];
 
 interface ApiProject {
     label?: string;
+    label_en?: string;
     status?: string;
 }
 
@@ -50,6 +53,7 @@ interface ApiResponse {
 interface CachedData {
     stats: Stats | null;
     versions: Versions | null;
+    englishVersions: Versions | null;
     statuses: Record<string, StatusName>;
     notifTag: string | null;
     notifActive: boolean;
@@ -61,6 +65,7 @@ let fetchPromise: Promise<CachedData> | null = null;
 const defaultData: CachedData = {
     stats: null,
     versions: null,
+    englishVersions: null,
     statuses: {},
     notifTag: null,
     notifActive: false,
@@ -78,31 +83,40 @@ function isStatus(value: unknown): value is StatusName {
 
 /**
  * Reads the version labels and statuses from the `projects` map of the API response.
+ * A label is a version or a short text in French; `label_en` is its English text, and the English
+ * labels fall back to the French one when the API has no `label_en` for a project.
  * Entries without a label or with an unknown status simply contribute nothing.
  *
  * @param projects - Raw `projects` map, keyed by API project key
- * @returns Version labels and statuses, both keyed by API project key
+ * @returns Version labels in both languages and statuses, all keyed by API project key
  */
 function readProjects(
     projects: ApiResponse["projects"]
-): Pick<CachedData, "versions" | "statuses"> {
+): Pick<CachedData, "versions" | "englishVersions" | "statuses"> {
     const versions: Versions = {};
+    const englishVersions: Versions = {};
     const statuses: Record<string, StatusName> = {};
 
     for (const [key, project] of Object.entries(projects ?? {})) {
-        if (typeof project?.label === "string") versions[key] = project.label;
+        if (typeof project?.label === "string") {
+            versions[key] = project.label;
+            englishVersions[key] =
+                typeof project.label_en === "string" ? project.label_en : project.label;
+        }
         if (isStatus(project?.status)) statuses[key] = project.status;
     }
-    return { versions, statuses };
+    return { versions, englishVersions, statuses };
 }
 
 /**
  * Fetches and caches portfolio API data including stats, versions, project statuses and the notice.
  * Concurrent callers share a single in-flight request to avoid duplicate fetches.
  *
- * @returns API data with stats, versions, project statuses, notice and loading state
+ * @returns API data with stats, versions in the language of the page, project statuses, notice
+ * and loading state
  */
-export function useApi(): CachedData & { loading: boolean } {
+export function useApi(): Omit<CachedData, "englishVersions"> & { loading: boolean } {
+    const locale = useLocale();
     const [data, setData] = useState<CachedData>(cachedData || defaultData);
     const [loading, setLoading] = useState(!cachedData);
 
@@ -150,5 +164,7 @@ export function useApi(): CachedData & { loading: boolean } {
         fetchPromise.then((result) => setData(result)).finally(() => setLoading(false));
     }, []);
 
-    return { ...data, loading };
+    const { englishVersions, ...rest } = data;
+
+    return { ...rest, versions: locale === "en" ? englishVersions : data.versions, loading };
 }
