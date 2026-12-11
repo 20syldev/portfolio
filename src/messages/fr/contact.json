@@ -1,5 +1,6 @@
 {
     "group.contact": "Me contacter",
+    "group.profiles": "Mes profils",
     "group.explore": "Explorer",
     "work": "Alternance chez {company}",
     "status.upcoming": "À venir",
@@ -10,6 +11,9 @@
     "cv.detail": "Voir mon CV, téléchargeable en PDF",
     "sponsors.detail": "Soutenir mon travail open source",
     "linkedin.detail": "Mon parcours professionnel",
+    "npm.detail": "Mes paquets JavaScript",
+    "crates.detail": "Mes crates Rust",
+    "google.detail": "Mon profil de développeur",
     "discord.detail": "Me joindre directement",
     "career.label": "Parcours",
     "career.detail": "Écoles, alternance et projets encadrés",

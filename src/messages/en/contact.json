@@ -1,5 +1,6 @@
 {
     "group.contact": "Contact me",
+    "group.profiles": "My profiles",
     "group.explore": "Explore",
     "work": "Apprenticeship at {company}",
     "status.upcoming": "Upcoming",
@@ -10,6 +11,9 @@
     "cv.detail": "View my resume, available as a PDF",
     "sponsors.detail": "Support my open source work",
     "linkedin.detail": "My professional background",
+    "npm.detail": "My JavaScript packages",
+    "crates.detail": "My Rust crates",
+    "google.detail": "My developer profile",
     "discord.detail": "Reach me directly",
     "career.label": "Career",
     "career.detail": "Schools, apprenticeship and supervised projects",
