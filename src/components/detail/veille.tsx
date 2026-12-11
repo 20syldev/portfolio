@@ -3,6 +3,7 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import { useT } from "@/i18n/provider";
 import { linkStyles, linkTint } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
@@ -79,10 +80,13 @@ function removeSpecialSections(content: string): string {
  * @returns The rendered veille content with sources
  */
 export function VeilleContent({ content }: VeilleContentProps) {
+    const t = useT("watch");
+    const detail = useT("detail");
+
     if (!content) {
         return (
             <div className="flex items-center justify-center h-full text-muted-foreground">
-                Chargement...
+                {detail("loading")}
             </div>
         );
     }
@@ -106,7 +110,7 @@ export function VeilleContent({ content }: VeilleContentProps) {
                     >
                         Sources
                     </h2>
-                    <h3 className="text-lg font-medium mt-6 mb-4">Références bibliographiques</h3>
+                    <h3 className="text-lg font-medium mt-6 mb-4">{t("sources.title")}</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
                         {sourceCategories.map((category, index) => (
                             <div

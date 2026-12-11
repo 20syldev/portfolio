@@ -6,11 +6,13 @@ import { useState } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { type Veille as VeilleEntry, veilles } from "@/data/veille";
+import type { Veille as VeilleEntry } from "@/data/veille";
 import { useSmoothScroll } from "@/hooks/scroll";
+import { useVeilles } from "@/hooks/veille";
 import { usePath, useT } from "@/i18n/provider";
 
-// Filters are told apart by id, and match the keywords that the veilles carry, in French and in code
+// Filters are told apart by id, and match the keywords that the veilles carry, in French, in
+// English and in code
 const filters = [
     {
         id: "frontend",
@@ -18,8 +20,10 @@ const filters = [
             "Frontend",
             "UI",
             "Composants",
+            "Components",
             "SPA",
             "Accessibilit\u00e9",
+            "Accessibility",
             "React",
             "Vue.js",
             "Radix UI",
@@ -33,7 +37,7 @@ const filters = [
     },
     {
         id: "javascript",
-        keywords: ["JavaScript", "TypeScript", "Typage"],
+        keywords: ["JavaScript", "TypeScript", "Typage", "Typing"],
     },
     {
         id: "frameworks",
@@ -85,7 +89,8 @@ export function VeilleCard({ veille, className }: { veille: VeilleEntry; classNa
  */
 export function Veille() {
     const { scrollRef } = useSmoothScroll<HTMLDivElement>();
-    const t = useT("repositories");
+    const t = useT("watch");
+    const veilles = useVeilles();
     const [activeFilters, setActiveFilters] = useState<FilterId[]>([]);
 
     const filtered =
@@ -112,8 +117,8 @@ export function Veille() {
             <div data-lenis-prevent-horizontal className="px-4 pt-page pb-12 flex-1">
                 <div className="container mx-auto max-w-4xl">
                     <div className="mb-8 text-center">
-                        <h1 className="mb-2 text-4xl font-bold">{t("watchPage.title")}</h1>
-                        <p className="text-xl text-muted-foreground">{t("watchPage.subtitle")}</p>
+                        <h1 className="mb-2 text-4xl font-bold">{t("page.title")}</h1>
+                        <p className="text-xl text-muted-foreground">{t("page.subtitle")}</p>
                     </div>
 
                     {/* Category filters */}
@@ -132,9 +137,7 @@ export function Veille() {
 
                     {/* Results */}
                     {filtered.length === 0 ? (
-                        <p className="text-center text-muted-foreground py-12">
-                            {t("watchPage.empty")}
-                        </p>
+                        <p className="text-center text-muted-foreground py-12">{t("page.empty")}</p>
                     ) : (
                         <div className="grid gap-6 md:grid-cols-2">
                             {filtered.map((veille, index) => (

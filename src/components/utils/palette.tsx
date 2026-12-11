@@ -319,7 +319,11 @@ export function Palette({
             icon: Languages,
             action: () =>
                 window.location.assign(
-                    localize(pathname, otherLocale, (id) => projects.some((p) => p.id === id))
+                    localize(pathname, otherLocale, (id, kind) =>
+                        kind === "project"
+                            ? projects.some((p) => p.id === id)
+                            : veilles.some((v) => v.id === id)
+                    )
                 ),
             keywords: words(t("keywords.language")),
         },
