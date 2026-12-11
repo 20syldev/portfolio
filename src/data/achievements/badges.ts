@@ -1,13 +1,119 @@
+import { path } from "@/i18n/routes";
+
 import { totalLabs } from "./labs";
 import type { CertificationCategory } from "./types";
 
 // Google Developer profile badges
 export const gdevBadges: CertificationCategory[] = [
     {
+        name: { fr: "Développement web", en: "Web development" },
+        items: [
+            {
+                name: "Learn HTML",
+                icon: "/icons/google/learn-html.svg",
+                url: "https://developers.google.com/profile/badges/playlists/webdev/learn-html",
+                provider: "google",
+                date: "2026-12-02",
+                shape: "round",
+            },
+            {
+                name: "Learn CSS",
+                icon: "/icons/google/learn-css.svg",
+                url: "https://developers.google.com/profile/badges/playlists/webdev/learn-css",
+                provider: "google",
+                date: "2026-12-02",
+                shape: "round",
+            },
+            {
+                name: "Learn JavaScript",
+                icon: "/icons/google/learn-javascript.svg",
+                url: "https://developers.google.com/profile/badges/playlists/webdev/learn-javascript",
+                provider: "google",
+                date: "2026-12-02",
+                shape: "round",
+            },
+            {
+                name: "Learn Responsive Design",
+                icon: "/icons/google/learn-responsive-design.svg",
+                url: "https://developers.google.com/profile/badges/playlists/webdev/learn-responsive-design",
+                provider: "google",
+                date: "2026-12-02",
+                shape: "round",
+            },
+            {
+                name: "Learn Images",
+                icon: "/icons/google/learn-images.svg",
+                url: "https://developers.google.com/profile/badges/playlists/webdev/learn-images",
+                provider: "google",
+                date: "2026-12-02",
+                shape: "round",
+            },
+            {
+                name: "Learn Forms",
+                icon: "/icons/google/learn-forms.svg",
+                url: "https://developers.google.com/profile/badges/playlists/webdev/learn-forms",
+                provider: "google",
+                date: "2026-12-02",
+                shape: "round",
+            },
+            {
+                name: "Learn Accessibility",
+                icon: "/icons/google/learn-accessibility.svg",
+                url: "https://developers.google.com/profile/badges/playlists/webdev/learn-accessibility",
+                provider: "google",
+                date: "2026-12-02",
+                shape: "round",
+            },
+            {
+                name: "Learn Performance",
+                icon: "/icons/google/learn-performance.svg",
+                url: "https://developers.google.com/profile/badges/playlists/webdev/learn-performance",
+                provider: "google",
+                date: "2026-12-02",
+                shape: "round",
+            },
+            {
+                name: "Learn Privacy",
+                icon: "/icons/google/learn-privacy.svg",
+                url: "https://developers.google.com/profile/badges/playlists/webdev/learn-privacy",
+                provider: "google",
+                date: "2026-12-02",
+                shape: "round",
+            },
+            {
+                name: "Learn testing",
+                icon: "/icons/google/learn-testing.svg",
+                url: "https://developers.google.com/profile/badges/playlists/webdev/learn-testing",
+                provider: "google",
+                date: "2026-12-02",
+                shape: "round",
+            },
+            {
+                name: "Learn PWA",
+                icon: "/icons/google/learn-pwa.svg",
+                url: "https://developers.google.com/profile/badges/playlists/webdev/learn-pwa",
+                provider: "google",
+                date: "2026-12-02",
+                shape: "round",
+            },
+            {
+                name: "Learn AI",
+                icon: "/icons/google/learn-ai.svg",
+                url: "https://developers.google.com/profile/badges/playlists/webdev/learn-ai",
+                provider: "google",
+                date: "2026-12-02",
+                shape: "round",
+            },
+        ],
+    },
+    {
         name: "Machine Learning",
         items: [
             {
-                name: "Cours d'initiation au ML: équité",
+                name: {
+                    fr: "Cours d'initiation au ML: équité",
+                    en: "Machine Learning Crash Course: Fairness",
+                },
                 icon: "/icons/google/ml-fairness.svg",
                 url: "https://developers.google.com/profile/badges/playlists/machine-learning-crash-course/fairness",
                 provider: "google",
@@ -15,7 +121,10 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Cours d'initiation au ML: systèmes de ML de production",
+                name: {
+                    fr: "Cours d'initiation au ML: systèmes de ML de production",
+                    en: "Machine Learning Crash Course: Production ML systems",
+                },
                 icon: "/icons/google/ml-production-systems.svg",
                 url: "https://developers.google.com/profile/badges/playlists/machine-learning-crash-course/production-ml-systems",
                 provider: "google",
@@ -23,7 +132,10 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Cours d'initiation au ML: régression linéaire",
+                name: {
+                    fr: "Cours d'initiation au ML: régression linéaire",
+                    en: "Machine Learning Crash Course: Linear regression",
+                },
                 icon: "/icons/google/ml-linear-regression.svg",
                 url: "https://developers.google.com/profile/badges/playlists/machine-learning-crash-course/linear-regression",
                 provider: "google",
@@ -31,7 +143,10 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Cours d'initiation au ML: grands modèles de langage",
+                name: {
+                    fr: "Cours d'initiation au ML: grands modèles de langage",
+                    en: "Machine Learning Crash Course: Large language models",
+                },
                 icon: "/icons/google/ml-llms.svg",
                 url: "https://developers.google.com/profile/badges/playlists/machine-learning-crash-course/llms",
                 provider: "google",
@@ -41,10 +156,10 @@ export const gdevBadges: CertificationCategory[] = [
         ],
     },
     {
-        name: "Communauté",
+        name: { fr: "Communauté", en: "Community" },
         items: [
             {
-                name: "Gemini Enterprise Agent Ready",
+                name: { fr: "Gemini Enterprise Agent Ready", en: "Gemini Agent Ready" },
                 icon: "/icons/google/gemini-enterprise-agent.svg",
                 url: "https://developers.google.com/profile/badges/community/gear",
                 provider: "google",
@@ -52,7 +167,10 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Niveau premium du programme Google Developer",
+                name: {
+                    fr: "Niveau premium du programme Google Developer",
+                    en: "Google Developer Program premium tier",
+                },
                 icon: "/icons/google/innovators-plus.webp",
                 url: "https://developers.google.com/profile/badges/community/innovators/cloud/innovators_plus",
                 provider: "google",
@@ -60,7 +178,10 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Membre de Google Developer Group",
+                name: {
+                    fr: "Membre de Google Developer Group",
+                    en: "Google Developer Group member",
+                },
                 icon: "/icons/google/gdg-member.svg",
                 url: "https://developers.google.com/profile/badges/community/gdg/member",
                 provider: "google",
@@ -68,7 +189,7 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Wiki du code",
+                name: { fr: "Wiki du code", en: "Code Wiki" },
                 icon: "/icons/google/code-wiki.svg",
                 url: "https://developers.google.com/profile/badges/community/sdlcagents/gca-agents",
                 provider: "google",
@@ -76,7 +197,10 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Communauté de développeurs Firebase Studio",
+                name: {
+                    fr: "Communauté de développeurs Firebase Studio",
+                    en: "Firebase Studio Developer Community",
+                },
                 icon: "/icons/google/firebase-studio.webp",
                 url: "https://developers.google.com/profile/badges/community/firebasestudio/firebase-studio",
                 provider: "google",
@@ -84,7 +208,10 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Membre de la communauté Google Cloud et NVIDIA",
+                name: {
+                    fr: "Membre de la communauté Google Cloud et NVIDIA",
+                    en: "Google Cloud & NVIDIA community member",
+                },
                 icon: "/icons/google/nvidia-community.webp",
                 url: "https://developers.google.com/profile/badges/nvidia-developer",
                 provider: "google",
@@ -92,7 +219,10 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Membre de Tech Equity Collective",
+                name: {
+                    fr: "Membre de Tech Equity Collective",
+                    en: "Tech Equity Collective member",
+                },
                 icon: "/icons/google/tec-member.svg",
                 url: "https://developers.google.com/profile/badges/community/tec/member",
                 provider: "google",
@@ -108,7 +238,10 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Badge du programme Preview privé de Firebase Data Connect",
+                name: {
+                    fr: "Badge du programme Preview privé de Firebase Data Connect",
+                    en: "Firebase Data Connect Private Preview Program Badge",
+                },
                 icon: "/icons/google/firebase-data-connect.svg",
                 url: "https://developers.google.com/profile/badges/community/firebase/dataconnect",
                 provider: "google",
@@ -116,7 +249,7 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Membre de Women Techmakers",
+                name: { fr: "Membre de Women Techmakers", en: "Women Techmakers member" },
                 icon: "/icons/google/wtm-member.webp",
                 url: "https://developers.google.com/profile/badges/community/wtm/member",
                 provider: "google",
@@ -132,7 +265,10 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Abonné à Google Developer Experts",
+                name: {
+                    fr: "Abonné à Google Developer Experts",
+                    en: "Google Developer Experts follower",
+                },
                 icon: "/icons/google/gde-follower.webp",
                 url: "https://developers.google.com/profile/badges/community/gde/follower",
                 provider: "google",
@@ -142,10 +278,10 @@ export const gdevBadges: CertificationCategory[] = [
         ],
     },
     {
-        name: "Événements & Cours",
+        name: { fr: "Événements & Cours", en: "Events & Courses" },
         items: [
             {
-                name: "I/O 2026 – Inscription",
+                name: { fr: "I/O 2026 – Inscription", en: "I/O 2026 - Registered" },
                 icon: "/icons/google/io-2026.webp",
                 url: "https://developers.google.com/profile/badges/events/io/2026/registered",
                 provider: "google",
@@ -161,7 +297,7 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "I/O 2025 – Enregistré",
+                name: { fr: "I/O 2025 – Enregistré", en: "I/O 2025 - Registered" },
                 icon: "/icons/google/io-2025.webp",
                 url: "https://developers.google.com/profile/badges/events/io/2025/registered",
                 provider: "google",
@@ -169,7 +305,7 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Tâches Cloud Run | Configurer",
+                name: { fr: "Tâches Cloud Run | Configurer", en: "Cloud Run jobs | Configure" },
                 icon: "/icons/google/cloud-run-configure.webp",
                 url: "https://developers.google.com/profile/badges/events/io/2022/cloud/3-configure",
                 provider: "google",
@@ -177,7 +313,10 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Connexion sur le Web sans mot de passe avec des clés d'accès",
+                name: {
+                    fr: "Connexion sur le Web sans mot de passe avec des clés d'accès",
+                    en: "Passwordless login on the web with passkeys",
+                },
                 icon: "/icons/google/passkeys-web.svg",
                 url: "https://developers.google.com/profile/badges/playlists/passkeys-web",
                 provider: "google",
@@ -185,7 +324,7 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Créer une mise en page de base",
+                name: { fr: "Créer une mise en page de base", en: "Build a Basic Layout" },
                 icon: "/icons/google/android-basic-layout.webp",
                 url: "https://developers.google.com/profile/badges/playlists/android/android-basics-kotlin-pathway-three",
                 provider: "google",
@@ -193,9 +332,9 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Apprentissage",
+                name: { fr: "Apprentissage", en: "Learning" },
                 icon: "/icons/google/learnings.webp",
-                url: "/labs",
+                url: { fr: path("labs", "fr"), en: path("labs", "en") },
                 provider: "google",
                 date: "2024-06-27",
                 shape: "round",
@@ -204,10 +343,10 @@ export const gdevBadges: CertificationCategory[] = [
         ],
     },
     {
-        name: "Outils & Forums",
+        name: { fr: "Outils & Forums", en: "Tools & Forums" },
         items: [
             {
-                name: "Utilisateur des forums Looker",
+                name: { fr: "Utilisateur des forums Looker", en: "Looker forums user" },
                 icon: "/icons/google/looker-forum.webp",
                 url: "https://developers.google.com/profile/badges/community/forums/user/looker",
                 provider: "google",
@@ -215,7 +354,7 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Utilisateur des forums AppSheet",
+                name: { fr: "Utilisateur des forums AppSheet", en: "AppSheet forums user" },
                 icon: "/icons/google/appsheet-forum.webp",
                 url: "https://developers.google.com/profile/badges/community/forums/user/appsheet",
                 provider: "google",
@@ -223,7 +362,7 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Utilisateur des forums Cloud",
+                name: { fr: "Utilisateur des forums Cloud", en: "Cloud forums user" },
                 icon: "/icons/google/cloud-forum.svg",
                 url: "https://developers.google.com/profile/badges/community/forums/user/cloud",
                 provider: "google",
@@ -231,7 +370,7 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Utilisateur des forums Workspace",
+                name: { fr: "Utilisateur des forums Workspace", en: "Workspace forums user" },
                 icon: "/icons/google/workspace-forum.svg",
                 url: "https://developers.google.com/profile/badges/community/forums/user/workspace",
                 provider: "google",
@@ -239,7 +378,10 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Documentation Cloud Shell dans Cloud",
+                name: {
+                    fr: "Documentation Cloud Shell dans Cloud",
+                    en: "Cloud Shell in Cloud documentation",
+                },
                 icon: "/icons/google/cloud-shell.svg",
                 url: "https://developers.google.com/profile/badges/activity/cloud/activate-cloud-shell",
                 provider: "google",
@@ -247,7 +389,7 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Utilisateur Project IDX",
+                name: { fr: "Utilisateur Project IDX", en: "Project IDX User" },
                 icon: "/icons/google/project-idx.webp",
                 url: "https://developers.google.com/profile/badges/activity/idx/idx-user",
                 provider: "google",
@@ -255,7 +397,7 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Utilisateur Android Studio",
+                name: { fr: "Utilisateur Android Studio", en: "Android Studio User" },
                 icon: "/icons/google/android-studio-user.svg",
                 url: "https://developers.google.com/profile/badges/activity/android/install-android-studio",
                 provider: "google",
@@ -263,7 +405,10 @@ export const gdevBadges: CertificationCategory[] = [
                 shape: "round",
             },
             {
-                name: "Rejoindre le programme Google Developers",
+                name: {
+                    fr: "Rejoindre le programme Google Developers",
+                    en: "Joined the Google Developer Program",
+                },
                 icon: "/icons/google/google-developers-profile.webp",
                 url: "https://developers.google.com/profile/badges/profile/created-profile",
                 provider: "google",

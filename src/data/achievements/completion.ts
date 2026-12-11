@@ -3,7 +3,7 @@ import type { CertificationCategory } from "./types";
 // Google Cloud Skills badges
 export const completionBadges: CertificationCategory[] = [
     {
-        name: "IA & Machine Learning",
+        name: { fr: "IA & Machine Learning", en: "AI & Machine Learning" },
         items: [
             {
                 name: "Introduction to Generative AI",
@@ -85,7 +85,7 @@ export const completionBadges: CertificationCategory[] = [
         ],
     },
     {
-        name: "IA Responsable",
+        name: { fr: "IA Responsable", en: "Responsible AI" },
         items: [
             {
                 name: "Responsible AI for Developers: Privacy & Safety",
@@ -186,7 +186,7 @@ export const completionBadges: CertificationCategory[] = [
         ],
     },
     {
-        name: "Cloud & Sécurité",
+        name: { fr: "Cloud & Sécurité", en: "Cloud & Security" },
         items: [
             {
                 name: "Put It All Together: Prepare for a Cloud Security Analyst Job",

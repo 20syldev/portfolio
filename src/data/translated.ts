@@ -58,3 +58,24 @@ export function projectsIn(locale: Locale): Project[] {
 export function getProject(projectId: string, locale: Locale = "fr"): Project | undefined {
     return projectsIn(locale).find((p) => p.id === projectId);
 }
+
+/**
+ * Gives the veilles in a language, for the server pages.
+ *
+ * @param locale - Language to read the veilles in
+ * @returns The veilles, in their curated order
+ */
+export function veillesIn(locale: Locale): Veille[] {
+    return locale === "en" ? translatedVeilles : veilles;
+}
+
+/**
+ * Finds a veille by its identifier, for the server pages.
+ *
+ * @param veilleId - The unique veille identifier
+ * @param locale - Language to read the veille in
+ * @returns The matching veille, or undefined if not found
+ */
+export function getVeille(veilleId: string, locale: Locale = "fr"): Veille | undefined {
+    return veillesIn(locale).find((v) => v.id === veilleId);
+}

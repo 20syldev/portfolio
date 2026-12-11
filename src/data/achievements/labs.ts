@@ -1,3 +1,5 @@
+import type { Phrase } from "@/i18n/phrase";
+
 /**
  * A codelab. Its date is an ISO day (YYYY-MM-DD) written by formatDay.
  */
@@ -8,7 +10,7 @@ export interface Lab {
 }
 
 export interface LabCategory {
-    name: string;
+    name: Phrase;
     items: Lab[];
 }
 
@@ -324,7 +326,7 @@ export const labs: LabCategory[] = [
         ],
     },
     {
-        name: "Web, Data & Autres",
+        name: { fr: "Web, Data & Autres", en: "Web, Data & Other" },
         items: [
             {
                 name: "Passwordless login on the web with passkeys",
