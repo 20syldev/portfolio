@@ -102,9 +102,15 @@ const veilleSource = path.join(process.cwd(), "veille");
 const veilleOutput = path.join(process.cwd(), "src", "data", "veille-index.json");
 const veilleContentOutput = path.join(process.cwd(), "src", "data", "veille-content.json");
 
-// English entries mirror the French ones: veille/en/<id>.md, with a front matter and no body
+// English entries mirror the French ones: veille/en/<id>.md, with a front matter and a body
 const veilleTranslationsSource = path.join(veilleSource, "en");
 const veilleTranslationsOutput = path.join(process.cwd(), "src", "data", "veille-en.json");
+const veilleTranslationsContentOutput = path.join(
+    process.cwd(),
+    "src",
+    "data",
+    "veille-content-en.json"
+);
 
 // Fields an English entry may set, matched against the French entry of the same veille
 const translatedVeilleFields = ["description", "keywords"] as const;
@@ -438,21 +444,52 @@ async function generateProjects(): Promise<void> {
 }
 
 /**
+ * Lists the headings of a markdown page by level, ignoring code blocks.
+ *
+ * @param content - Markdown content of the page
+ * @returns The level of each heading, in reading order
+ */
+function headingLevels(content: string): number[] {
+    const prose = content.replace(/```[\s\S]*?```/g, "");
+    return [...prose.matchAll(/^(#{1,6}) /gm)].map((match) => match[1].length);
+}
+
+/**
+ * Counts what the sources section of a veille article is made of: the categories (#### titles)
+ * and the links they list. The page turns that section into a grid, so a layout that differs from
+ * the French one would break it.
+ *
+ * @param content - Markdown content of the article
+ * @returns The number of categories and of links, or null when there is no sources section
+ */
+function sourcesShape(content: string): string | null {
+    const section = content.match(/^## Sources.*\n([\s\S]*)$/m);
+    if (!section) return null;
+
+    const categories = section[1].match(/^#### /gm)?.length ?? 0;
+    const links = section[1].match(/^- \[.*?\]\(.*?\)/gm)?.length ?? 0;
+    return `${categories}:${links}`;
+}
+
+/**
  * Reads the English entry of a veille and checks it against the French one: same fields, same
- * number of keywords, no body. The articles themselves have no English version yet.
+ * number of keywords, and a body that has the same structure as the French article (anchors,
+ * headings, code blocks, sources, images, videos and links to other pages of the site).
  *
  * @param french - The French veille
- * @returns The English text of the veille, with the problems found
+ * @param content - Markdown content of the French article
+ * @returns The English text and content of the veille, with the problems found
  */
-function readVeilleTranslation(french: GeneratedVeille) {
+function readVeilleTranslation(french: GeneratedVeille, content: string) {
     const id = french.id;
     const problems: string[] = [];
     const text: VeilleText = {};
     const file = path.join(veilleTranslationsSource, `${id}.md`);
+    const empty = { problems, text, content: "" };
 
     if (!fs.existsSync(file)) {
         problems.push(`${id}: no English entry, expected veille/en/${id}.md`);
-        return { problems, text };
+        return empty;
     }
 
     let parsed;
@@ -461,19 +498,17 @@ function readVeilleTranslation(french: GeneratedVeille) {
         parsed = matter(fs.readFileSync(file, "utf-8"));
     } catch (e) {
         problems.push(`${id}: cannot parse veille/en/${id}.md: ${e}`);
-        return { problems, text };
+        return empty;
     }
 
     const meta = parsed.data as Record<string, unknown>;
+    const body = parsed.content.trim();
     const count = (value: unknown) => (Array.isArray(value) ? value.length : 0);
 
     const extra = Object.keys(meta).filter(
         (key) => !(translatedVeilleFields as readonly string[]).includes(key)
     );
     if (extra.length) problems.push(`${id}: fields that do not depend on the language: ${extra}`);
-    if (parsed.content.trim().length > 0) {
-        problems.push(`${id}: a body, the articles have no English version`);
-    }
     if (!meta.description) problems.push(`${id}: no description`);
     if (meta.description === french.description) {
         problems.push(`${id}: the description is the French one`);
@@ -484,6 +519,37 @@ function readVeilleTranslation(french: GeneratedVeille) {
         );
     }
 
+    if (body.length > 0 !== content.length > 0) {
+        problems.push(`${id}: the content exists in one language only`);
+    }
+    if (body.length > 0 && body === content) problems.push(`${id}: the content is the French one`);
+    if (headingAnchors(body).join() !== headingAnchors(content).join()) {
+        problems.push(`${id}: the heading anchors differ from the French article`);
+    }
+    if (headingLevels(body).join() !== headingLevels(content).join()) {
+        problems.push(`${id}: the headings differ from the French article`);
+    }
+    if ((body.match(/```/g)?.length ?? 0) !== (content.match(/```/g)?.length ?? 0)) {
+        problems.push(`${id}: the code blocks differ from the French article`);
+    }
+    if (sourcesShape(body) !== sourcesShape(content)) {
+        problems.push(`${id}: the sources differ from the French article`);
+    }
+    if (mediaRefs(body).join() !== mediaRefs(content).join()) {
+        problems.push(`${id}: the images or videos differ from the French article`);
+    }
+    if (/\]\(\/(projet|veille)\b|sylvain\.sh\/(projet|veille)\b/.test(body)) {
+        problems.push(
+            `${id}: a link to /projet or /veille, the English pages live under /en/project/ and /en/watch/`
+        );
+    }
+    if (projectLinks(body, "/en/project/").join() !== projectLinks(content, "/projet/").join()) {
+        problems.push(`${id}: the links to projects differ from the French article`);
+    }
+    if (projectLinks(body, "/en/watch/").join() !== projectLinks(content, "/veille/").join()) {
+        problems.push(`${id}: the links to other veilles differ from the French article`);
+    }
+
     for (const field of translatedVeilleFields) {
         const value = meta[field] as never;
         if (value !== undefined && JSON.stringify(value) !== JSON.stringify(french[field])) {
@@ -491,14 +557,15 @@ function readVeilleTranslation(french: GeneratedVeille) {
         }
     }
 
-    return { problems, text };
+    return { problems, text, content: body };
 }
 
 /**
  * Generates the veille (tech watch) JSON file from markdown sources.
  * Reads all .md files from the veille directory, parses frontmatter and content,
  * sorts by order, and outputs to src/data/veille-index.json.
- * The English entries under veille/en/ give a second file that only holds the text that differs.
+ * The English entries under veille/en/ give a second set of files that only holds what differs:
+ * the text of the veilles and their content.
  *
  * @returns void
  */
@@ -546,6 +613,7 @@ function generateVeilles(): void {
 
     // Read the English entry of every veille, and the ones that have no French article
     const texts: Record<string, VeilleText> = {};
+    const translatedContents: Record<string, string> = {};
     const translated = fs.existsSync(veilleTranslationsSource)
         ? fs.readdirSync(veilleTranslationsSource).filter((file) => file.endsWith(".md"))
         : [];
@@ -555,10 +623,11 @@ function generateVeilles(): void {
         .map((id) => `veille/en/${id}.md: no French article at veille/${id}.md`);
 
     for (const veille of veilles) {
-        const found = readVeilleTranslation(veille);
+        const found = readVeilleTranslation(veille, contents[veille.id] ?? "");
 
         problems.push(...found.problems);
         texts[veille.id] = found.text;
+        if (found.content) translatedContents[veille.id] = found.content;
     }
 
     if (problems.length > 0) {
@@ -574,9 +643,11 @@ function generateVeilles(): void {
     fs.writeFileSync(veilleOutput, JSON.stringify(veilles, null, 4), "utf-8");
     fs.writeFileSync(veilleContentOutput, JSON.stringify(contents), "utf-8");
     fs.writeFileSync(veilleTranslationsOutput, JSON.stringify(texts), "utf-8");
+    fs.writeFileSync(veilleTranslationsContentOutput, JSON.stringify(translatedContents), "utf-8");
 
     console.log(`Generated ${veilles.length} veille entries to ${veilleOutput}`);
     console.log(`  - ${veilles.filter((v) => v.hasContent).length} with content`);
+    console.log(`  - ${Object.keys(translatedContents).length} with English content`);
 }
 
 /**
@@ -733,23 +804,21 @@ function generateSitemap(): void {
     const baseUrl = "https://sylvain.sh";
     const now = new Date().toISOString();
 
-    const staticPages = [
-        { path: "/articles/", priority: "0.6", changefreq: "monthly" },
-        { path: "/help/", priority: "0.7", changefreq: "weekly" },
-        { path: "/tech/", priority: "0.6", changefreq: "monthly" },
-        { path: "/veille/", priority: "0.6", changefreq: "monthly" },
-        { path: "/badges/", priority: "0.5", changefreq: "monthly" },
-        { path: "/certifications/", priority: "0.5", changefreq: "monthly" },
-        { path: "/labs/", priority: "0.4", changefreq: "monthly" },
-        { path: "/mentions/", priority: "0.3", changefreq: "yearly" },
-        { path: "/confidentialite/", priority: "0.3", changefreq: "yearly" },
-    ];
+    const staticPages = [{ path: "/help/", priority: "0.7", changefreq: "weekly" }];
 
     const twinned: { route: Route; priority: string; changefreq: string }[] = [
         { route: "home", priority: "1.0", changefreq: "weekly" },
         { route: "projects", priority: "0.8", changefreq: "monthly" },
         { route: "contact", priority: "0.7", changefreq: "monthly" },
         { route: "career", priority: "0.7", changefreq: "monthly" },
+        { route: "articles", priority: "0.6", changefreq: "monthly" },
+        { route: "technologies", priority: "0.6", changefreq: "monthly" },
+        { route: "watch", priority: "0.6", changefreq: "monthly" },
+        { route: "badges", priority: "0.5", changefreq: "monthly" },
+        { route: "certifications", priority: "0.5", changefreq: "monthly" },
+        { route: "labs", priority: "0.4", changefreq: "monthly" },
+        { route: "legal", priority: "0.3", changefreq: "yearly" },
+        { route: "privacy", priority: "0.3", changefreq: "yearly" },
     ];
 
     const projects: GeneratedProject[] = JSON.parse(fs.readFileSync(projectsOutput, "utf-8"));
@@ -786,8 +855,15 @@ function generateSitemap(): void {
         }
     }
 
+    // A veille article exists in both languages: the generation fails when only one has content
     for (const veille of veilles.filter((v) => v.hasContent)) {
-        urls.push(buildUrlEntry(`${baseUrl}/veille/${veille.id}/`, now, "0.6", "monthly"));
+        const french = `${baseUrl}/veille/${veille.id}/`;
+        const english = `${baseUrl}/en/watch/${veille.id}/`;
+        const alternates = { fr: french, en: english, "x-default": french };
+
+        for (const href of [french, english]) {
+            urls.push(buildUrlEntry(href, now, "0.6", "monthly", alternates));
+        }
     }
 
     const categories = [...new Set(docs.map((d) => d.category))];
