@@ -4,6 +4,8 @@
     "command.title": "Command Palette",
     "command.description": "Search for a command to run...",
     "favorite.touch": "Touchez à nouveau pour ouvrir",
+    "language.notice": "Version anglaise affichée d'après la langue de votre navigateur.",
+    "language.back": "Voir en français",
     "cursor.notice.start": "Vous pouvez désactiver le curseur personnalisé avec",
     "cursor.notice.menu": ", via le menu",
     "cursor.notice.end": "ou avec"

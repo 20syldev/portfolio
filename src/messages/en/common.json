@@ -4,6 +4,8 @@
     "command.title": "Command Palette",
     "command.description": "Search for a command to run...",
     "favorite.touch": "Tap again to open",
+    "language.notice": "Showing the English version of the site, based on your browser.",
+    "language.back": "Voir en français",
     "cursor.notice.start": "You can turn off the custom cursor with",
     "cursor.notice.menu": ", from the menu",
     "cursor.notice.end": "or with"
