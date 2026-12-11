@@ -1,9 +1,8 @@
+import { Achievements } from "@/components/sections/achievements";
 import { Messages } from "@/i18n/messages";
 
-import { Certifications } from "./certifications";
-
 /**
- * Certifications page. It sits outside the home tabs, so it hands the achievements messages to the gallery
+ * Certifications page. It sits outside the home tabs, so it hands the achievements messages to the page
  * itself.
  *
  * @returns The rendered certifications page
@@ -11,7 +10,7 @@ import { Certifications } from "./certifications";
 export default function CertificationsPage() {
     return (
         <Messages locale="fr" namespaces={["achievements"]}>
-            <Certifications />
+            <Achievements kind="certifications" />
         </Messages>
     );
 }

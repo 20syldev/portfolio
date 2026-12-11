@@ -1,9 +1,8 @@
+import { Achievements } from "@/components/sections/achievements";
 import { Messages } from "@/i18n/messages";
 
-import { Badges } from "./badges";
-
 /**
- * Badges page. It sits outside the home tabs, so it hands the achievements messages to the gallery
+ * Badges page. It sits outside the home tabs, so it hands the achievements messages to the page
  * itself.
  *
  * @returns The rendered badges page
@@ -11,7 +10,7 @@ import { Badges } from "./badges";
 export default function BadgesPage() {
     return (
         <Messages locale="fr" namespaces={["achievements"]}>
-            <Badges />
+            <Achievements kind="badges" />
         </Messages>
     );
 }

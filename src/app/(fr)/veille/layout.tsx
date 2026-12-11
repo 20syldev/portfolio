@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 
+import { alternatesFor, openGraphFor } from "@/lib/alternates";
+
+const title = "Veilles Technologiques - Sylvain L.";
+const description =
+    "Suivi des dernières actualités technologiques : Node.js, TypeScript, Next.js, Vue.js, Radix UI";
+
 export const metadata: Metadata = {
-    title: "Veilles Technologiques - Sylvain L.",
-    description:
-        "Suivi des dernières actualités technologiques : Node.js, TypeScript, Next.js, Vue.js, Radix UI",
-    alternates: { canonical: "/veille/" },
-    openGraph: {
-        title: "Veilles Technologiques - Sylvain L.",
-        description:
-            "Suivi des dernières actualités technologiques : Node.js, TypeScript, Next.js, Vue.js, Radix UI",
-        type: "website",
-    },
+    title,
+    description,
+    alternates: alternatesFor("watch", "fr"),
+    openGraph: openGraphFor("watch", "fr", title, description),
 };
 
 /**

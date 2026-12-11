@@ -1,6 +1,5 @@
+import { Tech } from "@/components/sections/tech";
 import { Messages } from "@/i18n/messages";
-
-import { Tech } from "./tech";
 
 /**
  * Technologies page. It sits outside the home tabs, so it hands the home messages to the

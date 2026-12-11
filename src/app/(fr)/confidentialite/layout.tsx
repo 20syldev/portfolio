@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 
+import { alternatesFor, openGraphFor } from "@/lib/alternates";
+
+const title = "Confidentialité - Sylvain L.";
+const description = "Politique de confidentialité du site sylvain.sh.";
+
 export const metadata: Metadata = {
-    title: "Confidentialité - Sylvain L.",
-    description: "Politique de confidentialité du site sylvain.sh.",
-    alternates: { canonical: "/confidentialite/" },
-    openGraph: {
-        title: "Confidentialité - Sylvain L.",
-        description: "Politique de confidentialité du site sylvain.sh.",
-        type: "website",
-    },
+    title,
+    description,
+    alternates: alternatesFor("privacy", "fr"),
+    openGraph: openGraphFor("privacy", "fr", title, description),
 };
 
 /**

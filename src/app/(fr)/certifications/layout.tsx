@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
+import { alternatesFor, openGraphFor } from "@/lib/alternates";
+
+const description = "Mes certifications Claude Academy, Cisco Netacad et Google Cloud.";
+
 export const metadata: Metadata = {
     title: "Certifications - Sylvain L.",
-    description: "Mes certifications Claude Academy, Cisco Netacad et Google Cloud.",
-    alternates: { canonical: "/certifications/" },
-    openGraph: {
-        title: "Certifications - Sylvain L.",
-        description: "Mes certifications Claude Academy, Cisco Netacad et Google Cloud.",
-        type: "website",
-    },
+    description,
+    alternates: alternatesFor("certifications", "fr"),
+    openGraph: openGraphFor("certifications", "fr", "Certifications - Sylvain L.", description),
 };
 
 /**

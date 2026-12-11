@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 
+import { alternatesFor, openGraphFor } from "@/lib/alternates";
+
+const title = "Technologies - Sylvain L.";
+const description = "Liste des technologies que j'utilise.";
+
 export const metadata: Metadata = {
-    title: "Technologies - Sylvain L.",
-    description: "Liste des technologies que j'utilise.",
-    alternates: { canonical: "/tech/" },
-    openGraph: {
-        title: "Technologies - Sylvain L.",
-        description: "Liste des technologies que j'utilise.",
-        type: "website",
-    },
+    title,
+    description,
+    alternates: alternatesFor("technologies", "fr"),
+    openGraph: openGraphFor("technologies", "fr", title, description),
 };
 
 /**

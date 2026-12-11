@@ -1,9 +1,8 @@
+import { Achievements } from "@/components/sections/achievements";
 import { Messages } from "@/i18n/messages";
 
-import { Completion } from "./completion";
-
 /**
- * Completion page. It sits outside the home tabs, so it hands the achievements messages to the gallery
+ * Completion page. It sits outside the home tabs, so it hands the achievements messages to the page
  * itself.
  *
  * @returns The rendered completion page
@@ -11,7 +10,7 @@ import { Completion } from "./completion";
 export default function CompletionPage() {
     return (
         <Messages locale="fr" namespaces={["achievements"]}>
-            <Completion />
+            <Achievements kind="completion" />
         </Messages>
     );
 }

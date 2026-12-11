@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
+import { alternatesFor, openGraphFor } from "@/lib/alternates";
+
+const description = "Mes badges de complétion Google Cloud Skills Boost.";
+
 export const metadata: Metadata = {
     title: "Complétion - Sylvain L.",
-    description: "Mes badges de complétion Google Cloud Skills Boost.",
-    alternates: { canonical: "/completion/" },
-    openGraph: {
-        title: "Complétion - Sylvain L.",
-        description: "Mes badges de complétion Google Cloud Skills Boost.",
-        type: "website",
-    },
+    description,
+    alternates: alternatesFor("completion", "fr"),
+    openGraph: openGraphFor("completion", "fr", "Complétion - Sylvain L.", description),
 };
 
 /**

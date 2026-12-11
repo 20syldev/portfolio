@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { veilles } from "@/data/veille";
+import { WatchDoc } from "@/components/layout/watch";
+import { getVeille, veillesIn } from "@/data/translated";
+import { Messages } from "@/i18n/messages";
+import { watchAlternates, watchOpenGraph } from "@/lib/alternates";
 import { getVeilleContent } from "@/lib/content";
-import { getVeille } from "@/lib/veille";
-
-import { Doc } from "./doc";
 
 export const dynamicParams = false;
 
@@ -19,7 +19,9 @@ interface Props {
  * @returns Array of tech parameter objects for veille articles with content
  */
 export async function generateStaticParams() {
-    return veilles.filter((v) => v.hasContent).map((v) => ({ tech: v.id }));
+    return veillesIn("fr")
+        .filter((v) => v.hasContent)
+        .map((v) => ({ tech: v.id }));
 }
 
 /**
@@ -27,7 +29,7 @@ export async function generateStaticParams() {
  *
  * @param props - Page props
  * @param props.params - Dynamic route parameters containing the tech identifier
- * @returns Page metadata with title, description and OpenGraph data
+ * @returns Page metadata with title, description, language alternates and OpenGraph data
  */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { tech } = await params;
@@ -40,12 +42,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
         title: `Veille ${veille.title} - Sylvain L.`,
         description: veille.description,
-        alternates: { canonical: `/veille/${tech}/` },
-        openGraph: {
-            title: `Veille ${veille.title}`,
-            description: veille.description,
-            type: "article",
-        },
+        alternates: watchAlternates(tech, "fr"),
+        openGraph: watchOpenGraph(tech, "fr", `Veille ${veille.title}`, veille.description),
     };
 }
 
@@ -65,5 +63,9 @@ export default async function Page({ params }: Props) {
         notFound();
     }
 
-    return <Doc veille={veille} content={content} />;
+    return (
+        <Messages locale="fr" namespaces={["watch"]}>
+            <WatchDoc veille={veille} content={content} />
+        </Messages>
+    );
 }
