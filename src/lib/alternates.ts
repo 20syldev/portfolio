@@ -113,3 +113,39 @@ export function projectOpenGraph(
     const pathname = locale === "en" ? `/en/project/${id}/` : `/projet/${id}/`;
     return openGraphAt(pathname, locale, title, description, "article");
 }
+
+/**
+ * Builds the canonical address and the language alternates of the page of a tech watch article.
+ * The page exists in both languages whenever it exists, as the generation fails otherwise.
+ *
+ * @param id - Identifier of the veille
+ * @param locale - Language of the page that is described
+ * @returns The alternates entry of the metadata
+ */
+export function watchAlternates(id: string, locale: Locale): NonNullable<Metadata["alternates"]> {
+    const fr = `${path("watch", "fr")}${id}/`;
+    const en = `${path("watch", "en")}${id}/`;
+
+    return {
+        canonical: locale === "en" ? en : fr,
+        languages: { fr, en, "x-default": fr },
+    };
+}
+
+/**
+ * Builds the Open Graph card of the page of a tech watch article.
+ *
+ * @param id - Identifier of the veille
+ * @param locale - Language of the page
+ * @param title - Title of the card
+ * @param description - Description of the card
+ * @returns The openGraph entry of the metadata
+ */
+export function watchOpenGraph(
+    id: string,
+    locale: Locale,
+    title: string,
+    description: string
+): NonNullable<Metadata["openGraph"]> {
+    return openGraphAt(`${path("watch", locale)}${id}/`, locale, title, description, "article");
+}

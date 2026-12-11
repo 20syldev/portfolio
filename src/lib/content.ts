@@ -4,6 +4,7 @@ import englishContent from "@/data/projects-content-en.json";
 import projectsContent from "@/data/projects-content.json";
 import englishImages from "@/data/projects-images-en.json";
 import projectsImages from "@/data/projects-images.json";
+import englishVeilleContent from "@/data/veille-content-en.json";
 import veilleContent from "@/data/veille-content.json";
 import type { Locale } from "@/i18n/config";
 
@@ -16,7 +17,10 @@ const projectsMedia: Record<Locale, Record<string, ContentImage[]>> = {
     fr: projectsImages,
     en: englishImages,
 };
-const veilleText: Record<string, string> = veilleContent;
+const veilleText: Record<Locale, Record<string, string>> = {
+    fr: veilleContent,
+    en: englishVeilleContent,
+};
 
 /**
  * Retrieves the markdown content of a doc by its identifier.
@@ -56,8 +60,9 @@ export function getProjectImages(projectId: string, locale: Locale = "fr"): Cont
  * Retrieves the markdown content of a veille article by its identifier.
  *
  * @param veilleId - The unique veille identifier
+ * @param locale - Language of the page
  * @returns The veille markdown content, or null if the article has none
  */
-export function getVeilleContent(veilleId: string): string | null {
-    return veilleText[veilleId] ?? null;
+export function getVeilleContent(veilleId: string, locale: Locale = "fr"): string | null {
+    return veilleText[locale][veilleId] ?? null;
 }
