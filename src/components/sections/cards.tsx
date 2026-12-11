@@ -37,6 +37,7 @@ import { useParcours } from "@/hooks/parcours";
 import { useDragScroll } from "@/hooks/scroll";
 import { useVisible } from "@/hooks/visible";
 import { formatYears } from "@/i18n/date";
+import { phrase } from "@/i18n/phrase";
 import { useLocale, usePath, useT } from "@/i18n/provider";
 import { random } from "@/lib/utils";
 
@@ -250,6 +251,7 @@ function GitHubCard({
 function CertificationsCard({ className }: { className?: string }) {
     const t = useT("home");
     const path = usePath();
+    const locale = useLocale();
     const [displayed, setDisplayed] = useState<Certification[]>([]);
     const [visible, setVisible] = useState(true);
     const [loaded, setLoaded] = useState<Set<string>>(new Set());
@@ -311,13 +313,13 @@ function CertificationsCard({ className }: { className?: string }) {
                             }}
                         >
                             {displayed.map((cert) => (
-                                <Tooltip key={cert.name}>
+                                <Tooltip key={cert.icon}>
                                     <TooltipTrigger asChild>
                                         <a
-                                            href={cert.url}
+                                            href={phrase(cert.url, locale)}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            aria-label={cert.name}
+                                            aria-label={phrase(cert.name, locale)}
                                             className="relative w-[60px] h-[60px] flex items-center justify-center"
                                         >
                                             {!loaded.has(cert.icon) && (
@@ -326,7 +328,7 @@ function CertificationsCard({ className }: { className?: string }) {
                                             {started && (
                                                 <Image
                                                     src={cert.icon}
-                                                    alt={cert.name}
+                                                    alt={phrase(cert.name, locale)}
                                                     width={60}
                                                     height={60}
                                                     className={`${badgeRounding(cert)} object-contain`}

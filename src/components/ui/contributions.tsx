@@ -12,21 +12,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { type Contribution } from "@/data/contributions";
 import { useExpand } from "@/hooks/expand";
-
-const STATUS_LABELS: Record<Contribution["type"], Record<string, string>> = {
-    pr: {
-        open: "Pull request ouverte",
-        closed: "Pull request fermée",
-        merged: "Pull request mergée",
-        resolved: "Pull request mergée",
-    },
-    issue: {
-        open: "Issue ouverte",
-        closed: "Issue fermée",
-        merged: "Issue résolue",
-        resolved: "Issue résolue",
-    },
-};
+import { useT } from "@/i18n/provider";
 
 /**
  * Icon indicating the status of a contribution (merged, resolved, closed, or open).
@@ -43,6 +29,7 @@ export function ContributionStatus({
     type: Contribution["type"];
     status: Contribution["status"];
 }) {
+    const t = useT("contributions");
     let icon: React.ReactNode;
     if (status === "merged") {
         icon = (
@@ -81,7 +68,7 @@ export function ContributionStatus({
     return (
         <Tooltip>
             <TooltipTrigger asChild>{icon}</TooltipTrigger>
-            <TooltipContent>{STATUS_LABELS[type][status]}</TooltipContent>
+            <TooltipContent>{t(`status.${type}.${status}`)}</TooltipContent>
         </Tooltip>
     );
 }

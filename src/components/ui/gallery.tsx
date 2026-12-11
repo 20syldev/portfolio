@@ -20,7 +20,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Certification, CertificationCategory } from "@/data/achievements";
 import { useDragScroll } from "@/hooks/scroll";
 import { formatDay } from "@/i18n/date";
-import { useLocale, useT } from "@/i18n/provider";
+import { phrase } from "@/i18n/phrase";
+import { useLocale, usePath, useT } from "@/i18n/provider";
 
 interface RelatedPage {
     label: string;
@@ -86,6 +87,7 @@ const tooltipSize = 220;
 export function GalleryTooltipContent({ cert }: { cert: Certification }) {
     const t = useT("achievements");
     const locale = useLocale();
+    const name = phrase(cert.name, locale);
 
     return (
         <TooltipContent side="top" data-variant="card" className="w-[250px]">
@@ -93,7 +95,7 @@ export function GalleryTooltipContent({ cert }: { cert: Certification }) {
                 <div className="relative">
                     <Image
                         src={cert.icon}
-                        alt={cert.name}
+                        alt={name}
                         width={tooltipSize}
                         height={tooltipSize}
                         className={`${badgeRounding(cert)} object-contain`}
@@ -106,7 +108,7 @@ export function GalleryTooltipContent({ cert }: { cert: Certification }) {
                     )}
                 </div>
                 <div className="text-center space-y-1">
-                    <p className="font-medium text-sm leading-tight">{cert.name}</p>
+                    <p className="font-medium text-sm leading-tight">{name}</p>
                     <p className="text-xs text-muted-foreground">{providerLabels[cert.provider]}</p>
                     {cert.date && (
                         <p className="text-xs text-muted-foreground">
@@ -163,7 +165,9 @@ function BadgeItem({
     labelClass?: string;
 }) {
     const t = useT("achievements");
+    const locale = useLocale();
     const rounding = badgeRounding(item);
+    const name = phrase(item.name, locale);
 
     return (
         <>
@@ -171,7 +175,7 @@ function BadgeItem({
                 {!loaded && <Skeleton className={`absolute inset-0 ${rounding}`} />}
                 <Image
                     src={item.icon}
-                    alt={item.name}
+                    alt={name}
                     width={size}
                     height={size}
                     className={`${rounding} object-contain transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
@@ -186,7 +190,7 @@ function BadgeItem({
                 )}
             </div>
             <span className={`text-xs text-center leading-tight line-clamp-2 ${labelClass ?? ""}`}>
-                {item.name}
+                {name}
             </span>
             {item.level && (
                 <Badge variant="outline" className="text-[10px] py-0">
@@ -212,18 +216,14 @@ function BadgeItem({
  * @param props.categories - List of badge/certification categories to display
  * @param props.title - Page heading
  * @param props.subtitle - Subheading (e.g. badge count)
- * @param props.backHref - URL for the back button (default: "/")
+ * @param props.backHref - URL for the back button (default: the home page in the language of the page)
  * @param props.relatedPages - Optional list of related gallery pages
  * @returns The rendered gallery page layout
  */
-export function Gallery({
-    categories,
-    title,
-    subtitle,
-    backHref = "/",
-    relatedPages,
-}: GalleryProps) {
+export function Gallery({ categories, title, subtitle, backHref, relatedPages }: GalleryProps) {
     const t = useT("achievements");
+    const locale = useLocale();
+    const path = usePath();
     const [currentCategory, setCurrentCategory] = useState(0);
     const [relatedOpen, setRelatedOpen] = useState(false);
     const [loaded, setLoaded] = useState<Set<string>>(new Set());
@@ -291,7 +291,7 @@ export function Gallery({
                         asChild
                         className="text-muted-foreground hover:text-foreground transition-colors"
                     >
-                        <Link href={backHref} aria-label={t("gallery.back")}>
+                        <Link href={backHref ?? path("home")} aria-label={t("gallery.back")}>
                             <ArrowLeft className="h-4 w-4" />
                         </Link>
                     </Button>
@@ -357,7 +357,7 @@ export function Gallery({
                         >
                             {categories.map((category, categoryIndex) => (
                                 <div
-                                    key={category.name}
+                                    key={categoryIndex}
                                     className="flex-shrink-0 w-full snap-center px-2"
                                 >
                                     <div
@@ -366,16 +366,17 @@ export function Gallery({
                                         }}
                                     >
                                         <h3 className="text-sm font-medium text-muted-foreground mb-4 text-center">
-                                            {category.name}
+                                            {phrase(category.name, locale)}
                                         </h3>
                                         <div className="grid grid-cols-2 gap-4">
                                             {category.items.map((item, itemIndex) => {
                                                 const sizes = badgeSizes[item.shape ?? "square"];
-                                                const isExternal = !item.url.startsWith("/");
+                                                const url = phrase(item.url, locale);
+                                                const isExternal = !url.startsWith("/");
                                                 return (
                                                     <Link
-                                                        key={item.name}
-                                                        href={item.url}
+                                                        key={item.icon}
+                                                        href={url}
                                                         {...(isExternal && {
                                                             target: "_blank",
                                                             rel: "noopener noreferrer",
@@ -432,19 +433,20 @@ export function Gallery({
                 <TooltipProvider>
                     <div className="hidden lg:flex flex-col gap-8">
                         {categories.map((category, categoryIndex) => (
-                            <div key={category.name}>
+                            <div key={categoryIndex}>
                                 <h3 className="text-sm font-medium text-muted-foreground mb-4 text-center">
-                                    {category.name}
+                                    {phrase(category.name, locale)}
                                 </h3>
                                 <div className="flex flex-wrap justify-center gap-4">
                                     {category.items.map((item, itemIndex) => {
                                         const sizes = badgeSizes[item.shape ?? "square"];
+                                        const url = phrase(item.url, locale);
                                         return (
-                                            <Tooltip key={item.name}>
+                                            <Tooltip key={item.icon}>
                                                 <TooltipTrigger asChild>
                                                     <Link
-                                                        href={item.url}
-                                                        {...(!item.url.startsWith("/") && {
+                                                        href={url}
+                                                        {...(!url.startsWith("/") && {
                                                             target: "_blank",
                                                             rel: "noopener noreferrer",
                                                         })}

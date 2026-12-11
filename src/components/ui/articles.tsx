@@ -2,33 +2,9 @@ import { Newspaper } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { type Article } from "@/data/articles";
-
-const MONTHS = [
-    "janvier",
-    "février",
-    "mars",
-    "avril",
-    "mai",
-    "juin",
-    "juillet",
-    "août",
-    "septembre",
-    "octobre",
-    "novembre",
-    "décembre",
-];
-
-/**
- * Formats an ISO date as a French month and year.
- * Kept deterministic so the server and the client render the same string.
- *
- * @param date - ISO date string (YYYY-MM-DD)
- * @returns The formatted month and year
- */
-function formatDate(date: string): string {
-    const [year, month] = date.split("-");
-    return `${MONTHS[Number(month) - 1]} ${year}`;
-}
+import type { Locale } from "@/i18n/config";
+import { formatMonth } from "@/i18n/date";
+import { phrase } from "@/i18n/phrase";
 
 /**
  * Renders the list of blog articles laid out for Zenetys, newest first.
@@ -36,9 +12,18 @@ function formatDate(date: string): string {
  * @param props - Component props
  * @param props.articles - Articles to display
  * @param props.note - Line clarifying the role held on these articles
+ * @param props.locale - Language of the page, which picks the titles and writes the dates
  * @returns The rendered article list
  */
-export function ArticleList({ articles, note }: { articles: Article[]; note: string }) {
+export function ArticleList({
+    articles,
+    note,
+    locale,
+}: {
+    articles: Article[];
+    note: string;
+    locale: Locale;
+}) {
     return (
         <div className="rounded-lg border overflow-hidden">
             <div className="px-4 py-3 bg-muted/40 border-b flex items-center justify-between gap-3">
@@ -54,17 +39,18 @@ export function ArticleList({ articles, note }: { articles: Article[]; note: str
                         href={article.url}
                         target="_blank"
                         rel="noopener noreferrer"
+                        hrefLang={locale === "fr" ? undefined : "fr"}
                         className="group flex items-start gap-2.5 px-4 py-3 hover:bg-muted/30 transition-colors"
                     >
                         <Newspaper className="h-4 w-4 shrink-0 mt-0.5 text-muted-foreground" />
                         <span className="flex-1 min-w-0 text-sm font-medium leading-snug group-hover:text-primary transition-colors">
-                            {article.title}
+                            {phrase(article.title, locale)}
                         </span>
                         <time
                             dateTime={article.date}
                             className="text-xs text-muted-foreground shrink-0 pt-0.5"
                         >
-                            {formatDate(article.date)}
+                            {formatMonth(article.date.slice(0, 7), locale)}
                         </time>
                     </a>
                 ))}

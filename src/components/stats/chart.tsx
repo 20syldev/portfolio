@@ -10,22 +10,25 @@ import { Expand } from "@/components/ui/expand";
 import { Sideways, sidewaysFrame } from "@/components/ui/sideways";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ActivityWeek } from "@/hooks/api";
+import { useT } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
-const monthsFr = [
-    "Jan",
-    "Fev",
-    "Mar",
-    "Avr",
-    "Mai",
-    "Juin",
-    "Juil",
-    "Aou",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-];
+const monthKeys = [
+    "chart.month.1",
+    "chart.month.2",
+    "chart.month.3",
+    "chart.month.4",
+    "chart.month.5",
+    "chart.month.6",
+    "chart.month.7",
+    "chart.month.8",
+    "chart.month.9",
+    "chart.month.10",
+    "chart.month.11",
+    "chart.month.12",
+] as const;
+
+type Translate = ReturnType<typeof useT<"stats">>;
 
 const pad = { top: 20, right: 20, bottom: 30, left: 45 };
 const W = 800;
@@ -35,8 +38,12 @@ const chartH = H - pad.top - pad.bottom;
 
 /**
  * Prepare chart data: drop incomplete last week, compute paths and labels.
+ *
+ * @param t - Translates the messages of the stats page
+ * @param data - Weekly activity data from API
+ * @returns The weeks, the scales, the paths and the labels, or null when there is nothing to draw
  */
-function prepareChartData(data?: ActivityWeek[]) {
+function prepareChartData(t: Translate, data?: ActivityWeek[]) {
     if (!data || data.length === 0) return null;
 
     const lastWeek = data[data.length - 1];
@@ -64,7 +71,7 @@ function prepareChartData(data?: ActivityWeek[]) {
     for (let i = 0; i < weeks.length; i++) {
         const month = new Date(weeks[i].week).getMonth();
         if (month !== lastMonth && x(i) - lastLabelX >= minLabelGap) {
-            monthLabels.push({ x: x(i), label: monthsFr[month] });
+            monthLabels.push({ x: x(i), label: t(monthKeys[month]) });
             lastMonth = month;
             lastLabelX = x(i);
         }
@@ -72,13 +79,13 @@ function prepareChartData(data?: ActivityWeek[]) {
 
     function formatDate(dateStr: string) {
         const d = new Date(dateStr);
-        return `${d.getDate()} ${monthsFr[d.getMonth()]}`;
+        return t("chart.day", { day: d.getDate(), month: t(monthKeys[d.getMonth()]) });
     }
 
     function formatWeekRange(week: (typeof weeks)[number]) {
         const start = week.days[0]?.date ?? week.week;
         const end = week.days[week.days.length - 1]?.date ?? week.week;
-        return `${formatDate(start)} — ${formatDate(end)}`;
+        return `${formatDate(start)} \u2014 ${formatDate(end)}`;
     }
 
     return { weeks, maxY, ticks, x, y, linePath, areaPath, monthLabels, formatWeekRange };
@@ -86,6 +93,12 @@ function prepareChartData(data?: ActivityWeek[]) {
 
 /**
  * The SVG chart rendering, used both inline and inside the dialog.
+ *
+ * @param props - Chart props
+ * @param props.chart - Prepared chart data
+ * @param props.hovered - Index of the hovered week, or null
+ * @param props.setHovered - Sets the hovered week
+ * @returns The rendered SVG
  */
 function ChartSvg({
     chart,
@@ -96,6 +109,7 @@ function ChartSvg({
     hovered: number | null;
     setHovered: (i: number | null) => void;
 }) {
+    const t = useT("stats");
     const { weeks, maxY, ticks, x, y, linePath, areaPath, monthLabels, formatWeekRange } = chart;
 
     return (
@@ -213,7 +227,7 @@ function ChartSvg({
                                         fontWeight={500}
                                         className="fill-foreground"
                                     >
-                                        {weeks[hovered].total} contributions
+                                        {t("chart.count", { count: weeks[hovered].total })}
                                     </text>
                                 </g>
                             </g>
@@ -252,12 +266,13 @@ export function ActivityChart({ data, loading }: { data?: ActivityWeek[]; loadin
     const [hovered, setHovered] = useState<number | null>(null);
     const [dialogHovered, setDialogHovered] = useState<number | null>(null);
     const [open, setOpen] = useState(false);
+    const t = useT("stats");
 
     if (loading || !data) {
         return (
             <Card>
                 <CardHeader>
-                    <CardTitle className="text-sm font-medium">Contributions GitHub</CardTitle>
+                    <CardTitle className="text-sm font-medium">{t("chart.title")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <Skeleton className="aspect-[8/3] w-full rounded-lg" />
@@ -266,7 +281,7 @@ export function ActivityChart({ data, loading }: { data?: ActivityWeek[]; loadin
         );
     }
 
-    const chart = prepareChartData(data);
+    const chart = prepareChartData(t, data);
     if (!chart) return null;
 
     return (
@@ -278,7 +293,7 @@ export function ActivityChart({ data, loading }: { data?: ActivityWeek[]; loadin
                 }}
             >
                 <CardHeader>
-                    <CardTitle className="text-sm font-medium">Contributions GitHub</CardTitle>
+                    <CardTitle className="text-sm font-medium">{t("chart.title")}</CardTitle>
                 </CardHeader>
                 <CardContent className="p-3 sm:p-2 lg:p-0">
                     <ChartSvg chart={chart} hovered={hovered} setHovered={setHovered} />
@@ -304,10 +319,10 @@ export function ActivityChart({ data, loading }: { data?: ActivityWeek[]; loadin
                     </Sideways>
                     <div className="flex items-center gap-2 pl-2 text-sm text-muted-foreground">
                         <DialogTitle className="min-w-0 flex-1 truncate text-sm font-normal">
-                            Contributions GitHub
+                            {t("chart.title")}
                         </DialogTitle>
                         <DialogClose
-                            aria-label="Fermer"
+                            aria-label={t("chart.close")}
                             className={cn(
                                 buttonVariants({ variant: "ghost", size: "icon" }),
                                 "shrink-0"
