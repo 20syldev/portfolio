@@ -8,12 +8,5 @@
     "personal.title": "Personnels",
     "personal.count": "{count} projets",
     "watch.title": "Veille",
-    "watch.all": "Voir les {count} veilles",
-    "watchPage.title": "Veilles Technologiques",
-    "watchPage.subtitle": "Suivi des actualités et évolutions technologiques",
-    "watchPage.empty": "Aucun résultat",
-    "filter.frontend": "Frontend",
-    "filter.backend": "Backend",
-    "filter.javascript": "JavaScript",
-    "filter.frameworks": "Frameworks"
+    "watch.all": "Voir les {count} veilles"
 }

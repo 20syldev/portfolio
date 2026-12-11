@@ -1,0 +1,11 @@
+{
+    "page.title": "Veilles Technologiques",
+    "page.subtitle": "Suivi des actualités et évolutions technologiques",
+    "page.empty": "Aucun résultat",
+    "filter.frontend": "Frontend",
+    "filter.backend": "Backend",
+    "filter.javascript": "JavaScript",
+    "filter.frameworks": "Frameworks",
+    "official": "Site officiel",
+    "sources.title": "Références bibliographiques"
+}

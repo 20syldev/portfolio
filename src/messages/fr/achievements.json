@@ -7,5 +7,17 @@
     "gallery.back": "Retour",
     "gallery.related.title": "Voir aussi",
     "gallery.related.description": "Autres galeries",
-    "gallery.category": "Catégorie {number}"
+    "gallery.category": "Catégorie {number}",
+    "certifications.title": "Certifications",
+    "certifications.subtitle": "{count} certifications",
+    "badges.title": "Badges",
+    "badges.subtitle": "{count} badges Google Developer",
+    "completion.title": "Complétion",
+    "completion.subtitle": "{count} badges de complétion Google Cloud",
+    "labs.title": "Labs",
+    "labs.subtitle": "{count} codelabs & apprentissages Google",
+    "labs.back": "Retour aux badges",
+    "related.certifications": "Certifications",
+    "related.badges": "Badges",
+    "related.completion": "Complétion"
 }

@@ -7,18 +7,18 @@ const routes = {
     career: { fr: "/parcours/", en: "/en/career/" },
     contact: { fr: "/me/", en: "/en/contact/" },
     cv: { fr: "/cv/", en: "/en/cv/" },
-    technologies: { fr: "/tech/" },
-    watch: { fr: "/veille/" },
-    certifications: { fr: "/certifications/" },
-    badges: { fr: "/badges/" },
-    completion: { fr: "/completion/" },
-    labs: { fr: "/labs/" },
-    articles: { fr: "/articles/" },
-    contributions: { fr: "/contributions/" },
-    stats: { fr: "/stats/" },
+    technologies: { fr: "/tech/", en: "/en/technologies/" },
+    watch: { fr: "/veille/", en: "/en/watch/" },
+    certifications: { fr: "/certifications/", en: "/en/certifications/" },
+    badges: { fr: "/badges/", en: "/en/badges/" },
+    completion: { fr: "/completion/", en: "/en/completion/" },
+    labs: { fr: "/labs/", en: "/en/labs/" },
+    articles: { fr: "/articles/", en: "/en/articles/" },
+    contributions: { fr: "/contributions/", en: "/en/contributions/" },
+    stats: { fr: "/stats/", en: "/en/stats/" },
     help: { fr: "/help/" },
-    legal: { fr: "/mentions/" },
-    privacy: { fr: "/confidentialite/" },
+    legal: { fr: "/mentions/", en: "/en/legal/" },
+    privacy: { fr: "/confidentialite/", en: "/en/privacy/" },
 } as const satisfies Record<string, { fr: string; en?: string }>;
 
 export type Route = keyof typeof routes;
@@ -65,21 +65,26 @@ function routeOf(pathname: string): { route: Route; locale: Locale } | null {
     return null;
 }
 
-// Pages that every project has, one address prefix for each language
-const projectPages = [
-    { fr: "/projet/", en: "/en/project/" },
-    { fr: "/card/", en: "/en/card/" },
+// Kinds of page that exist once per item, which is a project or a tech watch article
+export type PageKind = "project" | "watch";
+
+// Pages that every project and every article of the tech watch has, one prefix per language
+const itemPages: { kind: PageKind; fr: string; en: string }[] = [
+    { kind: "project", fr: "/projet/", en: "/en/project/" },
+    { kind: "project", fr: "/card/", en: "/en/card/" },
+    { kind: "watch", fr: "/veille/", en: "/en/watch/" },
 ];
 
 /**
- * Finds the project page that an address belongs to, in any language.
+ * Finds the page of an item that an address belongs to, in any language.
  *
  * @param pathname - Address of a page, with or without its trailing slash
- * @returns The prefixes of the page and the project it shows, or null if it is not one
+ * @returns The kind and the prefixes of the page and the identifier of the item it shows, or null
+ *   if it is not one
  */
-function projectOf(pathname: string) {
-    for (const page of projectPages) {
-        for (const prefix of Object.values(page)) {
+function itemOf(pathname: string) {
+    for (const page of itemPages) {
+        for (const prefix of [page.fr, page.en]) {
             const id = pathname.startsWith(prefix) ? pathname.slice(prefix.length) : "";
             if (/^[a-z0-9-]+\/?$/.test(id)) return { page, id: id.replace(/\/$/, "") };
         }
@@ -90,28 +95,29 @@ function projectOf(pathname: string) {
 /**
  * Gives the address of the same page in another language.
  * A page without a twin in that language sends the visitor to the home page of the language.
- * The page of a project has one in each language, as the generation fails otherwise, but an
- * address that only looks like one (a typo, a former identifier) has none: the caller that knows
- * the projects says which identifiers exist.
+ * The page of a project or of a tech watch article has one in each language, as the generation
+ * fails otherwise, but an address that only looks like one (a typo, a former identifier) has
+ * none: the caller that knows the items says which identifiers exist.
  *
  * @param pathname - Address of the page that is open
  * @param locale - Language to switch to
- * @param exists - Tells whether a project identifier has pages, every identifier does by default
+ * @param exists - Tells whether an identifier has pages for a kind of page, every identifier does
+ *   by default
  * @returns The address to open
  */
 export function localize(
     pathname: string,
     locale: Locale,
-    exists: (id: string) => boolean = () => true
+    exists: (id: string, kind: PageKind) => boolean = () => true
 ): string {
     const found = routeOf(pathname);
     if (found) {
         return hasPage(found.route, locale) ? path(found.route, locale) : path("home", locale);
     }
 
-    const project = projectOf(pathname);
-    if (!project || !exists(project.id)) return path("home", locale);
-    return `${project.page[locale]}${project.id}/`;
+    const item = itemOf(pathname);
+    if (!item || !exists(item.id, item.page.kind)) return path("home", locale);
+    return `${item.page[locale]}${item.id}/`;
 }
 
 /**

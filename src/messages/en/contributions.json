@@ -1,0 +1,15 @@
+{
+    "back": "Back to projects",
+    "stats": "Statistics",
+    "title": "External contributions",
+    "count.pulls": "{count} pull requests",
+    "count.projects": "{count} projects",
+    "status.pr.open": "Open pull request",
+    "status.pr.closed": "Closed pull request",
+    "status.pr.merged": "Merged pull request",
+    "status.pr.resolved": "Merged pull request",
+    "status.issue.open": "Open issue",
+    "status.issue.closed": "Closed issue",
+    "status.issue.merged": "Resolved issue",
+    "status.issue.resolved": "Resolved issue"
+}

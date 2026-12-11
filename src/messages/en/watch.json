@@ -1,0 +1,11 @@
+{
+    "page.title": "Tech Watch",
+    "page.subtitle": "Following technology news and developments",
+    "page.empty": "No results",
+    "filter.frontend": "Front-end",
+    "filter.backend": "Back-end",
+    "filter.javascript": "JavaScript",
+    "filter.frameworks": "Frameworks",
+    "official": "Official website",
+    "sources.title": "Bibliographic references"
+}

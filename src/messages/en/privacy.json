@@ -1,0 +1,22 @@
+{
+    "back": "Back to home",
+    "other": "Legal notice",
+    "title": "Privacy policy",
+    "data.title": "Data collected",
+    "data.text": "This site does not collect any personal data. There is no contact form, registration system or login system on this site.",
+    "storage.title": "Cookies and local storage",
+    "storage.text": "This site does not use any cookies. The only storage mechanism used is the browser's <bold>localStorage</bold>, solely to save your preferences: the theme (light, dark or system), whether the custom cursor is enabled, the chosen font, the font size, whether animations are enabled, X-Ray mode and the application version. Nothing else is stored. These preferences stay in your browser and are never sent anywhere. You can erase them at any time through your browser settings (site data or \"Clear browsing data\"), and the site then goes back to its default settings.",
+    "third.title": "Third-party services",
+    "third.fonts": "<bold>Fonts</bold>: this site uses the Google Fonts Outfit, Inter, Lexend, Montserrat, Raleway, DM Sans, Plus Jakarta Sans, Poppins and Fredoka, served locally by the Next.js framework. No request is sent to Google's servers when you visit.",
+    "third.api": "<bold>API</bold>: this site makes calls to <api>api.sylvain.sh</api>, also reachable as <alias>api.moxon.dev</alias>, a service that I host on <render>Render</render>, to display project statistics and measure its response time. No personal data is transmitted during these calls.",
+    "hosting.title": "Hosting and server logs",
+    "hosting.text": "This site is served by GitHub Pages. As with any host, your IP address and the technical information of your browser may be processed by GitHub to deliver and secure the service, in accordance with <policy>its own privacy policy</policy>. I have no access to these logs and I do not use them. The same applies to the API, hosted on Render.",
+    "links.title": "External links",
+    "links.text": "This site contains links to third-party services (GitHub, LinkedIn, Credly, Google Skills, etc.). Once you are on those sites, their own privacy policy applies.",
+    "analytics.title": "Analytics and tracking",
+    "analytics.text": "This site does not use any analytics, tracking or advertising service. No browsing data is collected or passed on to third parties.",
+    "rights.title": "Your rights",
+    "rights.text": "Under the General Data Protection Regulation (GDPR), you have the right to access, rectify, erase and port your data. Since no personal data is collected by this site, these rights do not apply in this context.",
+    "contact.title": "Contact",
+    "contact.text": "For any question about the privacy policy, you can contact me at: <contact>{email}</contact>"
+}

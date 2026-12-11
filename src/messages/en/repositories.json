@@ -8,12 +8,5 @@
     "personal.title": "Personal",
     "personal.count": "{count} projects",
     "watch.title": "Tech watch",
-    "watch.all": "See all {count} watch topics",
-    "watchPage.title": "Tech Watch",
-    "watchPage.subtitle": "Following technology news and developments",
-    "watchPage.empty": "No results",
-    "filter.frontend": "Front-end",
-    "filter.backend": "Back-end",
-    "filter.javascript": "JavaScript",
-    "filter.frameworks": "Frameworks"
+    "watch.all": "See all {count} watch topics"
 }
