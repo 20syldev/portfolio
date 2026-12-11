@@ -54,6 +54,7 @@ import { formatShortcut, getShortcut } from "@/data/shortcuts";
 import { useProjects } from "@/hooks/projects";
 import { type ProjectStatus, useStatus } from "@/hooks/status";
 import { useVeilles } from "@/hooks/veille";
+import { rememberLocale } from "@/i18n/choice";
 import type { Locale } from "@/i18n/config";
 import { useLocale, usePath, useT } from "@/i18n/provider";
 import { localize } from "@/i18n/routes";
@@ -317,14 +318,16 @@ export function Palette({
         {
             label: t("language.name"),
             icon: Languages,
-            action: () =>
+            action: () => {
+                rememberLocale(otherLocale);
                 window.location.assign(
                     localize(pathname, otherLocale, (id, kind) =>
                         kind === "project"
                             ? projects.some((p) => p.id === id)
                             : veilles.some((v) => v.id === id)
                     )
-                ),
+                );
+            },
             keywords: words(t("keywords.language")),
         },
     ];

@@ -8,6 +8,7 @@ import * as React from "react";
 import { LazyContactDialog } from "@/components/dialogs/lazy";
 import { Button } from "@/components/ui/button";
 import { profile } from "@/data/profile";
+import { rememberLocale } from "@/i18n/choice";
 import { useLocale, usePath, useT } from "@/i18n/provider";
 import { localize } from "@/i18n/routes";
 
@@ -77,6 +78,7 @@ export function Footer() {
                             <Dot className="h-3 w-3 text-muted-foreground inline" />
                             <a
                                 href={localize(pathname, other)}
+                                onClick={() => rememberLocale(other)}
                                 lang={other}
                                 hrefLang={other}
                                 title={t("languageTitle")}
