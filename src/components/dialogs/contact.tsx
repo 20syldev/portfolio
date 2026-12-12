@@ -219,7 +219,7 @@ function GroupTitle({ icon, label }: { icon: React.ReactNode; label: string }) {
 
 /**
  * Contact information dialog with profile details.
- * Manages URL history integration for the /me route.
+ * Manages URL history integration for the contact route.
  *
  * @param props - Component props
  * @param props.open - Whether the dialog is open
