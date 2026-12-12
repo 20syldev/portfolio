@@ -1,4 +1,7 @@
+import { docs } from "@/data/docs";
+import englishDocsContent from "@/data/docs-content-en.json";
 import docsContent from "@/data/docs-content.json";
+import englishDocsImages from "@/data/docs-images-en.json";
 import type { ContentImage } from "@/data/projects";
 import englishContent from "@/data/projects-content-en.json";
 import projectsContent from "@/data/projects-content.json";
@@ -8,7 +11,14 @@ import englishVeilleContent from "@/data/veille-content-en.json";
 import veilleContent from "@/data/veille-content.json";
 import type { Locale } from "@/i18n/config";
 
-const docsText: Record<string, string> = docsContent;
+const docsText: Record<Locale, Record<string, string>> = {
+    fr: docsContent,
+    en: englishDocsContent,
+};
+const docsMedia: Record<Locale, Record<string, ContentImage[]>> = {
+    fr: Object.fromEntries(docs.flatMap((d) => (d.images ? [[d.id, d.images]] : []))),
+    en: englishDocsImages,
+};
 const projectsText: Record<Locale, Record<string, string>> = {
     fr: projectsContent,
     en: englishContent,
@@ -27,10 +37,22 @@ const veilleText: Record<Locale, Record<string, string>> = {
  * Kept apart from the doc index so that only the server pages, which pass one page on, import it.
  *
  * @param docId - The unique doc identifier
+ * @param locale - Language of the page
  * @returns The doc markdown content, or null if the doc has none
  */
-export function getDocContent(docId: string): string | null {
-    return docsText[docId] ?? null;
+export function getDocContent(docId: string, locale: Locale = "fr"): string | null {
+    return docsText[locale][docId] ?? null;
+}
+
+/**
+ * Retrieves the images placed in the markdown of a doc.
+ *
+ * @param docId - The unique doc identifier
+ * @param locale - Language of the page, which gives the alternative text of the images
+ * @returns The images in reading order, empty when the doc has none
+ */
+export function getDocImages(docId: string, locale: Locale = "fr"): ContentImage[] {
+    return docsMedia[locale][docId] ?? [];
 }
 
 /**

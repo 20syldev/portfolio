@@ -149,3 +149,42 @@ export function watchOpenGraph(
 ): NonNullable<Metadata["openGraph"]> {
     return openGraphAt(`${path("watch", locale)}${id}/`, locale, title, description, "article");
 }
+
+/**
+ * Builds the canonical address and the language alternates of a page of the documentation: a
+ * category, a subcategory or a guide. The page exists in both languages whenever it exists, as the
+ * generation fails otherwise.
+ *
+ * @param id - Address after the documentation landing page, e.g. "github" or "github/pages"
+ * @param locale - Language of the page that is described
+ * @returns The alternates entry of the metadata
+ */
+export function helpAlternates(id: string, locale: Locale): NonNullable<Metadata["alternates"]> {
+    const fr = `${path("help", "fr")}${id}/`;
+    const en = `${path("help", "en")}${id}/`;
+
+    return {
+        canonical: locale === "en" ? en : fr,
+        languages: { fr, en, "x-default": fr },
+    };
+}
+
+/**
+ * Builds the Open Graph card of a page of the documentation.
+ *
+ * @param id - Address after the documentation landing page, e.g. "github" or "github/pages"
+ * @param locale - Language of the page
+ * @param title - Title of the card
+ * @param description - Description of the card
+ * @param type - Kind of page the card describes, a guide is an article
+ * @returns The openGraph entry of the metadata
+ */
+export function helpOpenGraph(
+    id: string,
+    locale: Locale,
+    title: string,
+    description: string,
+    type: "website" | "article"
+): NonNullable<Metadata["openGraph"]> {
+    return openGraphAt(`${path("help", locale)}${id}/`, locale, title, description, type);
+}
