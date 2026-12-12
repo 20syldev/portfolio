@@ -5,7 +5,7 @@ const routes = {
     home: { fr: "/", en: "/en/" },
     projects: { fr: "/repositories/", en: "/en/projects/" },
     career: { fr: "/parcours/", en: "/en/career/" },
-    contact: { fr: "/me/", en: "/en/contact/" },
+    contact: { fr: "/contact/", en: "/en/contact/" },
     cv: { fr: "/cv/", en: "/en/cv/" },
     technologies: { fr: "/tech/", en: "/en/technologies/" },
     watch: { fr: "/veille/", en: "/en/watch/" },
