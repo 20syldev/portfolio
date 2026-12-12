@@ -21,7 +21,7 @@ export const metadata: Metadata = {
  * @param props.children - Page content
  * @returns The rendered layout
  */
-export default function MeLayout({ children }: { children: React.ReactNode }) {
+export default function ContactLayout({ children }: { children: React.ReactNode }) {
     return (
         <>
             <JsonLd data={personSchema} />

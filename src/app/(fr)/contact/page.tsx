@@ -6,7 +6,7 @@ import { Tabs } from "@/components/layout/tabs";
  *
  * @returns The rendered contact page
  */
-export default function MePage() {
+export default function ContactPage() {
     return (
         <Tabs locale="fr">
             <Contact />
