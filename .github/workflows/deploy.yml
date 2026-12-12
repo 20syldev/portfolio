@@ -40,6 +40,9 @@ jobs:
             - name: Generate the CV PDF
               run: npm run cv
 
+            - name: Plan the IndexNow submission
+              run: npx tsx scripts/indexnow.ts plan
+
             - name: Upload artifact
               uses: actions/upload-pages-artifact@v5
               with:
@@ -55,3 +58,19 @@ jobs:
             - name: Deploy to GitHub Pages
               id: deployment
               uses: actions/deploy-pages@v5
+
+    indexnow:
+        needs: deploy
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Setup Node
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+
+            - name: Notify the search engines
+              continue-on-error: true
+              run: node --no-warnings scripts/indexnow.ts submit
