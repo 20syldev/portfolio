@@ -79,6 +79,12 @@ interface GeneratedDoc extends DocMeta {
     hasContent: boolean;
 }
 
+// What an English guide changes in a doc, the other fields do not depend on the language
+interface DocText {
+    title?: string;
+    description?: string;
+}
+
 const projectsSource = path.join(process.cwd(), "projects");
 const projectsOutput = path.join(process.cwd(), "src", "data", "projects-index.json");
 const projectsContentOutput = path.join(process.cwd(), "src", "data", "projects-content.json");
@@ -118,6 +124,20 @@ const translatedVeilleFields = ["description", "keywords"] as const;
 const docsSource = path.join(process.cwd(), "docs");
 const docsOutput = path.join(process.cwd(), "src", "data", "docs-index.json");
 const docsContentOutput = path.join(process.cwd(), "src", "data", "docs-content.json");
+
+// English guides mirror the folders of the French ones: docs/en/<category>/<slug>.md
+const docsTranslationsSource = path.join(docsSource, "en");
+const docsTranslationsOutput = path.join(process.cwd(), "src", "data", "docs-en.json");
+const docsTranslationsContentOutput = path.join(
+    process.cwd(),
+    "src",
+    "data",
+    "docs-content-en.json"
+);
+const docsTranslationsImagesOutput = path.join(process.cwd(), "src", "data", "docs-images-en.json");
+
+// Fields an English guide may set, the category, the slug and the order come from the French one
+const translatedDocFields = ["title", "description"] as const;
 
 const publicDir = path.join(process.cwd(), "public");
 
@@ -245,6 +265,19 @@ function projectLinks(content: string, prefix: string): string[] {
 }
 
 /**
+ * Lists the links of a markdown page that lead to a guide of the documentation, with their anchor.
+ *
+ * @param content - Markdown content of the page
+ * @param prefix - Address the guides of the language live under
+ * @returns The category and slug of each guide linked to, followed by its anchor, in reading order
+ */
+function docLinks(content: string, prefix: string): string[] {
+    const prose = content.replace(/```[\s\S]*?```/g, "");
+    const links = new RegExp(`\\]\\(${prefix}([a-z0-9/-]+?)/?(#[^)\\s]*)?\\)`, "g");
+    return [...prose.matchAll(links)].map((match) => `${match[1]}${match[2] ?? ""}`);
+}
+
+/**
  * Reads the English page of a project and checks it against the French one: same folder, same
  * fields, same anchors and images, and links to the English pages of the other projects.
  * The English page is kept apart from the French project, which stays the source of everything
@@ -315,6 +348,12 @@ async function readTranslation(
     }
     if (projectLinks(body, "/en/project/").join() !== projectLinks(content, "/projet/").join()) {
         problems.push(`${id}: the links to other projects differ from the French page`);
+    }
+    if (/\]\(\/help\b|sylvain\.sh\/help\b/.test(body)) {
+        problems.push(`${id}: a link to /help, the English guides live under /en/help/`);
+    }
+    if (docLinks(body, "/en/help/").join() !== docLinks(content, "/help/").join()) {
+        problems.push(`${id}: the links to the guides differ from the French page`);
     }
 
     const text: ProjectText = { hasContent: body.length > 0 };
@@ -549,6 +588,12 @@ function readVeilleTranslation(french: GeneratedVeille, content: string) {
     if (projectLinks(body, "/en/watch/").join() !== projectLinks(content, "/veille/").join()) {
         problems.push(`${id}: the links to other veilles differ from the French article`);
     }
+    if (/\]\(\/help\b|sylvain\.sh\/help\b/.test(body)) {
+        problems.push(`${id}: a link to /help, the English guides live under /en/help/`);
+    }
+    if (docLinks(body, "/en/help/").join() !== docLinks(content, "/help/").join()) {
+        problems.push(`${id}: the links to the guides differ from the French article`);
+    }
 
     for (const field of translatedVeilleFields) {
         const value = meta[field] as never;
@@ -655,9 +700,10 @@ function generateVeilles(): void {
  *
  * @param dir - The directory to search
  * @param fileList - Accumulator for found files
+ * @param skip - A folder to leave out, with everything below it
  * @returns Array of file paths
  */
-function findMarkdownFiles(dir: string, fileList: string[] = []): string[] {
+function findMarkdownFiles(dir: string, fileList: string[] = [], skip?: string): string[] {
     const files = fs.readdirSync(dir);
 
     for (const file of files) {
@@ -665,7 +711,7 @@ function findMarkdownFiles(dir: string, fileList: string[] = []): string[] {
         const stat = fs.statSync(filePath);
 
         if (stat.isDirectory()) {
-            findMarkdownFiles(filePath, fileList);
+            if (filePath !== skip) findMarkdownFiles(filePath, fileList, skip);
         } else if (file.endsWith(".md")) {
             fileList.push(filePath);
         }
@@ -675,18 +721,189 @@ function findMarkdownFiles(dir: string, fileList: string[] = []): string[] {
 }
 
 /**
+ * Gives the English address of a link to another page of the site, the way the English guides
+ * write it: the documentation, the projects and the tech watch have English pages of their own.
+ * Every other link is returned as it is.
+ *
+ * @param url - Target of a link, as written in the French guide
+ * @returns The target the English guide has to use
+ */
+function englishLink(url: string): string {
+    const address = url.replace(/^https:\/\/sylvain\.sh(?=\/)/, "");
+    const origin = url.slice(0, url.length - address.length);
+
+    if (address.startsWith("/help")) return `${origin}/en${address}`;
+    if (address.startsWith("/projet"))
+        return `${origin}/en/project${address.slice("/projet".length)}`;
+    if (address.startsWith("/veille"))
+        return `${origin}/en/watch${address.slice("/veille".length)}`;
+    return url;
+}
+
+/**
+ * Lists the lines of a markdown page that are not in a code block, a fence line standing for the
+ * whole block so that its position is kept.
+ *
+ * @param content - Markdown content of the page
+ * @returns The lines outside the code blocks
+ */
+function proseLines(content: string): string[] {
+    const lines: string[] = [];
+    let inside = false;
+
+    for (const line of content.split("\n")) {
+        if (line.trimStart().startsWith("```")) {
+            inside = !inside;
+            lines.push("```");
+        } else if (!inside) {
+            lines.push(line);
+        }
+    }
+
+    return lines;
+}
+
+/**
+ * Measures what the structure of a guide is made of, so that a translation can be checked
+ * against the French guide: the anchors, the levels of the headings, the code blocks with their
+ * language, the links, the images, the table rows, the quote lines, the list items, the
+ * containers and the HTML tags. Inline code is left out of the tags, since a placeholder such as
+ * `<name>` is translated with the text around it.
+ *
+ * @param content - Markdown content of the guide
+ * @returns Each measure, as text, by name
+ */
+function docShape(content: string): Record<string, string> {
+    const lines = proseLines(content);
+    const prose = lines.join("\n");
+    const count = (test: (line: string) => boolean) => String(lines.filter(test).length);
+
+    return {
+        "heading anchors": [...prose.matchAll(/\{#([A-Za-z0-9_-]+)\}\s*$/gm)]
+            .map((m) => m[1])
+            .join(),
+        "heading levels": [...prose.matchAll(/^(#{1,6}) /gm)].map((m) => m[1].length).join(),
+        "code blocks": content
+            .split("\n")
+            .filter((line) => line.trimStart().startsWith("```"))
+            .map((line) => line.trim().slice(3).split(/\s+/)[0])
+            .join(),
+        links: [...prose.matchAll(/\]\(([^)\s]+)/g)].map((m) => m[1]).join(" "),
+        images: [...prose.matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)].map((m) => m[1]).join(" "),
+        "table rows": count((line) => line.startsWith("|")),
+        "quote lines": count((line) => line.startsWith(">")),
+        "list items": count((line) => /^\s*([-*+]|\d+\.) /.test(line)),
+        containers: count((line) => line.startsWith(":::")),
+        "html tags": [...prose.replace(/`[^`\n]*`/g, " ").matchAll(/<\/?[A-Za-z][A-Za-z0-9]*/g)]
+            .map((m) => m[0])
+            .join(),
+    };
+}
+
+/**
+ * Reads the English guide of a doc and checks it against the French one: the front matter holds
+ * a title and a description only, the description is not the French one, and the body has the
+ * structure of the French guide (anchors, headings, code blocks, links to the English pages of
+ * the site, images, tables, quotes, lists, containers and HTML tags) with the same images.
+ *
+ * @param french - The French doc
+ * @param content - Markdown content of the French guide
+ * @param images - The images of the French guide
+ * @param relativePath - Path of the French guide under docs/, without its extension
+ * @returns The English text, content and images of the doc, with the problems found
+ */
+async function readDocTranslation(
+    french: GeneratedDoc,
+    content: string,
+    images: ContentImage[],
+    relativePath: string
+) {
+    const id = french.id;
+    const file = path.join(docsTranslationsSource, `${relativePath}.md`);
+    const problems: string[] = [];
+    const empty = { problems, text: {} as DocText, content: "", images: [] };
+
+    if (!fs.existsSync(file)) {
+        problems.push(`${id}: no English guide, expected docs/en/${relativePath}.md`);
+        return empty;
+    }
+
+    let parsed;
+
+    try {
+        parsed = matter(fs.readFileSync(file, "utf-8"));
+    } catch (e) {
+        problems.push(`${id}: cannot parse docs/en/${relativePath}.md: ${e}`);
+        return empty;
+    }
+
+    const meta = parsed.data as Record<string, unknown>;
+    const body = parsed.content.trim();
+    const keys = Object.keys(meta).sort().join();
+
+    if (keys !== [...translatedDocFields].sort().join()) {
+        problems.push(
+            `${id}: front matter keys are ${keys || "none"}, expected title and description`
+        );
+    }
+    if (meta.description !== undefined && meta.description === french.description) {
+        problems.push(`${id}: the description is the French one`);
+    }
+    for (const field of translatedDocFields) {
+        if (typeof meta[field] !== "string" || !(meta[field] as string).trim()) {
+            problems.push(`${id}: no ${field}`);
+        }
+    }
+    if (body.length === 0) problems.push(`${id}: the content is empty`);
+    if (body.length > 0 && body === content) problems.push(`${id}: the content is the French one`);
+
+    const wanted = docShape(content);
+    const found = docShape(body);
+    wanted.links = wanted.links
+        .split(" ")
+        .map((url) => englishLink(url))
+        .join(" ");
+
+    for (const [name, value] of Object.entries(wanted)) {
+        if (found[name] !== value) {
+            problems.push(`${id}: the ${name} differ from the French guide`);
+        }
+    }
+
+    const englishImages = await resolveImages(`${id} (en)`, body);
+    if (
+        englishImages.map((image) => image.ref).join() !== images.map((image) => image.ref).join()
+    ) {
+        problems.push(`${id}: the images differ from the French guide`);
+    }
+
+    const text: DocText = {};
+    for (const field of translatedDocFields) {
+        const value = meta[field];
+        if (typeof value === "string" && value !== french[field]) text[field] = value;
+    }
+
+    return { problems, text, content: body, images: englishImages };
+}
+
+/**
  * Generates the documentation JSON file from markdown sources.
  * Reads all .md files from the docs directory recursively, parses frontmatter and content,
  * automatically detects category from folder structure, resolves the images placed in the
  * content, sorts by category and order, and outputs to src/data/docs-index.json.
+ * The English guides under docs/en/ give a second set of files that only holds what differs: the
+ * title and the description of the docs, their content and their images. Every French guide needs
+ * an English one and the other way round, so that every page exists in both languages.
  *
- * Structure expected: docs/<category>/<slug>.md
+ * Structure expected: docs/<category>/<slug>.md, and docs/en/<category>/<slug>.md for its twin
  *
  * @returns Promise that resolves when the file is written
  */
 async function generateDocs(): Promise<void> {
     const docs: GeneratedDoc[] = [];
     const contents: Record<string, string> = {};
+    const docImages: Record<string, ContentImage[]> = {};
+    const docPaths: Record<string, string> = {};
 
     // Check that the source directory exists
     if (!fs.existsSync(docsSource)) {
@@ -694,8 +911,8 @@ async function generateDocs(): Promise<void> {
         process.exit(1);
     }
 
-    // Recursively read all documentation .md files
-    const docFiles = findMarkdownFiles(docsSource);
+    // Recursively read all French documentation .md files, the English ones live in docs/en/
+    const docFiles = findMarkdownFiles(docsSource, [], docsTranslationsSource);
 
     for (const filePath of docFiles) {
         // Extract category and slug from the file path
@@ -728,6 +945,8 @@ async function generateDocs(): Promise<void> {
         // Detect if content exists (after frontmatter)
         const hasContent = content.length > 0;
         if (hasContent) contents[docId] = content;
+        if (images.length > 0) docImages[docId] = images;
+        docPaths[docId] = relativePath.split(path.sep).join("/").replace(/\.md$/, "");
 
         // Frontmatter metadata takes priority over inferred values
         docs.push({
@@ -742,6 +961,43 @@ async function generateDocs(): Promise<void> {
         });
     }
 
+    // Read the English guide of every doc, and the ones that have no French guide
+    const texts: Record<string, DocText> = {};
+    const translatedContents: Record<string, string> = {};
+    const translatedImages: Record<string, ContentImage[]> = {};
+    const translated = fs.existsSync(docsTranslationsSource)
+        ? findMarkdownFiles(docsTranslationsSource).map((file) =>
+              path
+                  .relative(docsTranslationsSource, file)
+                  .split(path.sep)
+                  .join("/")
+                  .replace(/\.md$/, "")
+          )
+        : [];
+    const problems = translated
+        .filter((found) => !Object.values(docPaths).includes(found))
+        .map((found) => `docs/en/${found}.md: no French guide at docs/${found}.md`);
+
+    for (const doc of docs) {
+        const found = await readDocTranslation(
+            doc,
+            contents[doc.id] ?? "",
+            docImages[doc.id] ?? [],
+            docPaths[doc.id]
+        );
+
+        problems.push(...found.problems);
+        texts[doc.id] = found.text;
+        if (found.content) translatedContents[doc.id] = found.content;
+        if (found.images.length > 0) translatedImages[doc.id] = found.images;
+    }
+
+    if (problems.length > 0) {
+        console.error(`Error: the English guides do not match the French ones:`);
+        for (const problem of problems) console.error(`  - ${problem}`);
+        process.exit(1);
+    }
+
     // Sort by category then by order
     docs.sort((a, b) => {
         if (a.category !== b.category) {
@@ -753,9 +1009,13 @@ async function generateDocs(): Promise<void> {
     // Write the JSON file
     fs.writeFileSync(docsOutput, JSON.stringify(docs, null, 4), "utf-8");
     fs.writeFileSync(docsContentOutput, JSON.stringify(contents), "utf-8");
+    fs.writeFileSync(docsTranslationsOutput, JSON.stringify(texts), "utf-8");
+    fs.writeFileSync(docsTranslationsContentOutput, JSON.stringify(translatedContents), "utf-8");
+    fs.writeFileSync(docsTranslationsImagesOutput, JSON.stringify(translatedImages), "utf-8");
 
     console.log(`Generated ${docs.length} docs to ${docsOutput}`);
     console.log(`  - ${docs.filter((d) => d.hasContent).length} with content`);
+    console.log(`  - ${Object.keys(translatedContents).length} with English content`);
 
     // Display found categories
     const categories = [...new Set(docs.map((d) => d.category))];
@@ -804,8 +1064,6 @@ function generateSitemap(): void {
     const baseUrl = "https://sylvain.sh";
     const now = new Date().toISOString();
 
-    const staticPages = [{ path: "/help/", priority: "0.7", changefreq: "weekly" }];
-
     const twinned: { route: Route; priority: string; changefreq: string }[] = [
         { route: "home", priority: "1.0", changefreq: "weekly" },
         { route: "projects", priority: "0.8", changefreq: "monthly" },
@@ -819,6 +1077,7 @@ function generateSitemap(): void {
         { route: "labs", priority: "0.4", changefreq: "monthly" },
         { route: "legal", priority: "0.3", changefreq: "yearly" },
         { route: "privacy", priority: "0.3", changefreq: "yearly" },
+        { route: "help", priority: "0.7", changefreq: "weekly" },
     ];
 
     const projects: GeneratedProject[] = JSON.parse(fs.readFileSync(projectsOutput, "utf-8"));
@@ -837,10 +1096,6 @@ function generateSitemap(): void {
         for (const href of Object.values(alternates).filter((v, i, all) => all.indexOf(v) === i)) {
             urls.push(buildUrlEntry(href, now, priority, changefreq, alternates));
         }
-    }
-
-    for (const page of staticPages) {
-        urls.push(buildUrlEntry(baseUrl + page.path, now, page.priority, page.changefreq));
     }
 
     // A project page exists in both languages: the generation fails when only one has content
@@ -866,15 +1121,24 @@ function generateSitemap(): void {
         }
     }
 
+    // A documentation page exists in both languages: the generation fails when a guide has no twin
+    const helpAddress = (locale: (typeof locales)[number], id: string) =>
+        `${baseUrl}${routePath("help", locale)}${id}/`;
+    const helpEntries = (id: string, priority: string, changefreq: string) => {
+        const french = helpAddress("fr", id);
+        const english = helpAddress("en", id);
+        const alternates = { fr: french, en: english, "x-default": french };
+
+        for (const href of [french, english]) {
+            urls.push(buildUrlEntry(href, now, priority, changefreq, alternates));
+        }
+    };
+
     const categories = [...new Set(docs.map((d) => d.category))];
-    for (const category of categories) {
-        urls.push(buildUrlEntry(`${baseUrl}/help/${category}/`, now, "0.5", "weekly"));
-    }
+    for (const category of categories) helpEntries(category, "0.5", "weekly");
 
     for (const doc of docs.filter((d) => d.hasContent)) {
-        urls.push(
-            buildUrlEntry(`${baseUrl}/help/${doc.category}/${doc.slug}/`, now, "0.5", "monthly")
-        );
+        helpEntries(`${doc.category}/${doc.slug}`, "0.5", "monthly");
     }
 
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
