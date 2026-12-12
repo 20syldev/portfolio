@@ -99,14 +99,35 @@ async function plan(): Promise<void> {
 }
 
 /**
- * Waits until the manifest of the commit is online, then sends its addresses to IndexNow.
- * The pages have to be live before the search engines come to read them.
+ * Tells whether the key file is served with the right key.
+ * IndexNow reads it for every submission and refuses the addresses while it is not served, which
+ * happens for a few minutes after a deployment, when the cache of the host still lacks the file.
+ *
+ * @returns True when the key file is online
+ */
+async function keyOnline(): Promise<boolean> {
+    try {
+        const response = await fetch(`${origin}/${key}.txt?${Date.now()}`, {
+            signal: AbortSignal.timeout(15000),
+        });
+        return response.ok && (await response.text()).trim() === key;
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Waits until the manifest of the commit and the key file are online, then sends the addresses
+ * of the manifest to IndexNow. The pages have to be live before the search engines come to read
+ * them.
  */
 async function submit(): Promise<void> {
     let manifest: Manifest | undefined;
     for (let attempt = 0; attempt < 20; attempt++) {
         manifest = await published();
-        if (manifest && manifest.commit === (process.env.GITHUB_SHA ?? manifest.commit)) break;
+        if (manifest && manifest.commit === (process.env.GITHUB_SHA ?? manifest.commit)) {
+            if (manifest.changed.length === 0 || (await keyOnline())) break;
+        }
         manifest = undefined;
         await new Promise((resolve) => setTimeout(resolve, 15000));
     }
