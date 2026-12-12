@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 
+import { getT } from "@/i18n/server";
+import { alternatesFor, openGraphFor } from "@/lib/alternates";
+
+const t = getT("help", "fr");
+const title = t("meta.title");
+const description = t("meta.description");
+
 export const metadata: Metadata = {
-    title: "Aide - Sylvain L.",
-    description: "Consultez mes documentations sur les technologies que j'utilise.",
-    alternates: { canonical: "/help/" },
-    openGraph: {
-        title: "Aide - Sylvain L.",
-        description: "Consultez mes documentations sur les technologies que j'utilise.",
-        type: "website",
-    },
+    title,
+    description,
+    alternates: alternatesFor("help", "fr"),
+    openGraph: openGraphFor("help", "fr", title, description),
 };
 
 /**

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { getCategoryName, getDocCategories, getDocsByCategory, getSubcategories } from "@/lib/docs";
-
-import { Listing } from "./listing";
+import { Listing } from "@/components/sections/listing";
+import { Messages } from "@/i18n/messages";
+import { categoryListing, categoryMetadata, categoryParams } from "@/lib/help";
 
 export const dynamicParams = false;
 
@@ -17,7 +17,7 @@ interface Props {
  * @returns Array of category parameter objects
  */
 export async function generateStaticParams() {
-    return getDocCategories().map((category) => ({ category }));
+    return categoryParams();
 }
 
 /**
@@ -29,18 +29,7 @@ export async function generateStaticParams() {
  */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { category } = await params;
-    const displayName = getCategoryName(category);
-    const description = `Documentation de la catégorie ${displayName}.`;
-    return {
-        title: `${displayName} - Aide - Sylvain L.`,
-        description,
-        alternates: { canonical: `/help/${category}/` },
-        openGraph: {
-            title: `${displayName} - Aide - Sylvain L.`,
-            description,
-            type: "website",
-        },
-    };
+    return categoryMetadata(category, "fr");
 }
 
 /**
@@ -52,16 +41,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function Page({ params }: Props) {
     const { category } = await params;
-    const allCategoryDocs = getDocsByCategory(category);
+    const listing = categoryListing(category, "fr");
 
-    const categoryDocs = allCategoryDocs.filter((doc) => !doc.slug.includes("/"));
-
-    // Get subcategories for this category
-    const subcategories = getSubcategories(category);
-
-    if (categoryDocs.length === 0 && subcategories.length === 0) {
+    if (!listing) {
         notFound();
     }
 
-    return <Listing category={category} docs={categoryDocs} subcategories={subcategories} />;
+    return (
+        <Messages locale="fr" namespaces={["help"]}>
+            <Listing
+                category={category}
+                docs={listing.docs}
+                subcategories={listing.subcategories}
+            />
+        </Messages>
+    );
 }
