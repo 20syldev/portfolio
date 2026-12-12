@@ -90,7 +90,7 @@ npm run generate && next dev --hostname 0.0.0.0 --port 2146
 
 | URL               | Description                      |
 | ----------------- | -------------------------------- |
-| `/me`             | Ouvre la popup "À propos de moi" |
+| `/contact`        | Ouvre la popup "À propos de moi" |
 | `/cv`             | Affiche le CV, export PDF inclus |
 | `/tech`           | Affiche toutes les technologies  |
 | `/certifications` | Affiche les certifications       |
