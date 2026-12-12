@@ -13,6 +13,9 @@ public/android-chrome-*.png
 
 src/data/docs-index.json
 src/data/docs-content.json
+src/data/docs-en.json
+src/data/docs-content-en.json
+src/data/docs-images-en.json
 
 src/data/projects-index.json
 src/data/projects-content.json
