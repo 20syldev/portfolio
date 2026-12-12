@@ -84,7 +84,7 @@ node server.mjs
 
 From a clone of the repository, `npm run build && npm start` does the same thing.
 
-The [integration guide](/help/packages/api) covers the installation, both uses and complete examples for the main modules.
+The [integration guide](/en/help/packages/api) covers the installation, both uses and complete examples for the main modules.
 
 ## Architecture {#architecture}
 

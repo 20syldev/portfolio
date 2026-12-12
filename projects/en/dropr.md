@@ -15,13 +15,13 @@ The project used to be called **CDN**: the old address cdn.sylvain.sh now redire
 
 **Bash scripts:**
 
-- [`gft`](https://github.com/20syldev/gft) — GitHub Fetch Tool, download of GitHub releases without authentication ([docs](/help/linux/gft))
+- [`gft`](https://github.com/20syldev/gft) — GitHub Fetch Tool, download of GitHub releases without authentication ([docs](/en/help/linux/gft))
 
 ```bash
 curl -fsSL https://dropr.sylvain.sh/bash/gft@latest/install.sh | bash
 ```
 
-- [`mn`](https://github.com/20syldev/mn) — Interactive terminal menu for SSH, repos, aliases and functions ([docs](/help/linux/mn))
+- [`mn`](https://github.com/20syldev/mn) — Interactive terminal menu for SSH, repos, aliases and functions ([docs](/en/help/linux/mn))
 
 ```bash
 curl -fsSL https://dropr.sylvain.sh/bash/mn@latest/install.sh | bash
@@ -36,9 +36,9 @@ curl -fsSL https://dropr.sylvain.sh/bash/tote@latest/install.sh | sh
 **NPM packages:**
 
 - [`@moxon/api`](https://npmjs.com/package/@moxon/api) — Package of [Moxon](/en/project/moxon), served under `/npm/moxon`
-- [`@20syldev/api`](https://npmjs.com/package/@20syldev/api) — Former name of Moxon, kept under `/npm/api` and marked as deprecated in favor of `/npm/moxon` ([docs](/help/packages/api))
-- [`@20syldev/logger.ts`](https://npmjs.com/package/@20syldev/logger.ts) — Minimalist logger for Node.js, with structured JSON logs ([docs](/help/packages/logger))
-- [`@20syldev/minify.js`](https://npmjs.com/package/@20syldev/minify.js) — JavaScript code minifier working from a string, a file or a URL ([docs](/help/packages/minify))
+- [`@20syldev/api`](https://npmjs.com/package/@20syldev/api) — Former name of Moxon, kept under `/npm/api` and marked as deprecated in favor of `/npm/moxon` ([docs](/en/help/packages/api))
+- [`@20syldev/logger.ts`](https://npmjs.com/package/@20syldev/logger.ts) — Minimalist logger for Node.js, with structured JSON logs ([docs](/en/help/packages/logger))
+- [`@20syldev/minify.js`](https://npmjs.com/package/@20syldev/minify.js) — JavaScript code minifier working from a string, a file or a URL ([docs](/en/help/packages/minify))
 - [`wrkit`](https://npmjs.com/package/wrkit) — Work Discord bot, born for the BTS SIO and currently being reworked
 
 **Configuration files:**

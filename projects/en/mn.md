@@ -10,7 +10,7 @@ mn (**M**a**n**ual) is an interactive terminal menu to manage SSH connections, G
 ## mn becomes tote {#tote}
 
 mn is evolving into [tote](/en/project/tote): the same connections, repositories, aliases and functions, rewritten in Go with a full-screen interface and light and dark themes.
-tote has been published since version 1.0.0 and is now at 1.1.0, with an Ubuntu PPA. mn has been in maintenance mode since version 1.3.0: it only receives regression and security fixes, with no new features; it can still be installed and works as before. Migrating mn's data goes through a separate script, `scripts/import.sh`, which first shows what it would import and writes nothing without the `--apply` option. The [tote guide](/help/linux/tote) covers the installation, the interface and this migration.
+tote has been published since version 1.0.0 and is now at 1.1.0, with an Ubuntu PPA. mn has been in maintenance mode since version 1.3.0: it only receives regression and security fixes, with no new features; it can still be installed and works as before. Migrating mn's data goes through a separate script, `scripts/import.sh`, which first shows what it would import and writes nothing without the `--apply` option. The [tote guide](/en/help/linux/tote) covers the installation, the interface and this migration.
 
 ![The same connections in mn, then in tote, its successor](/images/projects/mn/evolution)
 

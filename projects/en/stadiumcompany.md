@@ -156,7 +156,7 @@ web/
 
 The authentication system relies on Laravel Breeze (an official starter kit providing ready-to-use authentication: preconfigured routes, controllers and views), offering sign-up, login and logout.
 The routes are protected by middleware (filters run before each request to check access), restricting navigation to logged-in users.
-Passwords are hashed with bcrypt and the forms are protected against [CSRF](/help/hacking/web#csrf) attacks (Cross-Site Request Forgery — fraudulent requests sent on behalf of an authenticated user without their consent).
+Passwords are hashed with bcrypt and the forms are protected against [CSRF](/en/help/hacking/web#csrf) attacks (Cross-Site Request Forgery — fraudulent requests sent on behalf of an authenticated user without their consent).
 
 ### Web interface
 

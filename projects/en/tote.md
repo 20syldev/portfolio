@@ -10,7 +10,7 @@ It is the successor to [mn](/en/project/mn), rewritten in **Go** with **Bubble T
 
 **Version 1.0.0** is the first release; **1.1.0**, released November 17, 2026, adds the Ubuntu PPA, value suggestions in plugin forms (`Ctrl+L`) and a palette that adapts to the terminal size, and **1.2.0**, released November 24, 2026, adds multi-line text fields in plugin forms, lists sorted by name and the opening of their list by `tote repos`, `tote alias` and `tote funcs`. What comes next is marked as planned in the README rather than promised: plugins that bundle their own program and running inserted lines at the shell level.
 
-The [user guide](/help/linux/tote) covers installation, keys, the command line, plugins, configuration and carrying over the data from mn.
+The [user guide](/en/help/linux/tote) covers installation, keys, the command line, plugins, configuration and carrying over the data from mn.
 
 ![tote's home screen, with the welcome frame, the counters and the menu](/images/projects/tote/home)
 
