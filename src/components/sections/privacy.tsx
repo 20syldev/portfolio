@@ -34,8 +34,6 @@ const tags: Tags = {
             {external("https://api.sylvain.sh", "hover:text-foreground transition-colors", text)}
         </code>
     ),
-    alias: (text) => <code className={code}>{text}</code>,
-    render: (text) => external("https://render.com", underline, text),
     policy: (text) =>
         external(
             "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement",

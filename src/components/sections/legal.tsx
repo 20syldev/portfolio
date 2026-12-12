@@ -26,7 +26,6 @@ const tags: Tags = {
     contact: (text) => <ContactLink>{text}</ContactLink>,
     site: (text) => external("https://github.com", text),
     support: (text) => external("https://support.github.com", text),
-    render: (text) => external("https://render.com", text),
     porkbun: (text) => external("https://porkbun.com", text),
     domain: (text) => external("https://sylvain.sh", text),
 };
