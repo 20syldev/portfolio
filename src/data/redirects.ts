@@ -13,6 +13,7 @@ export const renamedProjects: Record<string, string> = {
 const extraRedirects: Record<string, string> = {
     discord: "https://discord.com/users/607163002755481602",
     git: "https://github.com/20syldev",
+    me: "/contact",
     status: "https://status.sylvain.sh",
 };
 
@@ -44,6 +45,7 @@ export function getRedirectTitle(slug: string): string {
     const extraNames: Record<string, string> = {
         discord: "Discord",
         git: "GitHub",
+        me: "Contact",
         status: "Status",
     };
     return extraNames[slug] || slug;
