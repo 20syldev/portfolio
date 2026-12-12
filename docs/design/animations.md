@@ -311,6 +311,6 @@ La bonne approche est de **concevoir avec les animations d'abord**, puis de les 
 ## Pour aller plus loin {#next}
 
 - [Layout et responsive](/help/design/layout) — scroll, containers, breakpoints
-- [Accessibilité web](/help/design/accessibility#motion) — prefers-reduced-motion
+- [Accessibilité web](/help/design/accessibility#reducedMotion) — prefers-reduced-motion
 - [Interactions utilisateur](/help/design/interactions) — feedback, hover, microinteractions
 - [Composants UI](/help/design/components) — animations dans les variantes de composants

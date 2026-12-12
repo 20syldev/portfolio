@@ -1,0 +1,171 @@
+---
+title: Passwords and authentication
+description: Password storage, types of attacks, security policies, password managers and multi-factor authentication.
+---
+
+## Password storage {#storage}
+
+The history of password storage is a succession of mistakes and improvements:
+
+```
+Password storage evolution
+─────────────────────────────────────────
+
+1970s           1990s         2000s             2010s+
+Plain text   →  MD5/SHA-1  →  SHA-256 + salt →  bcrypt/argon2
+(disaster)      (broken)      (better)          (recommended)
+```
+
+### Plain text (never do this)
+
+Storing passwords in plain text means that anyone with access to the database can read all the passwords. Even today, some sites still make this mistake.
+
+### Simple hashing (insufficient)
+
+A hash function is applied to the password before storing it. The problem: two users with the same password have the same hash, and [rainbow tables](/en/help/hacking/hashing) can be used to recover the password.
+
+### Hashing + salt (minimum acceptable)
+
+A **salt** is a unique random value added to the password before hashing. Even if two users have the same password, their hashes are different.
+
+### Modern algorithms (recommended)
+
+**bcrypt**, **argon2** and **scrypt** are designed specifically for password hashing. They are deliberately slow and resource-intensive, making brute force attacks impractical. See the [documentation on hash functions](/en/help/cryptography/hashing) for the theory.
+
+## /etc/shadow format {#shadow}
+
+On Linux, passwords are stored in `/etc/shadow`, readable only by root:
+
+```
+username:$6$salt$hash:18000:0:99999:7:::
+│        │  │    │     │     │ │     │
+│        │  │    │     │     │ │     └───  Reserved
+│        │  │    │     │     │ └─────────  Days before password expires warning
+│        │  │    │     │     └───────────  Maximum password age (days)
+│        │  │    │     └─────────────────  Minimum password age (days)
+│        │  │    └───────────────────────  Last password change (days since epoch)
+│        │  └────────────────────────────  Salt (random)
+│        └───────────────────────────────  Hash algorithm ID
+└────────────────────────────────────────  Username
+```
+
+### Algorithm identifiers
+
+| Prefix | Algorithm | Status              |
+| ------ | --------- | ------------------- |
+| `$1$`  | MD5       | Obsolete            |
+| `$5$`  | SHA-256   | Acceptable          |
+| `$6$`  | SHA-512   | Current standard    |
+| `$y$`  | yescrypt  | Modern (Debian 12+) |
+| `$2b$` | bcrypt    | Recommended         |
+
+## Types of attacks {#attacks}
+
+| Attack                  | Principle                                        | Speed    | Effectiveness                  |
+| ----------------------- | ------------------------------------------------ | -------- | ------------------------------ |
+| **Brute force**         | Testing every possible combination               | Slow     | Guaranteed (given enough time) |
+| **Dictionary**          | Testing words from a list (rockyou.txt)          | Medium   | Good against weak passwords    |
+| **Credential stuffing** | Reusing credentials from known breaches          | Fast     | Very good (password reuse)     |
+| **Password spraying**   | Testing one common password across many accounts | Fast     | Bypasses account lockout       |
+| **Phishing**            | Tricking the user into giving their password     | Variable | Very effective                 |
+| **Keylogger**           | Recording keystrokes                             | —        | Total if installed             |
+| **Rainbow table**       | Table of precomputed hashes                      | Fast     | Useless if a salt is used      |
+
+### Brute force: time required
+
+| Length   | Lowercase only | + uppercase | + digits + special chars |
+| -------- | -------------- | ----------- | ------------------------ |
+| 6 chars  | A few seconds  | Minutes     | Hours                    |
+| 8 chars  | Hours          | Days        | Weeks                    |
+| 10 chars | Months         | Years       | Centuries                |
+| 12 chars | Centuries      | Millennia   | Incalculable             |
+
+> These estimates depend on computing power and the algorithm used. With bcrypt, even 8 characters remain hard to crack.
+
+## "P@ssw0rd!" is bad {#bad-passwords}
+
+This password **looks** complex (uppercase letter, digit, special character, 9 characters), but it is actually in **every dictionary list**. The classic substitutions (`a→@`, `o→0`, `s→$`) are known and systematically tested by cracking tools.
+
+The 10 most common passwords (according to data breaches):
+
+1. `123456`
+2. `password`
+3. `123456789`
+4. `12345678`
+5. `qwerty`
+6. `abc123`
+7. `111111`
+8. `password1`
+9. `1234567`
+10. `iloveyou`
+
+### What makes a good password
+
+- **Length** over complexity — `horse-correct-battery-staple` is much better than `P@s$w0rd!`
+- **Unique** per service — never reuse a password
+- **Random** — generated by a password manager, not invented by a human
+- **Diceware** — a passphrase generation method using physical dice, offering measurable entropy and an easy-to-remember result (see [Diceware and passphrases](/en/help/hardening/secrets#diceware))
+
+## Password policies {#policies}
+
+Modern recommendations (NIST SP 800-63B, ANSSI) have evolved:
+
+| Old recommendation         | Current recommendation            |
+| -------------------------- | --------------------------------- |
+| Change every 90 days       | Change only if compromised        |
+| Require special characters | Encourage length (12+ characters) |
+| Strict complexity rules    | Check against breach lists        |
+| Secret questions           | No longer used (too predictable)  |
+
+## Password managers {#managers}
+
+A **password manager** generates, stores and automatically fills in unique, complex passwords for each service.
+
+| Tool          | Type                | Open source | Specificity                         |
+| ------------- | ------------------- | ----------- | ----------------------------------- |
+| **Bitwarden** | Cloud / self-hosted | Yes         | Free, cross-platform                |
+| **KeePassXC** | Local               | Yes         | Offline, local database             |
+| **1Password** | Cloud               | No          | Polished UX, enterprise integration |
+| **pass**      | CLI (GPG)           | Yes         | Unix philosophy, encrypted with GPG |
+
+> **The only password to remember**: the one for the manager. All the others are randomly generated (20+ characters).
+
+## Multi-factor authentication (MFA) {#mfa}
+
+MFA combines **something you know** (password) with **something you have** (phone, USB key) or **something you are** (biometrics).
+
+| Factor       | Type       | Examples                         | Security  |
+| ------------ | ---------- | -------------------------------- | --------- |
+| Password     | Knowledge  | A string of characters           | Weak      |
+| SMS/Email    | Possession | Code sent by SMS                 | Medium    |
+| TOTP         | Possession | Authenticator app (Authy, Aegis) | Good      |
+| Physical key | Possession | YubiKey, Titan (FIDO2/WebAuthn)  | Excellent |
+| Biometrics   | Inherence  | Fingerprint, face                | Good      |
+
+> **Avoid SMS** as a second factor if possible: vulnerable to SIM swapping. Prefer TOTP or a FIDO2 physical key.
+
+## Have I Been Pwned {#hibp}
+
+[Have I Been Pwned](https://haveibeenpwned.com) lets you check whether an email or a password appears in known data breaches.
+
+```bash
+# Check an email via the API (no API key needed for breaches)
+curl "https://haveibeenpwned.com/api/v3/breachedaccount/user@example.com" \
+  -H "hibp-api-key: YOUR_KEY"
+
+# Check a password safely using the k-anonymity API
+# Only the first 5 characters of the SHA-1 hash are sent
+echo -n "password123" | sha1sum
+# Take the first 5 chars and query the API
+curl "https://api.pwnedpasswords.com/range/CBFDA"
+```
+
+> **Important**: The password API uses **k-anonymity** — your full password is never sent to the server.
+
+## Going further {#next}
+
+- [Hash cracking](/en/help/hacking/hashing) — cracking hashes with Hashcat and John the Ripper
+- [Bruteforce](/en/help/hacking/bruteforce) — advanced offline and online attacks
+- [Keylogging](/en/help/hacking/keylogging) — capturing keystrokes
+- [Web vulnerabilities](/en/help/hacking/web) — attacks on web application authentication
+- [Hash functions](/en/help/cryptography/hashing) — theory of cryptographic hash functions
