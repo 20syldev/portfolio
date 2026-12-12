@@ -16,7 +16,7 @@ const routes = {
     articles: { fr: "/articles/", en: "/en/articles/" },
     contributions: { fr: "/contributions/", en: "/en/contributions/" },
     stats: { fr: "/stats/", en: "/en/stats/" },
-    help: { fr: "/help/" },
+    help: { fr: "/help/", en: "/en/help/" },
     legal: { fr: "/mentions/", en: "/en/legal/" },
     privacy: { fr: "/confidentialite/", en: "/en/privacy/" },
 } as const satisfies Record<string, { fr: string; en?: string }>;
@@ -65,15 +65,27 @@ function routeOf(pathname: string): { route: Route; locale: Locale } | null {
     return null;
 }
 
-// Kinds of page that exist once per item, which is a project or a tech watch article
-export type PageKind = "project" | "watch";
+// Kinds of page that exist once per item: a project, a tech watch article, or a page of the
+// documentation, which is a category, a subcategory or a guide
+export type PageKind = "project" | "watch" | "help";
 
-// Pages that every project and every article of the tech watch has, one prefix per language
-const itemPages: { kind: PageKind; fr: string; en: string }[] = [
+// Pages that every item has, one prefix per language. The identifier of a documentation page is
+// the rest of its address, which holds slashes, and a missing one falls back to the landing page
+const itemPages: {
+    kind: PageKind;
+    fr: string;
+    en: string;
+    nested?: boolean;
+    fallback?: Route;
+}[] = [
     { kind: "project", fr: "/projet/", en: "/en/project/" },
     { kind: "project", fr: "/card/", en: "/en/card/" },
     { kind: "watch", fr: "/veille/", en: "/en/watch/" },
+    { kind: "help", fr: "/help/", en: "/en/help/", nested: true, fallback: "help" },
 ];
+
+const flatId = /^[a-z0-9-]+\/?$/;
+const nestedId = /^[a-z0-9-]+(\/[a-z0-9-]+)*\/?$/;
 
 /**
  * Finds the page of an item that an address belongs to, in any language.
@@ -86,7 +98,9 @@ function itemOf(pathname: string) {
     for (const page of itemPages) {
         for (const prefix of [page.fr, page.en]) {
             const id = pathname.startsWith(prefix) ? pathname.slice(prefix.length) : "";
-            if (/^[a-z0-9-]+\/?$/.test(id)) return { page, id: id.replace(/\/$/, "") };
+            if ((page.nested ? nestedId : flatId).test(id)) {
+                return { page, id: id.replace(/\/$/, "") };
+            }
         }
     }
     return null;
@@ -95,14 +109,17 @@ function itemOf(pathname: string) {
 /**
  * Gives the address of the same page in another language.
  * A page without a twin in that language sends the visitor to the home page of the language.
- * The page of a project or of a tech watch article has one in each language, as the generation
- * fails otherwise, but an address that only looks like one (a typo, a former identifier) has
- * none: the caller that knows the items says which identifiers exist.
+ * The page of a project, of a tech watch article or of the documentation has one in each
+ * language, as the generation fails otherwise, but an address that only looks like one (a typo, a
+ * former identifier) has none: the caller that knows the items says which identifiers exist, and
+ * the visitor lands on the home page, or on the documentation landing page for a documentation
+ * address.
  *
  * @param pathname - Address of the page that is open
  * @param locale - Language to switch to
  * @param exists - Tells whether an identifier has pages for a kind of page, every identifier does
- *   by default
+ *   by default. The identifier of a documentation page is its category, then its subcategory and
+ *   its slug, joined by slashes
  * @returns The address to open
  */
 export function localize(
@@ -116,7 +133,8 @@ export function localize(
     }
 
     const item = itemOf(pathname);
-    if (!item || !exists(item.id, item.page.kind)) return path("home", locale);
+    if (!item) return path("home", locale);
+    if (!exists(item.id, item.page.kind)) return path(item.page.fallback ?? "home", locale);
     return `${item.page[locale]}${item.id}/`;
 }
 

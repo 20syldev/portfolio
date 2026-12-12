@@ -7,6 +7,7 @@ import enCv from "@/messages/en/cv.json";
 import enDetail from "@/messages/en/detail.json";
 import enDialogs from "@/messages/en/dialogs.json";
 import enFooter from "@/messages/en/footer.json";
+import enHelp from "@/messages/en/help.json";
 import enHero from "@/messages/en/hero.json";
 import enHome from "@/messages/en/home.json";
 import enLegal from "@/messages/en/legal.json";
@@ -30,6 +31,7 @@ import frCv from "@/messages/fr/cv.json";
 import frDetail from "@/messages/fr/detail.json";
 import frDialogs from "@/messages/fr/dialogs.json";
 import frFooter from "@/messages/fr/footer.json";
+import frHelp from "@/messages/fr/help.json";
 import frHero from "@/messages/fr/hero.json";
 import frHome from "@/messages/fr/home.json";
 import frLegal from "@/messages/fr/legal.json";
@@ -59,6 +61,7 @@ const fr = {
     detail: frDetail,
     dialogs: frDialogs,
     footer: frFooter,
+    help: frHelp,
     hero: frHero,
     home: frHome,
     meta: frMeta,
@@ -89,6 +92,7 @@ const en: { [N in Namespace]: Dictionary<N> } = {
     detail: enDetail,
     dialogs: enDialogs,
     footer: enFooter,
+    help: enHelp,
     hero: enHero,
     home: enHome,
     meta: enMeta,

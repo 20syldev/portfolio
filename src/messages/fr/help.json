@@ -1,0 +1,20 @@
+{
+    "landing.title": "Documentations",
+    "landing.count.one": "{count} guide disponible",
+    "landing.count.other": "{count} guides disponibles",
+    "back.home": "Retour à l'accueil",
+    "back.docs": "Retour aux documentations",
+    "listing.count.one": "{count} guide",
+    "listing.count.other": "{count} guides",
+    "listing.subcategory": "Guides de {name}",
+    "listing.browse": "Voir les guides",
+    "listing.read": "Lire le guide",
+    "meta.title": "Aide - Sylvain L.",
+    "meta.description": "Consultez mes documentations sur les technologies que j'utilise.",
+    "meta.category.title": "{name} - Aide - Sylvain L.",
+    "meta.category.description": "Documentation de la catégorie {name}.",
+    "meta.subcategory.title": "{name} - {category} - Aide - Sylvain L.",
+    "meta.subcategory.description": "Documentation de la sous-catégorie {name}.",
+    "meta.guide.title": "{title} - Aide - Sylvain L.",
+    "meta.missing": "Documentation non trouvée"
+}

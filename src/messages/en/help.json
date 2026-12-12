@@ -1,0 +1,20 @@
+{
+    "landing.title": "Documentation",
+    "landing.count.one": "{count} guide available",
+    "landing.count.other": "{count} guides available",
+    "back.home": "Back to home",
+    "back.docs": "Back to the documentation",
+    "listing.count.one": "{count} guide",
+    "listing.count.other": "{count} guides",
+    "listing.subcategory": "Guides on {name}",
+    "listing.browse": "Browse the guides",
+    "listing.read": "Read the guide",
+    "meta.title": "Help - Sylvain L.",
+    "meta.description": "Browse my documentation on the technologies I use.",
+    "meta.category.title": "{name} - Help - Sylvain L.",
+    "meta.category.description": "Documentation for the {name} category.",
+    "meta.subcategory.title": "{name} - {category} - Help - Sylvain L.",
+    "meta.subcategory.description": "Documentation for the {name} subcategory.",
+    "meta.guide.title": "{title} - Help - Sylvain L.",
+    "meta.missing": "Documentation not found"
+}
