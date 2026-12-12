@@ -103,7 +103,7 @@ The command palette (`Ctrl + K` or `Cmd + K`) gives quick access to all the page
 
 Some routes are not reachable from the main navigation, but can still be used directly by URL:
 
-- `/me`: opens the contact form directly, handy for sharing the link
+- `/contact`: opens the contact form directly, handy for sharing the link
 - `/cv`: shows the resume as HTML, and its PDF version is generated from the same page on every deployment
 - `/stats`: a live metrics page — API latency, FPS, load time, JS memory, number of DOM nodes
 - `/discord`, `/git`, `/status` and every project ID (`/moxon`, `/docs`...)
