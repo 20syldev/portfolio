@@ -49,8 +49,8 @@ import { useCommand } from "@/components/utils/command";
 import { useCursor } from "@/components/utils/cursor";
 import { useFont } from "@/components/utils/font";
 import { useMotion } from "@/components/utils/motion";
-import { docs } from "@/data/docs";
 import { formatShortcut, getShortcut } from "@/data/shortcuts";
+import { useDocs } from "@/hooks/docs";
 import { useProjects } from "@/hooks/projects";
 import { type ProjectStatus, useStatus } from "@/hooks/status";
 import { useVeilles } from "@/hooks/veille";
@@ -58,7 +58,7 @@ import { rememberLocale } from "@/i18n/choice";
 import type { Locale } from "@/i18n/config";
 import { useLocale, usePath, useT } from "@/i18n/provider";
 import { localize } from "@/i18n/routes";
-import { getCategoryName } from "@/lib/docs";
+import { getCategoryName, hasHelpPage } from "@/lib/docs";
 import { projectPath, sortByStatus } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
@@ -212,6 +212,7 @@ export function Palette({
     const locale = useLocale();
     const projects = useProjects();
     const veilles = useVeilles();
+    const docs = useDocs();
     const pathname = usePathname();
     const { open, setOpen, query, setQuery } = useCommand();
     const [search, setSearch] = React.useState("");
@@ -321,11 +322,11 @@ export function Palette({
             action: () => {
                 rememberLocale(otherLocale);
                 window.location.assign(
-                    localize(pathname, otherLocale, (id, kind) =>
-                        kind === "project"
-                            ? projects.some((p) => p.id === id)
-                            : veilles.some((v) => v.id === id)
-                    )
+                    localize(pathname, otherLocale, (id, kind) => {
+                        if (kind === "project") return projects.some((p) => p.id === id);
+                        if (kind === "watch") return veilles.some((v) => v.id === id);
+                        return hasHelpPage(id, docs);
+                    })
                 );
             },
             keywords: words(t("keywords.language")),
@@ -536,7 +537,7 @@ export function Palette({
                 handleHover(e, {
                     title: doc.title,
                     description: doc.description,
-                    tags: [getCategoryName(doc.category)],
+                    tags: [getCategoryName(doc.category, locale)],
                 })
             }
             onMouseLeave={clearHover}
@@ -544,7 +545,7 @@ export function Palette({
             <FileText className="mr-2 h-4 w-4" />
             <span className="min-w-0 truncate">{doc.title}</span>
             <span className="ml-2 min-w-0 shrink-4 text-xs text-muted-foreground truncate">
-                {getCategoryName(doc.category)}
+                {getCategoryName(doc.category, locale)}
             </span>
         </CommandItem>
     ));

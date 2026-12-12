@@ -4,7 +4,7 @@ import React from "react";
 
 import { Button } from "@/components/ui/button";
 import type { Project } from "@/data/projects";
-import { useT } from "@/i18n/provider";
+import { usePath, useT } from "@/i18n/provider";
 
 interface LinksProps {
     project: Project;
@@ -23,6 +23,7 @@ interface LinksProps {
  */
 export function Links({ project, className, extra }: LinksProps) {
     const t = useT("projects");
+    const path = usePath();
 
     return (
         <div className={className ?? "flex flex-wrap gap-2"}>
@@ -68,7 +69,7 @@ export function Links({ project, className, extra }: LinksProps) {
             )}
             {project.docs && (
                 <Button asChild size="sm" variant="default">
-                    <Link href={`/help/${project.docs}`}>
+                    <Link href={`${path("help")}${project.docs}`}>
                         <BookCheck className="mr-2 h-4 w-4" />
                         {t("links.docs")}
                     </Link>
