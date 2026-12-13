@@ -85,21 +85,9 @@ function isStatus(value: unknown): value is StatusName {
 }
 
 /**
- * Tells whether a label looks like a version number, for entries the API has not migrated to the
- * `version` key yet.
- *
- * @param label - Raw label from the API
- * @returns Whether the label starts like a version, such as "1.5.0" or "v0.2.0"
- */
-function isVersion(label: string): boolean {
-    return /^v?\d/.test(label);
-}
-
-/**
  * Reads the version badges and statuses from the `projects` map of the API response.
  * `version` is a release number: its badge links to the release. `label` is a free text in French,
- * with `label_en` as its English text, shown without a link; when only a label is sent and it looks
- * like a version, it counts as one. `version` wins when both are sent.
+ * with `label_en` as its English text, shown without a link. `version` wins when both are sent.
  * Entries without either or with an unknown status simply contribute nothing.
  *
  * @param projects - Raw `projects` map, keyed by API project key
@@ -123,7 +111,6 @@ function readProjects(
             versions[key] = project.label;
             englishVersions[key] =
                 typeof project.label_en === "string" ? project.label_en : project.label;
-            released[key] = isVersion(project.label);
         }
         if (isStatus(project?.status)) statuses[key] = project.status;
     }
