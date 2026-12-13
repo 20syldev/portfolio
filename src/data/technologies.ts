@@ -105,6 +105,7 @@ export const techCategories: TechCategory[] = [
                 url: "https://www.gnu.org/software/bash",
             },
             { name: "Rust", icon: "/icons/tech/rust.svg", url: "https://www.rust-lang.org" },
+            { name: "Java", icon: "/icons/tech/java.svg", url: "https://www.java.com" },
             { name: "C", icon: "/icons/tech/c.svg", url: "https://en.cppreference.com/w/c" },
             { name: "C++", icon: "/icons/tech/cplusplus.svg", url: "https://isocpp.org" },
             {
@@ -112,7 +113,6 @@ export const techCategories: TechCategory[] = [
                 icon: "/icons/tech/csharp.svg",
                 url: "https://dotnet.microsoft.com/languages/csharp",
             },
-            { name: "Java", icon: "/icons/tech/java.svg", url: "https://www.java.com" },
             { name: "Dart", icon: "/icons/tech/dart.svg", url: "https://dart.dev" },
             { name: "Kotlin", icon: "/icons/tech/kotlin.svg", url: "https://kotlinlang.org" },
             { name: "Swift", icon: "/icons/tech/swift.svg", url: "https://www.swift.org" },
