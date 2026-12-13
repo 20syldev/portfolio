@@ -146,7 +146,9 @@ export function useApi(): Omit<CachedData, "englishVersions"> & { loading: boole
         if (cachedData) return;
 
         if (!fetchPromise) {
-            fetchPromise = fetch("https://api.sylvain.sh/latest/website")
+            fetchPromise = fetch("https://api.sylvain.sh/latest/website", {
+                signal: AbortSignal.timeout(4000),
+            })
                 .then((res) => res.json())
                 .then((api: ApiResponse | null) => {
                     const raw = api?.stats;
