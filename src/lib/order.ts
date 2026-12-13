@@ -19,6 +19,7 @@ export const projectOrder: string[] = [
     "mn",
     "logger",
     "portfolio",
+    "lyslab",
     "parzen",
     "zwebsite",
     "hyoai",
