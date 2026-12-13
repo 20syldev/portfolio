@@ -73,7 +73,8 @@ function useProjectGrid() {
 
 /**
  * Projects display section.
- * Dynamic grid that adapts columns and rows based on viewport dimensions.
+ * Dynamic grid that adapts columns and rows based on viewport dimensions. The grid stays hidden
+ * until the API answers, so the cards fade in once, already sorted by status.
  *
  * @returns The rendered projects grid section
  */
@@ -101,7 +102,7 @@ export function Projects() {
             <div className="flex h-full flex-col px-4 pt-bar pb-chevron overflow-y-hidden">
                 <div className="flex flex-1 min-h-0 flex-col items-center justify-center-safe gap-6 overflow-y-auto pt-3 scrollbar-none">
                     <div
-                        className="grid w-full max-w-7xl gap-4 stagger-children px-2"
+                        className={`grid w-full max-w-7xl gap-4 px-2 ${loading ? "invisible" : "stagger-children"}`}
                         style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
                     >
                         {previewProjects.map((project) => (
