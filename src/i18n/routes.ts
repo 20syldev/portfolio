@@ -79,12 +79,18 @@ function routeOf(pathname: string): { route: Route; locale: Locale } | null {
     return null;
 }
 
-// Kinds of page that exist once per item: a project, a tech watch article, or a page of the
-// documentation, which is a category, a subcategory or a guide
+/**
+ * Kinds of page that exist once per item.
+ * A project, a tech watch article, or a page of the documentation, which is a category, a
+ * subcategory or a guide.
+ */
 export type PageKind = "project" | "watch" | "help";
 
-// Pages that every item has, one prefix per language. The identifier of a documentation page is
-// the rest of its address, which holds slashes, and a missing one falls back to the landing page
+/**
+ * Pages that every item has, one prefix per language.
+ * The identifier of a documentation page is the rest of its address, which holds slashes, and a
+ * missing one falls back to the landing page.
+ */
 const itemPages: {
     kind: PageKind;
     fr: string;
