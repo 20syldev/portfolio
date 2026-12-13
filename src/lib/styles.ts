@@ -30,11 +30,8 @@ export const linkStyles = [
 
 /**
  * Signature violet, shared with the selection highlight and the sparkle trail.
- * Text colour for the tints that are too light to carry white, kept to the dark theme
- * where it still inverts the light link text.
  */
 const own = "oklch(0.55 0.2 280)";
-const ink = "light-dark(#fff, #101010)";
 
 /**
  * Bubble colour per keyword, matched case-insensitively against the link label and its
@@ -43,31 +40,28 @@ const ink = "light-dark(#fff, #101010)";
  *
  * Matched in order, so the first entry wins for a link naming several ("Vue.js GitHub
  * Repository"). See {@link linkTint} for which of the label and the host is read first.
- * Every colour is the real brand colour: an approximation would not be recognised, and an
- * unrecognised tint is only noise. Names whose brand is neutral, such as GitHub and Next.js,
- * keep the default bubble on purpose.
+ * Every colour is the brand colour, or a deeper shade of its hue when the brand one is too
+ * light to carry white (Vue.js, Zenetys, PHP, Launchpad), the same in both themes: the bright
+ * brand shades looked pale on the dark theme. Names whose brand is neutral, such as GitHub and
+ * Next.js, keep the default bubble on purpose.
  *
  * Foregrounds are picked from the measured WCAG contrast against each background, never
- * assumed: #42b883 and #17b8ce fail badly under white and need dark ink instead.
- *
- * Dark ink would not invert the already dark link text of the light theme, so those tints
- * resolve through `light-dark()` to a deeper shade of the same hue that carries white
- * (4.6:1), or to the brand's own dark variant when it has one, as PHP does.
+ * assumed.
  */
 const tints: ReadonlyArray<readonly [keyword: string, color: string, ink: string]> = [
     ["sylvain.sh", own, "#fff"],
     ["@20syldev", own, "#fff"],
     ["moxon", "#fde68a", "#0f1115"],
-    ["zenetys", "light-dark(#048192, #17b8ce)", ink],
+    ["zenetys", "#048192", "#fff"],
     ["lyslab", "#c6e6a1", "#13291d"],
     ["typescript", "#3178c6", "#fff"],
-    ["vue", "light-dark(#068658, #42b883)", ink],
+    ["vue", "#068658", "#fff"],
     ["node", "#43853d", "#fff"],
     ["react", "#087ea4", "#fff"],
-    ["php", "light-dark(#4f5b93, #777bb3)", ink],
+    ["php", "#4f5b93", "#fff"],
     ["npm", "#cb3837", "#fff"],
-    ["launchpad", "light-dark(#cf4519, #e95420)", ink],
-    ["crates.io", "light-dark(#264323, #04da75)", ink],
+    ["launchpad", "#cf4519", "#fff"],
+    ["crates.io", "#ffc832", "#1a1208"],
 ];
 
 /**
