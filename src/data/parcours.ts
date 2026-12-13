@@ -1,10 +1,6 @@
 import type { Route } from "@/i18n/routes";
 import type fr from "@/messages/fr/parcours.json";
 
-// Academic path (schools, degrees and school projects), most recent first.
-// The tables below hold no sentence: those live in the parcours messages and useParcours()
-// writes them in the language of the page, with the months of the tables.
-
 type Key = keyof typeof fr;
 
 /**
@@ -162,6 +158,11 @@ const btsProjects: ParcoursProjectSource[] = [
     },
 ];
 
+/**
+ * Academic path (schools, degrees and school projects), most recent first.
+ * The tables hold no sentence: those live in the parcours messages and useParcours() writes them
+ * in the language of the page, with the months of the tables.
+ */
 export const parcoursSource: ParcoursEntrySource[] = [
     {
         id: "ipssi",
@@ -205,7 +206,9 @@ export const parcoursSource: ParcoursEntrySource[] = [
     },
 ];
 
-// Work-study path (companies and roles), most recent first.
+/**
+ * Work-study path (companies and roles), most recent first.
+ */
 export const alternanceSource: ParcoursWorkSource[] = [
     {
         id: "zenetys-fullstack",
@@ -228,8 +231,10 @@ export const alternanceSource: ParcoursWorkSource[] = [
     },
 ];
 
-// Secondary education, displayed discreetly at the bottom of the timeline.
-// The school, the degree and the field are the bac messages.
+/**
+ * Secondary education, displayed discreetly at the bottom of the timeline.
+ * The school, the degree and the field are the bac messages.
+ */
 export const bacSource = {
     city: "La Queue-les-Yvelines",
     from: "2021-09",
