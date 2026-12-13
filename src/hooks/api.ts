@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-import { englishLabels } from "@/data/labels";
 import { useLocale } from "@/i18n/provider";
 
 interface ActivityDay {
@@ -85,7 +84,7 @@ function isStatus(value: unknown): value is StatusName {
 /**
  * Reads the version labels and statuses from the `projects` map of the API response.
  * A label is a version or a short text in French; `label_en` is its English text, and the English
- * labels fall back to the translation in `englishLabels`, then to the French one.
+ * labels fall back to the French one when the API sends none.
  * Entries without a label or with an unknown status simply contribute nothing.
  *
  * @param projects - Raw `projects` map, keyed by API project key
@@ -102,9 +101,7 @@ function readProjects(
         if (typeof project?.label === "string") {
             versions[key] = project.label;
             englishVersions[key] =
-                typeof project.label_en === "string"
-                    ? project.label_en
-                    : (englishLabels[project.label] ?? project.label);
+                typeof project.label_en === "string" ? project.label_en : project.label;
         }
         if (isStatus(project?.status)) statuses[key] = project.status;
     }
