@@ -1,98 +1,80 @@
-<div align="center">
-  <a href="https://sylvain.sh"><img src="https://sylvain.sh/favicon.ico" alt="Logo" width="25%" height="auto"/></a>
+<h1 align="center">
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg" />
+        <img src="assets/logo-light.svg" alt="sylvain.sh" width="420" />
+    </picture>
+</h1>
 
-# Site Web Personnel - Portfolio
+<p align="center"><em>The source of my personal website, in French and in English</em></p>
 
-[![Version](https://custom-icon-badges.demolab.com/badge/Version%20:-v6.2.1-6479ee?logo=sylvain&labelColor=23272A)](https://github.com/20syldev/portfolio/releases/latest)
+The code of [sylvain.sh](https://sylvain.sh): my projects, my career, a help center of 103 guides and my tech watch, in one static site built with Next.js. It is a portfolio first, and a playground for animations, physics and a few secrets next to it.
 
-</div>
+## What is inside
 
----
+- **Three tabs** on the home page (Accueil, Projets, Parcours), moved between with the wheel, a swipe or the arrow keys, and a floating glass bar on every page.
+- **A command palette** (`Ctrl + K`) that reaches every page, project and guide, and changes the theme, the font or the language.
+- **A help center** of guides on Git, SSH, GPG, pfSense, hardening, cryptography and more, written in markdown and searchable from the palette.
+- **A tech watch**, a CV that is also exported as a PDF at every deployment, a statistics page fed by [my API](https://api.sylvain.sh), certifications, badges and labs.
+- **Settings that stay**: light, dark or automatic theme, nine fonts (Lexend among them), a font size from 80 % to 180 %, and a mode without animations that also follows `prefers-reduced-motion`.
+- **A few secrets**, and three modes behind keyboard shortcuts (`Alt + /` lists them).
 
-## Présentation rapide
+## French and English
 
-Voici le **code source** de mon site web portfolio **[sylvain.sh](https://sylvain.sh)**.
+French lives at the root, English under `/en`. Every page has its twin, every markdown content has its English file, and the language link of the footer or the palette leads to the twin of the page you are on. A browser that asks for English and not for French is sent once to `/en`, with a message to go back; robots are never redirected. Each page declares its canonical address and its twin in the sitemap and in `hreflang`.
 
-Le design du site est réalisé avec **Next.js**, **Tailwind CSS** et **Radix UI**. Il est également "**responsive**", c'est-à-dire qu'il s'adapte à **toutes** les tailles d'écran !
+## Content
 
-Vous avez aussi le droit à un **mode** clair et sombre **automatique** ou **manuel**, des **animations**, un menu de **navigation** dynamique et bien plus !
+Everything the site shows is a file in the repository, and `npm run generate` turns it into the data the pages read:
 
----
+| Folder      | Holds                                                                |
+| ----------- | -------------------------------------------------------------------- |
+| `projects/` | One markdown page per project, with its English twin in `en/`        |
+| `docs/`     | The guides, one folder per category, with the English twins in `en/` |
+| `veille/`   | The tech watch articles, with their English twins in `en/`           |
+| `public/`   | Images, icons, videos and the CV                                     |
 
-## Technologies utilisées
+The generation fails when a twin drifts from its French page: same sections and anchors, same code blocks, same tables, same images and same links.
 
-- **Framework** : Next.js 16 (App Router)
-- **Langage** : TypeScript
-- **Styling** : Tailwind CSS 4
-- **UI** : Radix UI, Lucide Icons
-- **Animations** : Lenis (smooth scroll)
-- **Thème** : next-themes (mode clair/sombre)
+## Develop
 
----
-
-## Installation
+Node 24 or later.
 
 ```bash
 npm install
-npm run build
+npm run dev        # http://127.0.0.1:2146
 ```
 
-_Il est préférable d'utiliser `npm run dev` pour développer et `npm run start` pour la version de production._
+| Command            | Does                                                        |
+| ------------------ | ----------------------------------------------------------- |
+| `npm run dev`      | Generate the data and start the development server          |
+| `npm run build`    | Generate, build the static export in `out/`, inline the CSS |
+| `npm run start`    | Serve `out/` on port 2147                                   |
+| `npm run generate` | Generate the data, the sitemap, the icons and the favicons  |
+| `npm run cv`       | Export the CV as a PDF                                      |
+| `npm run check`    | Check the types                                             |
+| `npm run lint`     | Lint with ESLint                                            |
+| `npm run format`   | Format with Prettier and fix with ESLint                    |
 
-## Configuration du serveur de développement
+To reach the development server from another machine, replace `127.0.0.1` by `0.0.0.0` in the `dev` script of [`package.json`](package.json).
 
-Dans le fichier [`package.json`](package.json), vous pouvez modifier la commande de développement afin que le serveur écoute sur **toutes les interfaces réseau**.
+## Layout
 
-Remplacez la commande actuelle :
+| Folder            | Holds                                                         |
+| ----------------- | ------------------------------------------------------------- |
+| `src/app/`        | The pages: `(fr)` at the root and `en` under `/en`            |
+| `src/components/` | The sections, dialogs, layout and UI primitives               |
+| `src/i18n/`       | The messages, the route table and the language choice         |
+| `src/messages/`   | The interface texts, `fr/` and `en/`                          |
+| `src/data/`       | The data tables, and the JSON that `generate` writes          |
+| `scripts/`        | The generation, the CV, the icons and the IndexNow submission |
 
-```bash
-npm run generate && next dev --hostname 127.0.0.1 --port 2146
-```
+## Shortcuts
 
-par :
-
-```bash
-npm run generate && next dev --hostname 0.0.0.0 --port 2146
-```
-
----
-
-## Scripts disponibles
-
-| Commande           | Description                                        |
-| ------------------ | -------------------------------------------------- |
-| `npm run dev`      | Lance le serveur de développement sur le port 2146 |
-| `npm run build`    | Compile le projet pour la production               |
-| `npm run start`    | Démarre le serveur de production                   |
-| `npm run generate` | Génère les données, le plan du site et les icônes  |
-| `npm run check`    | Vérifie le typage TypeScript                       |
-| `npm run lint`     | Vérifie le code avec ESLint                        |
-
----
-
-## URLs des projets
-
-| URL                | Description                                |
-| ------------------ | ------------------------------------------ |
-| `/{projet}`        | Redirection vers le site externe du projet |
-| `/card/{projet}`   | Carte du projet (popup)                    |
-| `/projet/{projet}` | Page complète du projet (vue)              |
-
-**Exemples :**
-
-- `sylvain.sh/moxon` - Redirection vers api.moxon.dev
-- `sylvain.sh/card/moxon` - Carte du projet Moxon
-- `sylvain.sh/projet/moxon` - Vue complète du projet Moxon
-
----
-
-## URLs de raccourcis
-
-| URL               | Description                      |
-| ----------------- | -------------------------------- |
-| `/contact`        | Ouvre la popup "À propos de moi" |
-| `/cv`             | Affiche le CV, export PDF inclus |
-| `/tech`           | Affiche toutes les technologies  |
-| `/certifications` | Affiche les certifications       |
-| `/badges`         | Affiche les badges               |
-| `/completion`     | Affiche les complétions          |
+| Address                                  | Opens                               |
+| ---------------------------------------- | ----------------------------------- |
+| [`/contact`](https://sylvain.sh/contact) | The contact window                  |
+| [`/cv`](https://sylvain.sh/cv)           | The CV, with its PDF export         |
+| [`/tech`](https://sylvain.sh/tech)       | Every technology                    |
+| `/{project}`                             | The demo of a project, or its guide |
+| `/card/{project}`                        | The card of a project               |
+| `/projet/{project}`                      | The full page of a project          |
