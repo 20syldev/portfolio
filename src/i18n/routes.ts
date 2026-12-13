@@ -7,7 +7,7 @@ const routes = {
     career: { fr: "/parcours/", en: "/en/career/" },
     contact: { fr: "/contact/", en: "/en/contact/" },
     cv: { fr: "/cv/", en: "/en/cv/" },
-    technologies: { fr: "/tech/", en: "/en/technologies/" },
+    technologies: { fr: "/tech/", en: "/en/tech/" },
     watch: { fr: "/veille/", en: "/en/watch/" },
     certifications: { fr: "/certifications/", en: "/en/certifications/" },
     badges: { fr: "/badges/", en: "/en/badges/" },
@@ -22,6 +22,20 @@ const routes = {
 } as const satisfies Record<string, { fr: string; en?: string }>;
 
 export type Route = keyof typeof routes;
+
+/**
+ * English addresses that forward to the page of a route.
+ * They are the French slugs, which a visitor may type after /en, and the addresses that were
+ * published before a rename. The name is the one the redirection notice shows.
+ */
+export const aliases: { slug: string; route: Route; name: string }[] = [
+    { slug: "repositories", route: "projects", name: "Projects" },
+    { slug: "parcours", route: "career", name: "Career" },
+    { slug: "veille", route: "watch", name: "Watch" },
+    { slug: "mentions", route: "legal", name: "Legal notice" },
+    { slug: "confidentialite", route: "privacy", name: "Privacy policy" },
+    { slug: "technologies", route: "technologies", name: "Technologies" },
+];
 
 /**
  * Gives the address of a route in a language.
