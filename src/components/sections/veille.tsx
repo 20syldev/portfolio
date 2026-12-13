@@ -11,8 +11,11 @@ import { useSmoothScroll } from "@/hooks/scroll";
 import { useVeilles } from "@/hooks/veille";
 import { usePath, useT } from "@/i18n/provider";
 
-// Filters are told apart by id, and match the keywords that the veilles carry, in French, in
-// English and in code
+/**
+ * Filters of the veille list.
+ * They are told apart by id, and match the keywords that the veilles carry, in French, in English
+ * and in code.
+ */
 const filters = [
     {
         id: "frontend",
