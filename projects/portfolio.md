@@ -1,7 +1,7 @@
 ---
 name: Portfolio
 description: Mon site web, avec des informations sur mes projets.
-longDescription: "Site web portfolio développé avec Next.js 16, Tailwind CSS 4 et Radix UI. Design responsive avec mode clair/sombre, animations fluides, easter eggs et modes de personnalisation avancés."
+longDescription: "Site web portfolio bilingue (français et anglais) développé avec Next.js 16, Tailwind CSS 4 et Radix UI. Design responsive avec mode clair/sombre, animations fluides, centre d'aide, easter eggs et modes de personnalisation avancés."
 tags: ["Next.js", "Radix UI", "Tailwind CSS", "TypeScript", "MD"]
 github: "https://github.com/20syldev/portfolio"
 demo: "https://sylvain.sh"
@@ -12,6 +12,7 @@ demo: "https://sylvain.sh"
 Ce site a été créé pour faire une présentation claire et professionnelle de mes projets et de mes compétences.
 Vous pouvez y trouver des informations sur mon parcours, mes compétences et mes expériences.
 Au-delà d'un simple portfolio, il embarque de nombreuses fonctionnalités de personnalisation, des animations interactives et quelques secrets à découvrir.
+Il existe en français et en anglais, et son code est sur [github.com/20syldev/portfolio](https://github.com/20syldev/portfolio).
 
 ## Fonctionnalités {#features}
 
@@ -19,7 +20,7 @@ Le design utilise **Next.js 16** (App Router) avec **Tailwind CSS 4** et **Radix
 
 **Navigation :**
 
-- **Défilement 2D** : navigation horizontale entre 3 onglets (Accueil, Projets, Veille) et verticale entre les sections
+- **Défilement 2D** : navigation horizontale entre 3 onglets (Accueil, Projets, Parcours) et verticale entre les sections
 - Support **molette**, **swipe tactile** et **touches fléchées** du clavier
 - **Indicateurs de section** : pastilles verticales qui s'allongent selon la section active
 - **Transitions de page** instantanées avec un glissement vers le haut à chaque changement de route
@@ -100,14 +101,30 @@ La palette de commandes (`Ctrl + K` ou `Cmd + K`) permet d'accéder rapidement �
 - **Personnalisation** (thème, police, taille, curseur, animations)
 - **Raccourcis clavier** : liste complète accessible via `Alt + /`
 - **Documentation aléatoire** : un bouton dé relance une suggestion au hasard parmi toute la doc
+- **Langue** : un groupe dédié ouvre la même page dans l'autre langue
 - En défilant dans la palette, la mise en page **s'élargit** et passe en deux colonnes
 - Au survol d'un projet ou d'une doc, une **carte de prévisualisation** apparaît à droite
+
+## Deux langues {#languages}
+
+Le français reste à la racine du site et l'anglais vit sous `/en`. Chaque page a son jumeau : les projets, les guides de l'aide et les articles de veille sont des fichiers markdown qui ont chacun leur version anglaise.
+Le lien de langue du pied de page et le groupe Langue de la palette mènent au jumeau de la page où l'on se trouve, et le choix est mémorisé.
+
+Un navigateur qui demande l'anglais sans demander le français est envoyé une seule fois de l'accueil français vers `/en`, avec un petit message pour revenir. Celui qui demande les deux reste sur le site français, et les robots ne sont jamais redirigés.
+La génération échoue quand un jumeau s'écarte de sa page française : mêmes sections et ancres, mêmes blocs de code, mêmes tableaux, mêmes images et mêmes liens.
 
 ## Pages et routes {#routes}
 
 Certaines routes ne sont pas accessibles depuis la navigation principale, mais restent utilisables directement par URL :
 
-- `/contact` : ouvre le formulaire de contact directement, pratique pour partager le lien
+- `/contact` : ouvre la fenêtre de contact directement, pratique pour partager le lien (`/me` y renvoie)
 - `/cv` : affiche le CV en HTML, et sa version PDF est générée à partir de la même page à chaque déploiement
 - `/stats` : page de métriques en direct — latence API, FPS, temps de chargement, mémoire JS, nombre de nœuds DOM
+- `/help` : le centre d'aide, avec plus de cent guides sur Git, SSH, GPG, pfSense, la cryptographie et bien d'autres sujets
+- `/tech`, `/certifications`, `/badges`, `/completion`, `/labs`, `/articles` et `/contributions` : les technologies et les réalisations
 - `/discord`, `/git`, `/status` et chaque identifiant de projet (`/moxon`, `/docs`...)
+
+## Performance et référencement {#seo}
+
+Le site est un export statique, servi par GitHub Pages. PageSpeed Insights donne 100 en performances, accessibilité, bonnes pratiques et SEO sur les pages testées, sur mobile comme sur ordinateur.
+Chaque page déclare son adresse canonique et son jumeau dans l'autre langue, le plan du site liste les deux versions, et après chaque déploiement les pages qui ont changé sont envoyées à [IndexNow](https://www.indexnow.org), pour que Bing, Yandex et les autres moteurs compatibles les connaissent aussitôt.
