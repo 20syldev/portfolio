@@ -29,8 +29,9 @@ function sitemapUrls(): string[] {
 
 /**
  * Hashes what a search engine reads in a page: the title, the meta tags, the links that name its
- * language versions and the text of the body. Scripts, styles and the hashes of the bundles
- * change with every build and are left out, so only a real edit changes the hash.
+ * language versions and the text of the body. Scripts, styles, the hashes of the bundles and the
+ * class names change with every build or restyle and are left out, so only a real edit changes
+ * the hash.
  *
  * @param file - Path of the HTML file of the page
  * @returns The SHA-256 hash of the readable content
@@ -41,6 +42,7 @@ function hashOf(file: string): string {
         .replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, " ")
         .replace(/<link rel="(?!canonical|alternate)[^>]*>/g, " ")
         .replace(/<meta name="next-size-adjust"[^>]*>/g, " ")
+        .replace(/ class="[^"]*"/g, "")
         .replace(/\s+/g, " ");
     return crypto.createHash("sha256").update(html).digest("hex");
 }
