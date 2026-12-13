@@ -11,6 +11,7 @@ type ProjectLike = Pick<Project, "name" | "archived" | "paused" | "github" | "np
 
 interface MetaProps {
     version?: string | null;
+    released?: boolean;
     status?: ProjectStatus | null;
     project?: ProjectLike | null;
 }
@@ -21,20 +22,23 @@ interface MetaProps {
  *
  * @param props - Component props
  * @param props.version - Optional version string to display
+ * @param props.released - Whether the version is a release, which links the badges to it
  * @param props.status - Optional project status badge
  * @param props.project - Optional project for archived/paused flags
  * @returns The rendered metadata badges
  */
-export function Meta({ version, status, project }: MetaProps) {
+export function Meta({ version, released = false, status, project }: MetaProps) {
     const t = useT("projects");
+    const npm = released ? project?.npm : undefined;
+    const github = released ? project?.github : undefined;
 
     return (
         <div className="flex items-center gap-1">
             {version &&
-                (project?.npm || project?.github ? (
+                (npm || github ? (
                     <a
-                        href={project?.npm ?? `${project.github}/releases/latest`}
-                        aria-label={t("meta.version", { version, name: project.name })}
+                        href={npm ?? `${github}/releases/latest`}
+                        aria-label={t("meta.version", { version, name: project?.name ?? "" })}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex"
@@ -51,8 +55,8 @@ export function Meta({ version, status, project }: MetaProps) {
                 ))}
             <StatusBadge
                 status={status ?? null}
-                github={project?.github}
-                npm={project?.npm}
+                github={github}
+                npm={npm}
                 name={project?.name}
                 variant="inline"
             />

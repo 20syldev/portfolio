@@ -16,7 +16,7 @@ interface ProjectCardProps {
 
 /**
  * Clickable project card of the home grid and the Projets list. It reads the live version and
- * status of the project itself, and the version badge links to the latest release when it has one.
+ * status of the project itself, and the badges link to the latest release when the project has one.
  *
  * @param props - Component props
  * @param props.project - Project to display
@@ -25,10 +25,13 @@ interface ProjectCardProps {
  */
 export function ProjectCard({ project, onOpen }: ProjectCardProps) {
     const t = useT("projects");
-    const { versions, loading } = useApi();
+    const { versions, released, loading } = useApi();
     const status = useStatus()(project.id);
     const version = versions?.[project.id];
-    const href = project.npm ?? (project.github ? `${project.github}/releases/latest` : undefined);
+    const isReleased = released[project.id];
+    const npm = isReleased ? project.npm : undefined;
+    const github = isReleased ? project.github : undefined;
+    const href = npm ?? (github ? `${github}/releases/latest` : undefined);
     const badge = (
         <Badge className="py-0 text-xs font-normal" variant="outline">
             {version}
@@ -44,12 +47,7 @@ export function ProjectCard({ project, onOpen }: ProjectCardProps) {
         >
             <button onClick={() => onOpen(project)}>
                 {status && (
-                    <StatusBadge
-                        status={status}
-                        github={project.github}
-                        npm={project.npm}
-                        name={project.name}
-                    />
+                    <StatusBadge status={status} github={github} npm={npm} name={project.name} />
                 )}
 
                 <div className="flex items-center justify-between">

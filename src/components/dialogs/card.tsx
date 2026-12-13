@@ -15,6 +15,7 @@ import {
 import { Links } from "@/components/ui/links";
 import { Meta } from "@/components/ui/meta";
 import type { Project } from "@/data/projects";
+import { useApi } from "@/hooks/api";
 import type { ProjectStatus } from "@/hooks/status";
 import { useLocale, useT } from "@/i18n/provider";
 import { projectPath } from "@/lib/projects";
@@ -40,6 +41,7 @@ interface CardDialogProps {
 export function CardDialog({ project, version, status, onOpenChange }: CardDialogProps) {
     const t = useT("home");
     const locale = useLocale();
+    const { released } = useApi();
 
     return (
         <Dialog open={!!project} onOpenChange={() => onOpenChange(false)}>
@@ -47,7 +49,12 @@ export function CardDialog({ project, version, status, onOpenChange }: CardDialo
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-3 flex-wrap">
                         {project?.name}
-                        <Meta version={version} status={status} project={project} />
+                        <Meta
+                            version={version}
+                            released={project ? released[project.id] : false}
+                            status={status}
+                            project={project}
+                        />
                     </DialogTitle>
                     <DialogDescription className="text-left">
                         {project?.longDescription || project?.description}

@@ -24,7 +24,7 @@ interface DocProps {
  * @returns The rendered documentation page
  */
 export function Doc({ project, content, images }: DocProps) {
-    const { versions } = useApi();
+    const { versions, released } = useApi();
     const getProjectStatus = useStatus();
     const version = versions?.[project.id];
 
@@ -36,6 +36,7 @@ export function Doc({ project, content, images }: DocProps) {
                         <h1 className="text-2xl font-bold">{project.name}</h1>
                         <Meta
                             version={version}
+                            released={released[project.id]}
                             status={getProjectStatus(project.id)}
                             project={project}
                         />

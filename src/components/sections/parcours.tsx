@@ -126,8 +126,9 @@ function ProjectCard({ project }: { project: ParcoursProject }) {
     const link = doc?.demo;
     const github = doc?.github ?? `https://github.com/20syldev/${project.repo}`;
 
-    const { versions } = useApi();
+    const { versions, released } = useApi();
     const version = versions?.[project.repo];
+    const isReleased = released[project.repo];
     const status = useStatus()(project.repo);
 
     return (
@@ -144,8 +145,8 @@ function ProjectCard({ project }: { project: ParcoursProject }) {
                             {status && (
                                 <StatusBadge
                                     status={status}
-                                    github={doc?.github}
-                                    npm={doc?.npm}
+                                    github={isReleased ? doc?.github : undefined}
+                                    npm={isReleased ? doc?.npm : undefined}
                                     name={project.name}
                                     variant="inline"
                                 />
