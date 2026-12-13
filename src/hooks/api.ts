@@ -34,6 +34,7 @@ const statusNames = ["new", "patched", "updated", "wip"] as const;
 export type StatusName = (typeof statusNames)[number];
 
 interface ApiProject {
+    version?: string;
     label?: string;
     label_en?: string;
     status?: string;
@@ -54,6 +55,7 @@ interface CachedData {
     stats: Stats | null;
     versions: Versions | null;
     englishVersions: Versions | null;
+    released: Record<string, boolean>;
     statuses: Record<string, StatusName>;
     notifTag: string | null;
     notifActive: boolean;
@@ -66,6 +68,7 @@ const defaultData: CachedData = {
     stats: null,
     versions: null,
     englishVersions: null,
+    released: {},
     statuses: {},
     notifTag: null,
     notifActive: false,
@@ -82,30 +85,49 @@ function isStatus(value: unknown): value is StatusName {
 }
 
 /**
- * Reads the version labels and statuses from the `projects` map of the API response.
- * A label is a version or a short text in French; `label_en` is its English text, and the English
- * labels fall back to the French one when the API sends none.
- * Entries without a label or with an unknown status simply contribute nothing.
+ * Tells whether a label looks like a version number, for entries the API has not migrated to the
+ * `version` key yet.
+ *
+ * @param label - Raw label from the API
+ * @returns Whether the label starts like a version, such as "1.5.0" or "v0.2.0"
+ */
+function isVersion(label: string): boolean {
+    return /^v?\d/.test(label);
+}
+
+/**
+ * Reads the version badges and statuses from the `projects` map of the API response.
+ * `version` is a release number: its badge links to the release. `label` is a free text in French,
+ * with `label_en` as its English text, shown without a link; when only a label is sent and it looks
+ * like a version, it counts as one. `version` wins when both are sent.
+ * Entries without either or with an unknown status simply contribute nothing.
  *
  * @param projects - Raw `projects` map, keyed by API project key
- * @returns Version labels in both languages and statuses, all keyed by API project key
+ * @returns Badge texts in both languages, which of them are releases, and statuses, all keyed by
+ * API project key
  */
 function readProjects(
     projects: ApiResponse["projects"]
-): Pick<CachedData, "versions" | "englishVersions" | "statuses"> {
+): Pick<CachedData, "versions" | "englishVersions" | "released" | "statuses"> {
     const versions: Versions = {};
     const englishVersions: Versions = {};
+    const released: Record<string, boolean> = {};
     const statuses: Record<string, StatusName> = {};
 
     for (const [key, project] of Object.entries(projects ?? {})) {
-        if (typeof project?.label === "string") {
+        if (typeof project?.version === "string") {
+            versions[key] = project.version;
+            englishVersions[key] = project.version;
+            released[key] = true;
+        } else if (typeof project?.label === "string") {
             versions[key] = project.label;
             englishVersions[key] =
                 typeof project.label_en === "string" ? project.label_en : project.label;
+            released[key] = isVersion(project.label);
         }
         if (isStatus(project?.status)) statuses[key] = project.status;
     }
-    return { versions, englishVersions, statuses };
+    return { versions, englishVersions, released, statuses };
 }
 
 /**
