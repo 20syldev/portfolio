@@ -30,6 +30,7 @@ npx ccleanup                      # liste interactive
 npx ccleanup --older-than 14d     # idem, avec les sessions de plus de 14 jours déjà marquées
 npx ccleanup --list               # affiche la liste et quitte
 npx ccleanup --older-than 30d --min-size 100M --dry-run    # aperçu d'un nettoyage en masse
+npx ccleanup --theme light        # une palette claire, sans interroger le terminal
 ```
 
 Sans l'interface, `--yes` supprime aussitôt les sessions visées, sans confirmation. Il exige `--older-than` ou `--min-size`, et `--dry-run` montre d'abord ce qui serait supprimé.
@@ -56,7 +57,7 @@ L'en-tête affiche les totaux, ce qui est marqué, ce qui pourrait être libér�
 
 Les captures sont dessinées à partir de la vraie interface, sur des sessions inventées.
 
-Les couleurs suivent le terminal : vraies couleurs, 256 ou 16 couleurs, ou aucune. Le fond est demandé au terminal (OSC 11, puis `COLORFGBG`) et un fond clair reçoit une palette plus sombre.
+Les couleurs suivent le terminal : vraies couleurs, 256 ou 16 couleurs, ou aucune. Le fond est demandé au terminal (OSC 11, puis `COLORFGBG`) et un fond clair reçoit une palette plus sombre. `--theme dark` ou `--theme light`, ou `CCLEANUP_THEME`, saute cette question et impose la palette.
 `CCLEANUP_ASCII=1` dessine l'interface avec des caractères ASCII seulement, `NO_COLOR` et `FORCE_COLOR` coupent ou forcent les couleurs, et `CCLEANUP_LANG=fr|en` choisit la langue, le français par défaut sur un système en français.
 
 ## Ce qui est supprimé {#safety}

@@ -26,6 +26,7 @@ npx ccleanup                      # interactive list
 npx ccleanup --older-than 14d     # same, with the sessions older than 14 days already marked
 npx ccleanup --list               # print the list and exit
 npx ccleanup --older-than 30d --min-size 100M --dry-run    # preview of a bulk cleanup
+npx ccleanup --theme light        # a light palette, without asking the terminal
 ```
 
 Without the interface, `--yes` immediately deletes the targeted sessions, without confirmation. It requires `--older-than` or `--min-size`, and `--dry-run` first shows what would be deleted.
@@ -52,7 +53,7 @@ The header shows the totals, what is marked, what could be freed and what has be
 
 The screenshots are drawn from the real interface, on made-up sessions.
 
-The colors follow the terminal: true color, 256 or 16 colors, or none. The background is requested from the terminal (OSC 11, then `COLORFGBG`) and a light background gets a darker palette.
+The colors follow the terminal: true color, 256 or 16 colors, or none. The background is requested from the terminal (OSC 11, then `COLORFGBG`) and a light background gets a darker palette. `--theme dark` or `--theme light`, or `CCLEANUP_THEME`, skips that question and sets the palette.
 `CCLEANUP_ASCII=1` draws the interface with ASCII characters only, `NO_COLOR` and `FORCE_COLOR` turn the colors off or force them, and `CCLEANUP_LANG=fr|en` picks the language, French by default on a system in French.
 
 ## What gets deleted {#safety}
