@@ -28,8 +28,8 @@ import { random } from "@/lib/utils";
  */
 function DocPreview({ docs: items }: { docs: Doc[] }) {
     const [shuffled, setShuffled] = useState<Doc[] | null>(null);
-    const [skeletonWidths] = useState(() =>
-        [0, 1, 2].map(() => 32 + Math.floor(Math.random() * 148))
+    const skeletonWidths = [0, 1, 2].map((i) =>
+        Math.min(180, 24 + items[i % items.length].title.length * 7)
     );
     const containerRef = useOverflow<HTMLDivElement>(shuffled?.length ?? 0);
     const itemsRef = useRef(items);
@@ -42,7 +42,7 @@ function DocPreview({ docs: items }: { docs: Doc[] }) {
         return (
             <div className="flex flex-nowrap gap-2 overflow-hidden">
                 {skeletonWidths.map((width, i) => (
-                    <Skeleton key={i} suppressHydrationWarning className="h-6" style={{ width }} />
+                    <Skeleton key={i} className="h-6" style={{ width }} />
                 ))}
             </div>
         );
