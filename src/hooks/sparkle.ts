@@ -18,7 +18,8 @@ const defaults = {
 
 /**
  * Spawns periodic 4-pointed star sparkles around a circular element.
- * Pauses while `isDragging` is true.
+ * Pauses while `isDragging` is true, and while the tab is hidden: the browser does not advance
+ * animations of a hidden page, so the sparkles spawned meanwhile would all play at once on return.
  *
  * @param containerRef - Ref to the element around which sparkles are spawned
  * @param isDragging - Ref indicating whether the element is currently being dragged
@@ -74,7 +75,11 @@ export function useSparkle(
         };
 
         const burst = () => {
-            if (!isDragging.current && el && !document.body.classList.contains("no-motion")) {
+            if (
+                !isDragging.current &&
+                !document.hidden &&
+                !document.body.classList.contains("no-motion")
+            ) {
                 const w = el.offsetWidth;
                 const h = el.offsetHeight;
                 const cx = w / 2;
@@ -95,9 +100,17 @@ export function useSparkle(
             timerId = setTimeout(burst, delay);
         };
 
+        const onVisibility = () => {
+            clearTimeout(timerId);
+            if (document.hidden) el.querySelectorAll(".animate-sparkle").forEach((s) => s.remove());
+            else schedule();
+        };
+
         schedule();
+        document.addEventListener("visibilitychange", onVisibility);
 
         return () => {
+            document.removeEventListener("visibilitychange", onVisibility);
             clearTimeout(timerId);
             el.querySelectorAll(".animate-sparkle").forEach((s) => s.remove());
         };
