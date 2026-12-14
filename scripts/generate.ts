@@ -43,6 +43,7 @@ interface ProjectText {
     description?: string;
     longDescription?: string;
     tags?: string[];
+    article?: string;
     hasContent: boolean;
 }
 
@@ -102,7 +103,7 @@ const translationsContentOutput = path.join(
 const translationsImagesOutput = path.join(process.cwd(), "src", "data", "projects-images-en.json");
 
 // Fields an English page may set, matched against the French page of the same project
-const translatedFields = ["name", "description", "longDescription", "tags"] as const;
+const translatedFields = ["name", "description", "longDescription", "tags", "article"] as const;
 
 const veilleSource = path.join(process.cwd(), "veille");
 const veilleOutput = path.join(process.cwd(), "src", "data", "veille-index.json");
