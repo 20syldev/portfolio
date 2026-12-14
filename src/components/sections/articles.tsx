@@ -5,16 +5,17 @@ import Link from "next/link";
 
 import { Footer } from "@/components/layout/footer";
 import { Nav } from "@/components/layout/nav";
-import { ArticleList } from "@/components/ui/articles";
+import { ArticleCards, ArticleHeading, ArticleList } from "@/components/ui/articles";
 import { Button } from "@/components/ui/button";
-import { articles, blog } from "@/data/articles";
+import { articles, blog, written } from "@/data/articles";
 import { useNav } from "@/hooks/nav";
 import { useSmoothScroll } from "@/hooks/scroll";
 import { useLocale, usePath, useT } from "@/i18n/provider";
 
 /**
- * Dedicated page listing the Zenetys blog articles formatted and integrated for the company site.
- * The articles are written in French, so the English page translates their titles and says so.
+ * Dedicated page of the Zenetys blog articles: the ones I wrote as cards, then the ones formatted
+ * and integrated for the company site. The formatted ones only exist in French, so the English page
+ * translates their titles and says so, while the written ones link to their English version.
  *
  * @returns The rendered articles page
  */
@@ -58,7 +59,27 @@ export function Articles() {
                     <p className="text-xl text-muted-foreground">{t("subtitle")}</p>
                 </div>
 
-                <ArticleList articles={articles} note={t("note")} locale={locale} />
+                <section className="mb-10">
+                    <ArticleHeading
+                        title={t("written.title")}
+                        note={t("written.note")}
+                        count={written.length}
+                    />
+                    <ArticleCards
+                        articles={written}
+                        locale={locale}
+                        reading={(minutes) => t("reading", { minutes })}
+                    />
+                </section>
+
+                <section>
+                    <ArticleHeading
+                        title={t("layout.title")}
+                        note={t("note")}
+                        count={articles.length}
+                    />
+                    <ArticleList articles={articles} locale={locale} />
+                </section>
             </main>
             <Footer />
         </div>

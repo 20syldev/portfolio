@@ -7,7 +7,7 @@ import { CardDialog } from "@/components/dialogs/card";
 import { Footer } from "@/components/layout/footer";
 import { VeilleCard } from "@/components/sections/veille";
 import { ProjectCard } from "@/components/ui/project";
-import { articles } from "@/data/articles";
+import { articles, written } from "@/data/articles";
 import { contributions } from "@/data/contributions";
 import type { Project } from "@/data/projects";
 import { useApi } from "@/hooks/api";
@@ -84,7 +84,7 @@ export function Repositories({ initialProjectId }: RepositoriesProps) {
                                 href={path("articles")}
                                 className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
                             >
-                                {t("work.articles", { count: articles.length })}
+                                {t("work.articles", { count: articles.length + written.length })}
                                 <ArrowRight className="h-4 w-4" />
                             </Link>
                         </div>
