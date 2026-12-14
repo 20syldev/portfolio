@@ -150,3 +150,4 @@ Plusieurs apports de la 1.0.2 viennent de pull requests de la communauté, créd
 - **Démo en ligne** — [tools.zenetys.com/hyoai](https://tools.zenetys.com/hyoai/)
 - **Guides** — [`docs/`](https://github.com/zenetys/hyoai/tree/master/docs) : modèles, outils, MCP, comparaison, tour de l'interface et [`embed.md`](https://github.com/zenetys/hyoai/blob/master/docs/embed.md) pour embarquer HYOAI dans une page tierce
 - **Article** — [HYOAI : un client de chat IA sans backend, dans le navigateur](https://www.zenetys.com/actu/hyoai-un-client-de-chat-ia-sans-backend-dans-le-navigateur/), sur le blog ZENETYS
+- **Article** — [HYOAI de la 1.1 à la 1.7 : comparaison, outils, MCP, projets et widget intégré](https://www.zenetys.com/actu/hyoai-de-la-1-1-a-la-1-7-comparaison-outils-mcp-projets-et-widget-integre/), sur le blog ZENETYS

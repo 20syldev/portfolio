@@ -1,13 +1,14 @@
 ---
 description: "100% in-browser chat interface for any OpenAI-compatible LLM, by ZENETYS."
 longDescription: "Static, serverless chat interface for any OpenAI-compatible LLM (llama.cpp, vLLM, Ollama...), developed and open-sourced by ZENETYS. The browser talks directly to the inference server, compares up to four models side by side, calls tools and MCP servers, and keeps conversations in the browser, grouped into projects with their documents."
+article: "https://www.zenetys.com/en/news/hyoai-an-ai-chat-client-with-no-backend-in-the-browser/"
 ---
 
 ## About {#about}
 
 HYOAI (**H**ost **Y**our **O**wn **AI**) is a chat interface for talking to any OpenAI-compatible LLM, developed and open-sourced by [ZENETYS](https://www.zenetys.com).
 It is a **100% static** front end: no backend of its own, nothing to deploy or secure on the server side apart from the static files. The browser talks directly to the API of your inference server (llama.cpp, vLLM, Ollama, or any OpenAI-compatible endpoint that allows the page's origin).
-A demo is available at [tools.zenetys.com/hyoai](https://tools.zenetys.com/hyoai/), the code is published at [github.com/zenetys/hyoai](https://github.com/zenetys/hyoai) and the project is presented in an [article on the ZENETYS blog](https://www.zenetys.com/actu/hyoai-un-client-de-chat-ia-sans-backend-dans-le-navigateur/).
+A demo is available at [tools.zenetys.com/hyoai](https://tools.zenetys.com/hyoai/), the code is published at [github.com/zenetys/hyoai](https://github.com/zenetys/hyoai) and the project is presented in an [article on the ZENETYS blog](https://www.zenetys.com/en/news/hyoai-an-ai-chat-client-with-no-backend-in-the-browser/).
 Version 1.2.0 added tool calling there, 1.3.0 MCP servers, 1.4.0 a redesigned settings window, 1.5.0 projects, 1.6.0 their documents, 1.7.0 softer animations with a fade between themes, 1.7.2 headings in the Outfit font and 1.7.3 the choice of which conversations to delete, up to the current 1.7.3.
 
 ![HYOAI demo](/videos/hyoai-demo.mp4)
@@ -144,4 +145,5 @@ Several contributions in 1.0.2 come from community pull requests, credited in th
 - **Source code** — [github.com/zenetys/hyoai](https://github.com/zenetys/hyoai), released as open source by ZENETYS
 - **Live demo** — [tools.zenetys.com/hyoai](https://tools.zenetys.com/hyoai/)
 - **Guides** — [`docs/`](https://github.com/zenetys/hyoai/tree/master/docs): models, tools, MCP, comparison, interface tour and [`embed.md`](https://github.com/zenetys/hyoai/blob/master/docs/embed.md) to embed HYOAI in a third-party page
-- **Article** — [HYOAI : un client de chat IA sans backend, dans le navigateur](https://www.zenetys.com/actu/hyoai-un-client-de-chat-ia-sans-backend-dans-le-navigateur/), on the ZENETYS blog
+- **Article** — [HYOAI: an AI chat client with no backend, in the browser](https://www.zenetys.com/en/news/hyoai-an-ai-chat-client-with-no-backend-in-the-browser/), on the ZENETYS blog
+- **Article** — [HYOAI from 1.1 to 1.7: compare mode, tools, MCP, projects and the embedded widget](https://www.zenetys.com/en/news/hyoai-from-1-1-to-1-7-compare-mode-tools-mcp-projects-and-the-embedded-widget/), on the ZENETYS blog
