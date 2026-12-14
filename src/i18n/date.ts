@@ -2,6 +2,7 @@ import type { Locale } from "./config";
 
 const monthFormats = new Map<Locale, Intl.DateTimeFormat>();
 const dayFormats = new Map<Locale, Intl.DateTimeFormat>();
+const longDayFormats = new Map<Locale, Intl.DateTimeFormat>();
 const yearFormats = new Map<Locale, Intl.NumberFormat>();
 
 /**
@@ -57,6 +58,30 @@ export function formatDay(day: string, locale: Locale): string {
             new Intl.DateTimeFormat(lang, {
                 day: "numeric",
                 month: "short",
+                year: "numeric",
+                timeZone: "UTC",
+            })
+    );
+    return format.format(new Date(Date.UTC(year, month - 1, number)));
+}
+
+/**
+ * Writes a day with its full month in the language of the page, e.g. "23 novembre 2026" or
+ * "November 23, 2026".
+ *
+ * @param day - Day as YYYY-MM-DD
+ * @param locale - Language to write the day in
+ * @returns The day, the month and the year, in the order of the language
+ */
+export function formatLongDay(day: string, locale: Locale): string {
+    const [year, month, number] = day.split("-").map(Number);
+    const format = cached(
+        longDayFormats,
+        locale,
+        (lang) =>
+            new Intl.DateTimeFormat(lang, {
+                day: "numeric",
+                month: "long",
                 year: "numeric",
                 timeZone: "UTC",
             })

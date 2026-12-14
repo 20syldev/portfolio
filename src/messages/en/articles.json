@@ -2,6 +2,10 @@
     "back": "Back to projects",
     "blog": "The Zenetys blog",
     "title": "Articles",
-    "subtitle": "Formatted for the Zenetys blog",
-    "note": "Written by Zenetys, formatted and integrated into the web by me. The articles are in French."
+    "subtitle": "Written or formatted for the Zenetys blog",
+    "note": "Written by Zenetys, formatted and integrated into the web by me. The articles are in French.",
+    "written.title": "Written by me",
+    "written.note": "Written and signed by me, about HYOAI.",
+    "layout.title": "Formatted by me",
+    "reading": "{minutes} min read"
 }

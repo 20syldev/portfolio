@@ -2,6 +2,10 @@
     "back": "Retour aux projets",
     "blog": "Le blog Zenetys",
     "title": "Articles",
-    "subtitle": "Mis en forme pour le blog Zenetys",
-    "note": "Rédaction by Zenetys, mise en forme et intégration web de mon côté."
+    "subtitle": "Écrits ou mis en forme pour le blog Zenetys",
+    "note": "Rédaction by Zenetys, mise en forme et intégration web de mon côté.",
+    "written.title": "Écrits par moi",
+    "written.note": "Rédigés et signés de mon nom, à propos de HYOAI.",
+    "layout.title": "Mis en forme par moi",
+    "reading": "{minutes} min de lecture"
 }
