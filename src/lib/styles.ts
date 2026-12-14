@@ -10,8 +10,8 @@ import { type CSSProperties, isValidElement, type ReactNode } from "react";
  *
  * A link wrapping inline code leaves the code chip untouched and drops its own padding
  * instead, so the bubble lands exactly on the chip the reader already sees. The nested
- * `<code>` only gives up its background on hover, which leaves the bubble a single solid box
- * with no second background inside it and no geometry change between the two states.
+ * `<code>` gives up its background and its own text colour on hover, which leaves the bubble a
+ * single solid box with readable text and no geometry change between the two states.
  *
  * The bubble colour reads from `--link-tint`, which {@link linkTint} sets per keyword.
  */
@@ -20,6 +20,7 @@ export const linkStyles = [
     "-mx-1.5 px-1.5 py-0.5 rounded-sm transition-colors",
     "has-[code]:mx-0 has-[code]:p-0 has-[code]:rounded",
     "hover:[&_code]:bg-transparent focus-visible:[&_code]:bg-transparent",
+    "hover:[&_code]:text-inherit focus-visible:[&_code]:text-inherit",
     "hover:bg-[var(--link-tint,var(--color-primary))]",
     "hover:text-[var(--link-tint-fg,var(--color-primary-foreground))]",
     "hover:no-underline",
