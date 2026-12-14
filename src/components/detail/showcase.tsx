@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { Children, createContext, type ReactNode, useContext, useRef, useState } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -68,8 +68,51 @@ interface FigureProps {
     eager?: boolean;
 }
 
+// Whether a figure stands in a row, which then carries the margin and the caption
+const InRow = createContext(false);
+
+interface RowProps {
+    children: ReactNode;
+    caption?: ReactNode;
+}
+
 /**
- * Image placed in the content, with its caption. A click opens the full-size view.
+ * Images written on consecutive lines of a page, shown side by side under a single caption.
+ * From four images up, they stand two by two on a phone and four abreast on a wide screen.
+ *
+ * @param props - Component props
+ * @param props.children - Images of the row, each opening the full-size view on its own
+ * @param props.caption - Caption of the whole row, none when absent
+ * @returns The figure holding the grid of images
+ */
+export function Row({ children, caption }: RowProps) {
+    const count = Children.count(children);
+
+    return (
+        <figure className="my-8">
+            <InRow value={true}>
+                <div
+                    className={cn(
+                        "grid gap-2",
+                        count === 3 ? "sm:grid-cols-3" : "grid-cols-2",
+                        count > 3 && "lg:grid-cols-4"
+                    )}
+                >
+                    {children}
+                </div>
+            </InRow>
+            {caption && (
+                <figcaption className="mt-2 text-center text-xs text-muted-foreground">
+                    {caption}
+                </figcaption>
+            )}
+        </figure>
+    );
+}
+
+/**
+ * Image placed in the content, with its caption unless it stands in a row.
+ * A click opens the full-size view.
  * A portrait image is narrowed and centred so that it stays no taller than portraitHeight.
  *
  * @param props - Component props
@@ -77,17 +120,18 @@ interface FigureProps {
  * @param props.onOpen - Opens the full-size view on this image
  * @param props.className - Classes of the figure, e.g. to replace the prose margin
  * @param props.eager - Loads the image right away, for the first image of a page
- * @returns The figure with its zoom button and caption
+ * @returns The figure with its zoom button, and its caption outside a row
  */
 export function Figure({ image, onOpen, className, eager }: FigureProps) {
     const t = useT("detail");
+    const inRow = useContext(InRow);
     const maxWidth =
         image.height > image.width
             ? Math.round((portraitHeight * image.width) / image.height)
             : undefined;
 
     return (
-        <figure className={cn("my-8", className)}>
+        <figure className={cn(inRow ? "min-w-0" : "my-8", className)}>
             <button
                 type="button"
                 onClick={onOpen}
@@ -100,9 +144,11 @@ export function Figure({ image, onOpen, className, eager }: FigureProps) {
                     <Maximize2 className="h-4 w-4" />
                 </span>
             </button>
-            <figcaption className="mt-2 text-center text-xs text-muted-foreground">
-                {image.alt}
-            </figcaption>
+            {!inRow && (
+                <figcaption className="mt-2 text-center text-xs text-muted-foreground">
+                    {image.alt}
+                </figcaption>
+            )}
         </figure>
     );
 }

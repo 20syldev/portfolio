@@ -1,13 +1,23 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { type ComponentPropsWithoutRef, type ReactNode, useRef, useState } from "react";
+import {
+    Children,
+    type ComponentPropsWithoutRef,
+    isValidElement,
+    type ReactElement,
+    type ReactNode,
+    useRef,
+    useState,
+} from "react";
 import type { ExtraProps } from "react-markdown";
 
 import { useDragScroll } from "@/hooks/scroll";
 import { useT } from "@/i18n/provider";
 import { linkStyles, linkTint } from "@/lib/styles";
 import { cn } from "@/lib/utils";
+
+import { Row } from "./showcase";
 
 /**
  * Extracts custom identifier from markdown heading (format: Title {#id}).
@@ -39,18 +49,42 @@ function parseHeadingId(children: ReactNode): { id: string | null; text: ReactNo
 }
 
 /**
- * Paragraph that renders no <p> when it only holds an image.
- * The image becomes a figure, which cannot sit inside a paragraph.
+ * Tells an image of the site, written with a path from the root, from a remote one.
+ *
+ * @param node - Child of a paragraph in the markdown tree
+ * @returns True for a local image
+ */
+function isLocalImage(node: NonNullable<ExtraProps["node"]>["children"][number]): boolean {
+    if (node.type !== "element" || node.tagName !== "img") return false;
+    return String(node.properties.src).startsWith("/");
+}
+
+/**
+ * Paragraph that renders no <p> around a lone image or a row of local ones.
+ * Images on consecutive lines form such a row, captioned by an italic line that closes it.
  *
  * @param props - Component props
  * @param props.children - Paragraph content
- * @param props.node - Markdown node, read to detect a paragraph made of a single image
- * @returns The paragraph, or its bare children when it only holds an image
+ * @param props.node - Markdown node, read to detect a paragraph made of images
+ * @returns The paragraph, its bare image, or the row of its images
  */
 function Paragraph({ children, node, ...props }: ComponentPropsWithoutRef<"p"> & ExtraProps) {
-    const nodes = node?.children.filter((c) => c.type !== "text" || c.value.trim());
-    if (nodes?.length === 1 && nodes[0].type === "element" && nodes[0].tagName === "img") {
+    const nodes = node?.children.filter((c) => c.type !== "text" || c.value.trim()) ?? [];
+    if (nodes.length === 1 && nodes[0].type === "element" && nodes[0].tagName === "img") {
         return <>{children}</>;
+    }
+
+    const last = nodes.at(-1);
+    const captioned = last?.type === "element" && last.tagName === "em";
+    const images = captioned ? nodes.slice(0, -1) : nodes;
+
+    if (images.length > 1 && images.every(isLocalImage)) {
+        const elements = Children.toArray(children).filter((child) => isValidElement(child));
+        const caption = captioned
+            ? (elements.pop() as ReactElement<{ children: ReactNode }>).props.children
+            : undefined;
+
+        return <Row caption={caption}>{elements}</Row>;
     }
 
     return (
