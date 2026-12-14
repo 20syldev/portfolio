@@ -14,12 +14,20 @@ Il y a un seul interlocuteur, du premier appel à la maintenance, et le site [ly
 
 Le site existe en français et en anglais, et il est lui-même fait avec **Next.js** et **TypeScript**.
 
+![L'identité LysLab : le logo, les couleurs et la typo du studio, réunis dans une charte graphique](/images/projects/lyslab/identity)
+
 ## Ce que fait LysLab {#offers}
 
 - **Sites vitrines et landing pages** : un site sur mesure qui présente une activité et se lit parfaitement sur mobile, avec une interface pour modifier soi-même les textes et les images, un SEO technique soigné et des statistiques sans cookies
 - **Applications web et SaaS** : une idée devenue produit en ligne, avec comptes clients, réservation, tableaux de bord et API, développée en TypeScript, testée et documentée pour pouvoir évoluer
 - **Dans la poche des clients** : la réservation se fait depuis le téléphone, sans rien installer, et arrive aussitôt dans le tableau de bord
 - **Hébergement et maintenance** : serveur, nom de domaine, HTTPS, sauvegardes, mises à jour de sécurité et surveillance sont pris en charge, avec une seule facture par mois
+
+![L'offre Site : le titre du site d'un studio de yoga, modifié en direct et prêt à être publié](/images/projects/lyslab/site)
+![L'offre Application : les réservations et le chiffre du mois dans le tableau de bord](/images/projects/lyslab/app)
+![L'offre Mobile : la réservation confirmée sur le téléphone](/images/projects/lyslab/mobile)
+![L'offre Hébergement : le domaine, les sauvegardes, les mises à jour et la surveillance](/images/projects/lyslab/hosting)
+_Du site à l'hébergement : les quatre offres sur un exemple fictif, un studio de yoga_
 
 ## La méthode {#method}
 
@@ -39,3 +47,5 @@ Un site se juge d'un coup d'œil, puis à l'usage, et LysLab soigne les deux :
 - **Fluide** : des animations qui guident l'œil, que le réglage « réduire les animations » de l'appareil retire toutes
 - **Accessible** : une navigation complète au clavier et un repère de focus bien visible
 - **Léger** : ni vidéo en fond, ni script superflu, ni suivi, ni service tiers, pour un site sobre qui coûte moins cher à héberger
+
+![L'accueil de lyslab.dev sur ordinateur et sur téléphone](/images/projects/lyslab/devices)

@@ -10,12 +10,20 @@ There is a single contact, from the first call to the maintenance, and the site 
 
 The site exists in French and in English, and it is itself built with **Next.js** and **TypeScript**.
 
+![The LysLab identity: the studio's logo, colors and typeface, gathered in a brand guide](/images/projects/lyslab/identity)
+
 ## What LysLab does {#offers}
 
 - **Showcase websites and landing pages**: a custom site that presents an activity and reads perfectly on mobile, with an interface to edit the texts and images yourself, careful technical SEO and statistics without cookies
 - **Web applications and SaaS**: an idea turned into an online product, with customer accounts, booking, dashboards and an API, built in TypeScript, tested and documented so it can grow
 - **In the customers' pocket**: booking is done from the phone, with nothing to install, and lands right away in the dashboard
 - **Hosting and maintenance**: server, domain name, HTTPS, backups, security updates and monitoring are taken care of, with a single invoice per month
+
+![The Site offer: the headline of a yoga studio's website, edited live and ready to publish](/images/projects/lyslab/site)
+![The Application offer: the bookings and the month's revenue in the dashboard](/images/projects/lyslab/app)
+![The Mobile offer: the booking confirmed on the phone](/images/projects/lyslab/mobile)
+![The Hosting offer: the domain, backups, updates and monitoring](/images/projects/lyslab/hosting)
+_From site to hosting: the four offers, illustrated with a fictional yoga studio_
 
 ## The method {#method}
 
@@ -35,3 +43,5 @@ A site is judged at a glance, then in use, and LysLab takes care of both:
 - **Smooth**: animations that guide the eye, all removed by the "reduce motion" setting of the device
 - **Accessible**: full keyboard navigation and a clearly visible focus mark
 - **Light**: no background video, no needless script, no tracking, no third-party service, for a lean site that costs less to host
+
+![The lyslab.dev home page on a computer and on a phone](/images/projects/lyslab/devices)
