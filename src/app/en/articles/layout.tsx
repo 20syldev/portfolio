@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { alternatesFor, openGraphFor } from "@/lib/alternates";
 
 const description =
-    "The Zenetys blog articles that I formatted and integrated into the company website. The articles are written in French.";
+    "The Zenetys blog articles that I wrote, about HYOAI, and the ones, written in French, that I formatted and integrated into the company website.";
 
 export const metadata: Metadata = {
     title: "Articles - Sylvain L.",
