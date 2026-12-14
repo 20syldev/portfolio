@@ -7,7 +7,9 @@ import docData from "./docs-en.json";
 import projectData from "./projects-en.json";
 import veilleData from "./veille-en.json";
 
-type ProjectText = Partial<Pick<Project, "name" | "description" | "longDescription" | "tags">> &
+type ProjectText = Partial<
+    Pick<Project, "name" | "description" | "longDescription" | "tags" | "article">
+> &
     Pick<Project, "hasContent">;
 
 type VeilleText = Partial<Pick<Veille, "description" | "keywords">>;

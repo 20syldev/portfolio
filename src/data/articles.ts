@@ -1,4 +1,5 @@
-// Zenetys blog articles laid out and integrated during the work-study program.
+// Zenetys blog articles of the work-study program: the ones I wrote and the ones I laid out.
+import type { Locale } from "@/i18n/config";
 import type { Phrase } from "@/i18n/phrase";
 
 export interface Article {
@@ -7,7 +8,53 @@ export interface Article {
     date: string;
 }
 
+export interface WrittenArticle {
+    title: Phrase;
+    description: Phrase;
+    url: Phrase;
+    date: string;
+    minutes: Record<Locale, number>;
+    cover: string;
+}
+
 export const blog = "https://www.zenetys.com/actu/";
+
+export const written: WrittenArticle[] = [
+    {
+        title: {
+            fr: "HYOAI de la 1.1 à la 1.7 : comparaison, outils, MCP, projets et widget intégré",
+            en: "HYOAI from 1.1 to 1.7: compare mode, tools, MCP, projects and the embedded widget",
+        },
+        description: {
+            fr: "Dix-sept versions, de la 1.1.0 à la 1.7.1, avec six pull requests de trois contributeurs externes dont cinq reprises en tout ou partie : comparaison fiabilisée, outils avec validation, serveurs MCP, réglages revus, projets, widget intégré, animations.",
+            en: "Seventeen versions, from 1.1.0 to 1.7.1, with six pull requests from three outside contributors, five of them taken in whole or in part: a more reliable compare mode, tools with approval, MCP servers, redesigned settings, projects, an embedded widget, animations.",
+        },
+        url: {
+            fr: "https://www.zenetys.com/actu/hyoai-de-la-1-1-a-la-1-7-comparaison-outils-mcp-projets-et-widget-integre/",
+            en: "https://www.zenetys.com/en/news/hyoai-from-1-1-to-1-7-compare-mode-tools-mcp-projects-and-the-embedded-widget/",
+        },
+        date: "2026-11-23",
+        minutes: { fr: 14, en: 13 },
+        cover: "/images/articles/hyoai.webp",
+    },
+    {
+        title: {
+            fr: "HYOAI : un client de chat IA sans backend, dans le navigateur",
+            en: "HYOAI: an AI chat client with no backend, in the browser",
+        },
+        description: {
+            fr: "HYOAI (Host Your Own AI), le client de chat IA open source de Zenetys : une application entièrement statique, le navigateur parle directement au serveur d'inférence et les conversations restent stockées en local.",
+            en: "HYOAI (Host Your Own AI), the open-source AI chat client of Zenetys: a 100% static application, the browser talks directly to the inference server and conversations remain stored locally.",
+        },
+        url: {
+            fr: "https://www.zenetys.com/actu/hyoai-un-client-de-chat-ia-sans-backend-dans-le-navigateur/",
+            en: "https://www.zenetys.com/en/news/hyoai-an-ai-chat-client-with-no-backend-in-the-browser/",
+        },
+        date: "2026-08-26",
+        minutes: { fr: 12, en: 11 },
+        cover: "/images/articles/hyoai.webp",
+    },
+];
 
 export const articles: Article[] = [
     {
