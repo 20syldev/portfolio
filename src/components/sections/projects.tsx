@@ -2,7 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 
 import { CardDialog } from "@/components/dialogs/card";
 import { ProjectCard } from "@/components/ui/project";
@@ -105,8 +105,13 @@ export function Projects() {
                         className={`grid w-full max-w-7xl gap-4 px-2 ${loading ? "invisible" : "stagger-children"}`}
                         style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
                     >
-                        {previewProjects.map((project) => (
-                            <ProjectCard key={project.id} project={project} onOpen={open} />
+                        {previewProjects.map((project, index) => (
+                            <ProjectCard
+                                key={project.id}
+                                project={project}
+                                onOpen={open}
+                                style={{ "--i": index } as CSSProperties}
+                            />
                         ))}
                     </div>
                     <Link

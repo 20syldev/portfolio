@@ -20,7 +20,7 @@ import {
     Sparkles,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import { Footer } from "@/components/layout/footer";
 import { Badge } from "@/components/ui/badge";
@@ -289,22 +289,25 @@ function WorkRole({ work, onProjects }: { work: ParcoursWork; onProjects?: () =>
  * @param props.entry - The formation to display
  * @param props.works - The work-study roles, of which those held during the formation are shown
  * @param props.onProjects - Called by the role buttons instead of navigating
+ * @param props.index - Position in the staggered timeline
  * @returns The rendered timeline section
  */
 function ParcoursSection({
     entry,
     works,
     onProjects,
+    index,
 }: {
     entry: ParcoursEntry;
     works: ParcoursWork[];
     onProjects?: () => void;
+    index: number;
 }) {
     const t = useT("parcours");
     const roles = rolesFor(entry, works);
 
     return (
-        <section id={entry.id} className="relative">
+        <section id={entry.id} className="relative" style={{ "--i": index } as CSSProperties}>
             <span
                 aria-hidden
                 className={`absolute left-0 top-1.5 h-3 w-3 rounded-full ring-4 ring-background ${
@@ -498,12 +501,13 @@ export function Parcours({ onProjects }: { onProjects?: () => void }) {
                         )}
 
                         <div className="space-y-6 stagger-children">
-                            {parcours.map((entry) => (
+                            {parcours.map((entry, index) => (
                                 <ParcoursSection
                                     key={entry.id}
                                     entry={entry}
                                     works={alternance}
                                     onProjects={onProjects}
+                                    index={index}
                                 />
                             ))}
                         </div>

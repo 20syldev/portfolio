@@ -1,3 +1,5 @@
+import { type CSSProperties } from "react";
+
 import { Badge } from "@/components/ui/badge";
 import { MetaBadges } from "@/components/ui/meta";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,6 +14,7 @@ import { useT } from "@/i18n/provider";
 interface ProjectCardProps {
     project: Project;
     onOpen: (project: Project) => void;
+    style?: CSSProperties;
 }
 
 /**
@@ -21,9 +24,10 @@ interface ProjectCardProps {
  * @param props - Component props
  * @param props.project - Project to display
  * @param props.onOpen - Called with the project when the card is clicked
+ * @param props.style - Inline style of the card, such as its position in a staggered grid
  * @returns The rendered project card
  */
-export function ProjectCard({ project, onOpen }: ProjectCardProps) {
+export function ProjectCard({ project, onOpen, style }: ProjectCardProps) {
     const t = useT("projects");
     const { versions, released, loading } = useApi();
     const status = useStatus()(project.id);
@@ -43,6 +47,7 @@ export function ProjectCard({ project, onOpen }: ProjectCardProps) {
             asChild
             status={status}
             inactive={project.archived || project.paused}
+            style={style}
             className="relative gap-2 text-left hover:cursor-pointer"
         >
             <button onClick={() => onOpen(project)}>
