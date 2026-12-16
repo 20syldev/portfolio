@@ -8,6 +8,8 @@ longDescription: "Interactive 3D animation of a donut in ASCII characters. Contr
 Here is... a donut, animated with ASCII characters in JavaScript.
 You can control the animation with sliders that let you adjust the speed and size.
 
+This project is **archived**: the animation can still be seen on [donut.sylvain.sh](https://donut.sylvain.sh) and the code is available on [GitHub](https://github.com/20syldev/donut).
+
 ## Features {#features}
 
 A spinning donut is displayed in a 3D space, generated entirely from ASCII characters.

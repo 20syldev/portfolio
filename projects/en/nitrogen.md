@@ -9,6 +9,8 @@ NitroGen is a Discord bot that generates random Nitro codes from a string of ran
 The bot works on a luck system to get free Nitro codes.
 The generated codes follow the official Discord Nitro format, with a string of random alphanumeric characters.
 
+This project is **archived**: the code is still available on [GitHub](https://github.com/20syldev/NitroGen).
+
 ## Features {#features}
 
 The bot includes a role system with different cooldown levels:

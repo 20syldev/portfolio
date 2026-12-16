@@ -13,6 +13,8 @@ NitroGen est un bot Discord qui génère des codes Nitro aléatoires grâce à u
 Le bot fonctionne avec un système de chance pour obtenir des codes Nitro gratuits.
 Les codes générés suivent le format officiel Discord Nitro avec une suite de caractères alphanumériques aléatoires.
 
+Le projet est aujourd'hui **archivé** : le code reste consultable sur [GitHub](https://github.com/20syldev/NitroGen).
+
 ## Fonctionnalités {#features}
 
 Le bot inclut un système de rôles avec différents niveaux de cooldown :

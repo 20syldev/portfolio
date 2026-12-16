@@ -13,6 +13,8 @@ archived: true
 Voici... un donut, animé à l'aide de caractères ASCII en JavaScript.
 Vous pouvez contrôler l'animation grâce à des curseurs qui vous permettent d'ajuster la vitesse et la taille.
 
+Le projet est aujourd'hui **archivé** : l'animation reste visible sur [donut.sylvain.sh](https://donut.sylvain.sh) et le code consultable sur [GitHub](https://github.com/20syldev/donut).
+
 ## Fonctionnalités {#features}
 
 Un donut en rotation est affiché dans un espace 3D, généré entièrement par des caractères ASCII.
