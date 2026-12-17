@@ -51,6 +51,8 @@ Une requête qui passe est comptée, une requête refusée ne compte nulle part 
 `createQuota` et `createCounter` savent décider sans compter : `peek` donne la réponse que `check` donnerait, et `commit` compte la requête quand l'appelant a tranché, si bien qu'une requête n'use que les budgets des limiteurs qu'elle a passés et qu'un client refusé n'épuise pas les autres.
 À l'inverse, `countRefused` laisse une rafale refusée prolonger la pénalité du client, sur `createLimiter` et sur `createQuota`, et `sweep(now)` avec `size` libèrent la mémoire d'un serveur au repos et disent combien de clés sont tenues.
 
+![Un quota de 2 requêtes par heure à 10 h 15 UTC : les deux premières passent, la troisième est refusée avec le nombre de secondes à attendre, et resetAt donne la fin de l'heure en secondes epoch, soit 11 h UTC](/images/projects/limiter/quota)
+
 ## Les réponses {#answers}
 
 - **Acceptée** — `{ ok: true, limit, remaining, reset, resetAt }` : `remaining` requêtes restent et la plus ancienne quitte la fenêtre dans `reset` secondes
@@ -77,9 +79,13 @@ const decision = burst.check(ip, now);
 const answer = decision.ok ? hourly.check(ip, now) : decision;
 ```
 
+![Un serveur node:http qui pose les en-têtes X-RateLimit sur chaque réponse, puis répond 429 avec Retry-After une fois le quota de 2 requêtes atteint, vu avec curl](/images/projects/limiter/headers)
+
 ## Comment ça marche {#how}
 
 Une clé est comptée sur une **fenêtre glissante** : une requête reste comptée tant qu'elle n'a pas `window` millisecondes. Avec `window: 10_000` et `client: 3`, des requêtes à 0, 2000 et 4000 remplissent le plafond, une requête à 5000 est refusée avec `retryAfter: 5`, et une requête à 10 000 passe car la première est sortie.
+
+![Une fenêtre de 10 secondes qui accepte 3 requêtes par clé : les trois premières passent, les deux suivantes sont refusées avec le nombre de secondes à attendre, et la requête à 10 000 ms repasse](/images/projects/limiter/window)
 
 Le plafond global se compte au contraire sur une **fenêtre fixe** : elle s'ouvre à la première vérification, puis de nouveau à la première vérification qui suit sa fin, et toute requête qui passe y est comptée.
 Une clé de `createQuota` se compte, elle, sur une **fenêtre fixe alignée sur l'horloge** : toutes les clés changent de fenêtre au même instant, un multiple de `window` depuis l'epoch, et `createCounter` compte lui aussi sur une fenêtre fixe, qui s'ouvre quand on le dit.

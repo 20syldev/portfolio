@@ -47,6 +47,8 @@ A request that goes through is counted, a rejected request is counted nowhere: a
 `createQuota` and `createCounter` can decide without counting: `peek` gives the answer `check` would give, and `commit` counts the request once the caller has decided, so a request only uses the budgets of the limiters it passed and a rejected client does not exhaust the others.
 Conversely, `countRefused` lets a rejected burst extend the client's penalty, on `createLimiter` and on `createQuota`, and `sweep(now)` with `size` free the memory of an idle server and tell how many keys are held.
 
+![A quota of 2 requests per hour at 10:15 UTC: the first two go through, the third is rejected with the number of seconds to wait, and resetAt gives the end of the hour in epoch seconds, which is 11:00 UTC](/images/projects/limiter/quota)
+
 ## The responses {#answers}
 
 - **Accepted** — `{ ok: true, limit, remaining, reset, resetAt }`: `remaining` requests are left and the oldest leaves the window in `reset` seconds
@@ -73,9 +75,13 @@ const decision = burst.check(ip, now);
 const answer = decision.ok ? hourly.check(ip, now) : decision;
 ```
 
+![A node:http server that sets the X-RateLimit headers on every response, then answers 429 with Retry-After once the quota of 2 requests is reached, seen with curl](/images/projects/limiter/headers)
+
 ## How it works {#how}
 
 A key is counted over a **sliding window**: a request stays counted until it is `window` milliseconds old. With `window: 10_000` and `client: 3`, requests at 0, 2000 and 4000 fill the cap, a request at 5000 is rejected with `retryAfter: 5`, and a request at 10,000 goes through since the first one has left.
+
+![A 10-second window that accepts 3 requests per key: the first three go through, the next two are rejected with the number of seconds to wait, and the request at 10,000 ms goes through again](/images/projects/limiter/window)
 
 The global cap, on the other hand, is counted over a **fixed window**: it opens at the first check, then again at the first check after its end, and every request that goes through is counted in it.
 A key of `createQuota`, for its part, is counted over a **fixed window aligned on the clock**: all the keys change window at the same instant, a multiple of `window` since the epoch, and `createCounter` counts over a fixed window too, which opens when you say.
