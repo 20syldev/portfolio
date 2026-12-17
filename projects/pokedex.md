@@ -42,6 +42,15 @@ Les données des 1 025 Pokémon viennent de [PokéAPI](https://pokeapi.co) et so
 - **Hautes herbes** — une grande carte à fouiller pour trouver des pièces, 400 par jour au plus
 - **Thème clair, sombre ou système** — réglé sur le système par défaut
 
+![La page Mon équipe avec six Pokémon : la composition, puis le verdict, la couverture d'attaque, les statistiques moyennes et le tableau de défense par type](/images/projects/pokedex/team)
+
+Le comparateur place jusqu'à trois Pokémon côte à côte, avec un verdict, un radar et un tableau où la meilleure valeur de chaque statistique est marquée, et la page Jeux réunit le solde de pièces, le quiz, les hautes herbes et les boosters.
+
+![Le comparateur avec Dracaufeu, Tortank et Florizarre : leurs faiblesses, le verdict, puis le radar et le tableau des statistiques](/images/projects/pokedex/compare)
+![La page Jeux avec le solde de pièces, le quiz Pokémon, les hautes herbes et les boosters](/images/projects/pokedex/games)
+
+Les captures viennent du vrai site, sans les illustrations des Pokémon, qui appartiennent à leurs ayants droit.
+
 ## Design et accessibilité {#design}
 
 L'habillage s'appelle « Dex signé » : une coque de Pokédex rouge, du papier crème, les polices Bricolage Grotesque pour les titres et Outfit pour le texte, une icône par type et une carte qui signe l'auteur.

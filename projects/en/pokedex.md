@@ -38,6 +38,15 @@ The data of the 1,025 Pokémon comes from [PokéAPI](https://pokeapi.co) and is 
 - **Tall grass** — a large map to search for coins, 400 a day at most
 - **Light, dark or system theme** — set to the system by default
 
+![The My team page with six Pokémon: the lineup, then the verdict, the attack coverage, the average stats and the defense table by type](/images/projects/pokedex/team)
+
+The comparison puts up to three Pokémon side by side, with a verdict, a radar and a table where the best value of each stat is marked, and the Games page brings together the coin balance, the quiz, the tall grass and the boosters.
+
+![The comparison with Charizard, Blastoise and Venusaur: their weaknesses, the verdict, then the radar and the stats table](/images/projects/pokedex/compare)
+![The Games page with the coin balance, the Pokémon quiz, the tall grass and the boosters](/images/projects/pokedex/games)
+
+The screenshots come from the real site, without the Pokémon illustrations, which belong to their rights holders.
+
 ## Design and accessibility {#design}
 
 The look is called "Dex signé": a red Pokédex shell, cream paper, the Bricolage Grotesque font for titles and Outfit for text, an icon per type and a card that signs the author.
