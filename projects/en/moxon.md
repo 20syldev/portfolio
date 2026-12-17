@@ -32,7 +32,7 @@ This architectural style makes integration simple and accessible, with no comple
 
 The package covers a wide range of areas, and almost every module can be used both as an import and over HTTP:
 
-**Visual generation** — QR codes, barcodes, deterministic avatars, captchas, SVG placeholders and charts (bar, line, pie, donut).
+**Visual generation** — QR codes, barcodes, deterministic avatars, captchas, SVG placeholders, charts (bar, line, pie, donut) and the WCAG contrast of two colors.
 
 ![Six endpoints that answer with an image rather than JSON: QR code, barcode, deterministic avatar, captcha, bar chart and badge, each with the request that produced it. The API has no theme: the dark version is the same call with other color parameters](/images/projects/moxon/gallery)
 
@@ -84,22 +84,25 @@ node server.mjs
 
 From a clone of the repository, `npm run build && npm start` does the same thing.
 
+A Docker image is also published with every release (`ghcr.io/moxondev/api:latest`) and checks itself; behind a reverse proxy, `TRUSTED_PROXIES` says which address to trust so that the limits count the real clients.
+
 The [integration guide](/en/help/packages/api) covers the installation, both uses and complete examples for the main modules.
 
 ## Architecture {#architecture}
 
 The API is built in **strict TypeScript** with a modular architecture:
 
-- `src/modules/` — one TypeScript file per endpoint, sorted by version (`v4/`, `v5/`), with `v6` reusing the `v5` modules
-- `src/endpoints/` — endpoints declared as data contracts (parameters, example request), from which the HTTP route and the experimental `@moxon/api/manifest` manifest are derived; `hash` was the first one to be declared this way
-- `src/middleware/` — CORS, rate limiting, logging, error handler
+- `src/modules/` — one TypeScript file per endpoint, sorted by version (`v4/`, `v5/`, `v6/`), with `v6` reusing the `v5` modules and only adding `badge` and `contrast`
+- `src/endpoints/` — the 42 endpoints that answer in JSON and keep no state, declared as data contracts (parameters, example request), from which the HTTP route and the experimental `@moxon/api/manifest` manifest are derived (43 entries, because `levenshtein` changes method in `v6`); images, chat, tic-tac-toe and the captcha and proof-of-work verifications are not declared yet
+- `src/middleware/` — CORS, rate limiting (on `@moxon/limiter`), logging, error handler
 - `src/routes/` — routers split by HTTP method
 - `src/config/` — pricing plans, route versioning, environment variables
-- `src/storage/` — in-memory storage for the chat, tic-tac-toe and the rate limiter
+- `src/storage/` — in-memory storage for the chat, tic-tac-toe and the hourly quota per IP address
 
 Versions **v4, v5 and v6** are served side by side, with **v6** being the current version; versions v1 to v3 were removed with 6.0.0, released under the former name `@20syldev/api`.
 v6 keeps the same modules as v5 but changes the HTTP contract: captcha in challenge mode by default, `levenshtein` as a `POST`, chat and tic-tac-toe identifiers passed in the request body, and no more `PATCH` or `DELETE` routes.
-The project includes a suite of **more than 1,000 tests** (unit + HTTP integration) using native `node:test`.
+Every v6 failure also carries a stable, machine-readable `code` next to its description (`missing_parameter`, `invalid_token`, `rate_limit_burst`, `payload_too_large`...), while v4 and v5 keep their original answers.
+The project includes a suite of **more than 7,000 tests** (unit + HTTP integration) using native `node:test`.
 
 Finally, the `/latest` prefix redirects to the current version with a `307`, which preserves the method and the body of the request — so `POST` calls are redirected correctly, not just `GET`.
 
@@ -130,13 +133,14 @@ So you can run the same API yourself, minus that plugin.
 
 ## Security {#security}
 
-- **Tiered rate limiting** — `2,000 req/hour` per IP with open access, higher tiers (up to `10,000`) with a token, always counted per IP, burst protection calibrated per plan (`50` to `200 req/10s`) and a global cap of `50,000 req/hour`
+- **Tiered rate limiting** — `2,000 req/hour` per IP with open access, higher tiers (up to `10,000`) with a token, always counted per IP, burst protection calibrated per plan (`50` to `200 req/10s`), a cap per IPv6 `/48` network and a global cap of `50,000 req/hour`, all counted by [`@moxon/limiter`](/en/project/limiter); an invalid limit stops the instance at startup instead of answering `429` to everyone
 - **Bearer authentication** — optional token in the `Authorization` header, with the `GET /auth` endpoint to check its tier and its limits
 - **Security headers** — `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`
+- **Quiet responses** — `X-Robots-Tag: noindex` on every response, no more `X-Powered-By` header, and `GET /favicon.ico` answers `204` before the limiter: a browser tab does not spend the quota
 - **External hosts** — `/hyperplanning` (deprecated) requires `HTTPS` and rejects `localhost` and the usual private IPv4 addresses, without DNS resolution or redirect control
 - **Protected logs** — `/logs` stays closed as long as no token is configured, and parameter values are stripped from the logged requests
 - **Body limit** — `10 kb` for `express.json()` and `express.urlencoded()`
-- **Error filtering** — paths and stack traces hidden in error responses, unknown endpoints answered with a structured JSON `404`
+- **Error filtering** — paths and stack traces hidden in error responses, unknown endpoints answered with a structured JSON `404`, `Allow` on every `405` and `WWW-Authenticate: Bearer` on a `401` (except on `/logs`)
 
 ## Get started now {#start}
 

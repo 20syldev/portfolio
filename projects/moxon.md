@@ -38,7 +38,7 @@ Ce style d'architecture rend l'intégration simple et accessible, sans nécessit
 
 Le package couvre un large spectre de domaines, presque tous les modules étant utilisables aussi bien en import qu'en HTTP :
 
-**Génération visuelle** — QR codes, codes-barres, avatars déterministes, captchas, placeholders SVG et graphiques (bar, line, pie, donut).
+**Génération visuelle** — QR codes, codes-barres, avatars déterministes, captchas, placeholders SVG, graphiques (bar, line, pie, donut) et contraste WCAG de deux couleurs.
 
 ![Six endpoints qui répondent par une image plutôt que du JSON : QR code, code-barres, avatar déterministe, captcha, graphique en barres et badge, chacun avec la requête qui l'a produit. L'API n'a pas de thème : la version sombre est le même appel avec d'autres paramètres de couleur](/images/projects/moxon/gallery)
 
@@ -90,22 +90,25 @@ node server.mjs
 
 Depuis un clone du dépôt, `npm run build && npm start` fait la même chose.
 
+Une image Docker est aussi publiée à chaque release (`ghcr.io/moxondev/api:latest`) et se vérifie elle-même ; derrière un reverse proxy, `TRUSTED_PROXIES` indique à quelle adresse se fier pour que les limites comptent les vrais clients.
+
 Le [guide d'intégration](/help/packages/api) présente l'installation, les deux usages et des exemples complets pour les principaux modules.
 
 ## Architecture {#architecture}
 
 L'API est développée en **TypeScript strict** avec une architecture modulaire :
 
-- `src/modules/` — un fichier TypeScript par endpoint, rangé par version (`v4/`, `v5/`), la `v6` réutilisant les modules de la `v5`
-- `src/endpoints/` — les endpoints déclarés comme des contrats de données (paramètres, exemple de requête), dont sont tirés la route HTTP et le manifeste expérimental `@moxon/api/manifest` ; `hash` est le premier à l'avoir été
-- `src/middleware/` — CORS, rate limiting, logging, error handler
+- `src/modules/` — un fichier TypeScript par endpoint, rangé par version (`v4/`, `v5/`, `v6/`), la `v6` réutilisant les modules de la `v5` et n'ajoutant que `badge` et `contrast`
+- `src/endpoints/` — les 42 endpoints qui répondent en JSON sans garder d'état, déclarés comme des contrats de données (paramètres, exemple de requête), dont sont tirés la route HTTP et le manifeste expérimental `@moxon/api/manifest` (43 entrées, car `levenshtein` change de méthode en `v6`) ; les images, le chat, le morpion et les vérifications de captcha et de preuve de travail n'y sont pas encore
+- `src/middleware/` — CORS, rate limiting (sur `@moxon/limiter`), logging, error handler
 - `src/routes/` — routeurs séparés par méthode HTTP
 - `src/config/` — plans tarifaires, versioning des routes, variables d'environnement
-- `src/storage/` — stockage en mémoire pour le chat, le morpion et le rate limiter
+- `src/storage/` — stockage en mémoire pour le chat, le morpion et le quota horaire par adresse IP
 
 Les versions **v4, v5 et v6** sont servies côte à côte, la **v6** étant la version courante ; les versions v1 à v3 ont été retirées avec la 6.0.0, sortie sous l'ancien nom `@20syldev/api`.
 La v6 garde les mêmes modules que la v5 mais change le contrat HTTP : captcha en mode défi par défaut, `levenshtein` en `POST`, identifiants du chat et du morpion passés dans le corps de la requête, et plus aucune route `PATCH` ni `DELETE`.
-Le projet inclut une suite de **plus de 1 000 tests** (unitaires + intégration HTTP) via `node:test` natif.
+Chaque échec de la v6 porte aussi un `code` stable, lisible par une machine, à côté de sa description (`missing_parameter`, `invalid_token`, `rate_limit_burst`, `payload_too_large`...), alors que la v4 et la v5 gardent leurs réponses d'origine.
+Le projet inclut une suite de **plus de 7 000 tests** (unitaires + intégration HTTP) via `node:test` natif.
 
 Enfin, le préfixe `/latest` redirige vers la version courante avec un `307`, ce qui préserve la méthode et le corps de la requête — les appels `POST` sont donc redirigés correctement, pas seulement les `GET`.
 
@@ -136,13 +139,14 @@ Vous pouvez donc faire tourner chez vous la même API, à ce plugin près.
 
 ## Sécurité {#security}
 
-- **Rate limiting par palier** — `2 000 req/heure` par IP en accès libre, des paliers plus élevés (jusqu'à `10 000`) avec un token, toujours comptés par IP, protection anti-burst calibrée par offre (`50` à `200 req/10s`) et plafond global de `50 000 req/heure`
+- **Rate limiting par palier** — `2 000 req/heure` par IP en accès libre, des paliers plus élevés (jusqu'à `10 000`) avec un token, toujours comptés par IP, protection anti-burst calibrée par offre (`50` à `200 req/10s`), plafond par réseau IPv6 `/48` et plafond global de `50 000 req/heure`, le tout compté par [`@moxon/limiter`](/projet/limiter) ; une limite invalide arrête l'instance au démarrage, au lieu de répondre `429` à tout le monde
 - **Authentification Bearer** — token optionnel dans le header `Authorization`, avec l'endpoint `GET /auth` pour vérifier son palier et ses limites
 - **Headers de sécurité** — `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`
+- **Réponses discrètes** — `X-Robots-Tag: noindex` sur chaque réponse, plus d'en-tête `X-Powered-By`, et `GET /favicon.ico` répond `204` avant le limiteur : un onglet de navigateur ne dépense pas le quota
 - **Hôtes externes** — `/hyperplanning` (déprécié) exige `HTTPS` et refuse `localhost` et les adresses IPv4 privées usuelles, sans résolution DNS ni contrôle des redirections
 - **Journal protégé** — `/logs` reste fermé tant qu'aucun token n'est configuré, et les valeurs des paramètres sont retirées des requêtes journalisées
 - **Body limit** — `10 kb` pour `express.json()` et `express.urlencoded()`
-- **Filtrage des erreurs** — paths et stack traces masqués dans les réponses d'erreur, endpoints inconnus renvoyés en `404` JSON structuré
+- **Filtrage des erreurs** — paths et stack traces masqués dans les réponses d'erreur, endpoints inconnus renvoyés en `404` JSON structuré, `Allow` sur chaque `405` et `WWW-Authenticate: Bearer` sur un `401` (sauf sur `/logs`)
 
 ## Commencez dès maintenant {#start}
 
