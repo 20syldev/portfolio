@@ -112,9 +112,9 @@ dropr index [config] [--packages ./packages] [--out file]
 Dropr est développé en **TypeScript strict** (ESM) avec **Node.js 24** ou plus récent, et s'organise autour d'un index construit au démarrage :
 
 - `packages/` — versions publiées, rangées sous `packages/<type>/<projet>/<version>/`, chaque projet portant un `.versions.json` avec la date de chaque version
-- `src/lib/` — cœur sans API Node : routage, résolution des versions, empreintes, génération des archives tar, types MIME, réponses (dont le limiteur de débit de @moxon/limiter), pages et lecteur Markdown
+- `src/core/` — cœur sans API Node, exporté sous `dropr/core` : routage et réponses (dont le limiteur de débit de @moxon/limiter) dans `http/`, pages, thème et lecteur Markdown dans `pages/`, versions, empreintes, archives tar et types MIME dans `packages/`
 - `docs/` — les docs de Dropr en Markdown, que `scripts/docs.ts` transforme en un module généré (non versionné) avant le build, les vérifications et les tests, pour que le cœur, qui ne lit aucun disque, les embarque aussi
-- `src/` — ligne de commande et adaptateur Node : analyse des dossiers, lecture des fichiers, démarrage et configuration
+- `src/node/` et `src/cli/` — adaptateur Node (analyse des dossiers, lecture des fichiers, démarrage et configuration) et ligne de commande, les types partagés vivant dans `src/types/`
 
 Les fichiers ne sont servis que depuis leur dossier de version : un lien symbolique n'est suivi que si sa cible reste à l'intérieur.
 Les archives sont générées en JavaScript, avec des entrées triées et datées de la sortie de la version : une même version produit donc exactement les mêmes octets à chaque déploiement.
