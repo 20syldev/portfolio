@@ -26,6 +26,11 @@ Logger.ts est conçu pour être simple à utiliser tout en offrant une grande fl
 - **Événements** : écoutez les événements `log` et `clear` pour déclencher des actions
 - **TTL automatique** : suppression automatique des anciennes entrées avec l'option `maxAge`
 - **Compatible HTTP natif** : loguez directement depuis les objets `req`/`res` de Node.js
+- **Niveaux** : `debug`, `info`, `warn` et `error`, avec un niveau minimum qui écarte les entrées moins importantes
+- **Lecture filtrée** : `entries()` filtre par niveau, par date (`since`) et par nombre (`limit`), et `size` compte les entrées sans les copier
+- **Masquage** : le hook `redact` modifie ou écarte une entrée avant qu'elle soit stockée, affichée ou émise
+- **Horloge injectable** : l'option `now` fournit l'heure des entrées et du TTL, ce qui rend les tests indépendants du temps
+- **Valeurs traitées comme des données** : les caractères de contrôle et les séquences ANSI sont échappés, les boucles sont gérées et la journalisation ne lève jamais d'exception
 
 ![Les quatre thèmes de console intégrés (minimal, colored, detailed, plain) appliqués aux mêmes cinq entrées de démonstration, du plus sobre au plus détaillé](/images/projects/logger/themes)
 
@@ -54,6 +59,8 @@ logger.serve(3000);
 // → http://127.0.0.1:3000 retourne les logs au format JSON
 ```
 
-Le serveur intégré supporte le filtrage via des paramètres de requête (`?status=200&method=GET&limit=50`) et expose un endpoint `/health` pour le monitoring.
+Le serveur intégré supporte le filtrage via des paramètres de requête (`?status=200&method=GET&limit=50`) et expose un endpoint `/health` pour le monitoring. Le paramètre `level` y est un niveau minimum, et une cible de requête qui n'est pas une URL reçoit une erreur 400.
+
+Le serveur vit aussi dans sa propre entrée, `@20syldev/logger.ts/serve`, pour que le module ne charge jamais `node:http` : `serve(logger, 3000)` fait la même chose que `logger.serve(3000)`.
 
 ![Le serveur intégré renvoie les logs en JSON, ici filtrés avec level=warn (avertissements et erreurs seulement), et expose un point /health pour le monitoring](/images/projects/logger/serve)
