@@ -16,6 +16,7 @@ export const projectOrder: string[] = [
     "peek",
     "neuron",
     "strftime",
+    "pokedex",
     "mn",
     "logger",
     "portfolio",
