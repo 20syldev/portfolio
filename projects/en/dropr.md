@@ -39,7 +39,7 @@ curl -fsSL https://dropr.sylvain.sh/bash/tote@latest/install.sh | sh
 - [`@20syldev/api`](https://npmjs.com/package/@20syldev/api) — Former name of Moxon, kept under `/npm/api` and marked as deprecated in favor of `/npm/moxon` ([docs](/en/help/packages/api))
 - [`@20syldev/logger.ts`](https://npmjs.com/package/@20syldev/logger.ts) — Minimalist logger for Node.js, with structured JSON logs ([docs](/en/help/packages/logger))
 - [`@20syldev/minify.js`](https://npmjs.com/package/@20syldev/minify.js) — JavaScript code minifier working from a string, a file or a URL ([docs](/en/help/packages/minify))
-- [`wrkit`](https://npmjs.com/package/wrkit) — Work Discord bot, born for the BTS SIO and currently being reworked
+- [`wrkit`](https://npmjs.com/package/wrkit) — Self-hosted utility Discord bot: passwords, QR codes, conversions, hashes and cron
 
 **Configuration files:**
 
