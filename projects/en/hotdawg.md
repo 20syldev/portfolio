@@ -36,6 +36,7 @@ npx hotdawg --json                # print the measures as JSON and exit
 npx hotdawg --interval 2000       # measure every 2 seconds
 npx hotdawg --no-anim             # animations off: lighter, nicer over SSH
 npx hotdawg --hot-temp 65 --crit-temp 80
+npx hotdawg --theme light         # a light palette, without asking the terminal
 ```
 
 From a clone, `npm install` also builds `dist/`, and `npm link` puts `hotdawg` in the `PATH`.
@@ -88,10 +89,11 @@ With `--json`, the `listeners` key lists these processes by lowest port: `pid`, 
 
 ## The update alert {#update}
 
-When the interface closes, a line warns you if a newer version exists:
+When the interface closes, a line is left to say how the machine ended, in the color of its last mood and in the language of the interface. If a newer version exists, a second line points it out:
 
 ```
-1.1.0 is available, you have 1.0.0: npm i -g hotdawg@latest
+hotdawg  all good, see you next time.
+         1.1.0 is available, you have 1.0.0: npm i -g hotdawg@latest
 ```
 
 It is the tool's only network call. While the interface is open, it asks the npm registry (`https://registry.npmjs.org/hotdawg/latest`) for the latest version, at most every 12 hours, and keeps the answer in `$XDG_CACHE_HOME/hotdawg/update.json` (`~/.cache` by default).
@@ -106,16 +108,18 @@ Nothing is requested with `--once` or `--json`, under `npx`, in continuous integ
 - **`--no-anim`** — turns the animations off: the pulse only advances one beat per measure and the flames stay frozen
 - **`--hot-temp <°C>` and `--crit-temp <°C>`** — temperatures of the hot (75 by default) and critical (90) moods
 - **`--lang <fr|en>`** — language of the interface
+- **`--theme <dark|light>`** — palette to use, instead of asking the terminal for its background
 - **`-h` and `-v`** — print the help and the version
 
 The environment sets the rest:
 
 - **`HOTDAWG_LANG=fr|en`** — language of the interface; French by default on a French system (`LC_ALL`, `LC_MESSAGES`, then `LANG`), English otherwise
+- **`HOTDAWG_THEME=dark|light`** — same as `--theme`, the option winning
 - **`HOTDAWG_ASCII=1`** — draws the interface with ASCII characters only, which is also automatic on `TERM=linux`
 - **`NO_UPDATE_NOTIFIER=1`** — never looks for a new version
 - **`NO_COLOR` and `FORCE_COLOR`** — turn the colors off or force them on
 
-The colors follow the terminal: true color, 256 or 16 colors, or none. The background is requested from the terminal (OSC 11, then `COLORFGBG`) and a light background gets a darker palette.
+The colors follow the terminal: true color, 256 or 16 colors, or none. The background is requested from the terminal (OSC 11, then `COLORFGBG`) and a light background gets a darker palette. `--theme dark` or `--theme light` skips that question and picks the palette.
 
 ## What it reads {#reads}
 

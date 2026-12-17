@@ -39,6 +39,7 @@ npx hotdawg --json                # affiche les mesures en JSON et quitte
 npx hotdawg --interval 2000       # mesure toutes les 2 secondes
 npx hotdawg --no-anim             # animations coupées : plus léger, plus agréable en SSH
 npx hotdawg --hot-temp 65 --crit-temp 80
+npx hotdawg --theme light         # une palette claire, sans interroger le terminal
 ```
 
 Depuis un clone, `npm install` construit aussi `dist/`, et `npm link` place `hotdawg` dans le `PATH`.
@@ -91,10 +92,11 @@ Avec `--json`, la clé `listeners` liste ces processus par plus petit port : `pi
 
 ## L'alerte de mise à jour {#update}
 
-À la fermeture de l'interface, une ligne prévient quand une version plus récente existe :
+À la fermeture de l'interface, une ligne laisse l'état dans lequel la machine a fini, de la couleur de sa dernière humeur et dans la langue de l'interface. Quand une version plus récente existe, une seconde ligne la signale :
 
 ```
-La 1.1.0 est disponible, vous avez la 1.0.0 : npm i -g hotdawg@latest
+hotdawg  all good, see you next time.
+         La 1.1.0 est disponible, vous avez la 1.0.0 : npm i -g hotdawg@latest
 ```
 
 C'est le seul appel réseau de l'outil. Pendant que l'interface est ouverte, il demande au registre npm (`https://registry.npmjs.org/hotdawg/latest`) la dernière version, au plus toutes les 12 heures, et garde la réponse dans `$XDG_CACHE_HOME/hotdawg/update.json` (`~/.cache` par défaut).
@@ -109,16 +111,18 @@ Rien n'est demandé avec `--once` ou `--json`, sous `npx`, en intégration conti
 - **`--no-anim`** — coupe les animations : le pouls n'avance que d'un temps par mesure et les flammes restent figées
 - **`--hot-temp <°C>` et `--crit-temp <°C>`** — températures des humeurs chaude (75 par défaut) et critique (90)
 - **`--lang <fr|en>`** — langue de l'interface
+- **`--theme <dark|light>`** — palette à utiliser, au lieu de demander son fond au terminal
 - **`-h` et `-v`** — affichent l'aide et la version
 
 L'environnement règle le reste :
 
 - **`HOTDAWG_LANG=fr|en`** — langue de l'interface ; par défaut le français sur un système en français (`LC_ALL`, `LC_MESSAGES`, puis `LANG`), sinon l'anglais
+- **`HOTDAWG_THEME=dark|light`** — comme `--theme`, l'option l'emportant
 - **`HOTDAWG_ASCII=1`** — dessine l'interface avec des caractères ASCII seulement, ce qui est aussi automatique sur `TERM=linux`
 - **`NO_UPDATE_NOTIFIER=1`** — ne cherche jamais de nouvelle version
 - **`NO_COLOR` et `FORCE_COLOR`** — coupent ou forcent les couleurs
 
-Les couleurs suivent le terminal : vraies couleurs, 256 ou 16 couleurs, ou aucune. Le fond est demandé au terminal (OSC 11, puis `COLORFGBG`) et un fond clair reçoit une palette plus sombre.
+Les couleurs suivent le terminal : vraies couleurs, 256 ou 16 couleurs, ou aucune. Le fond est demandé au terminal (OSC 11, puis `COLORFGBG`) et un fond clair reçoit une palette plus sombre. `--theme dark` ou `--theme light` évite cette question et choisit la palette.
 
 ## Ce qu'il lit {#reads}
 
