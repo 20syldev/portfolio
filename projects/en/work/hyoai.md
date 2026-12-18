@@ -9,7 +9,7 @@ article: "https://www.zenetys.com/en/news/hyoai-an-ai-chat-client-with-no-backen
 HYOAI (**H**ost **Y**our **O**wn **AI**) is a chat interface for talking to any OpenAI-compatible LLM, developed and open-sourced by [ZENETYS](https://www.zenetys.com).
 It is a **100% static** front end: no backend of its own, nothing to deploy or secure on the server side apart from the static files. The browser talks directly to the API of your inference server (llama.cpp, vLLM, Ollama, or any OpenAI-compatible endpoint that allows the page's origin).
 A demo is available at [tools.zenetys.com/hyoai](https://tools.zenetys.com/hyoai/), the code is published at [github.com/zenetys/hyoai](https://github.com/zenetys/hyoai) and the project is presented in an [article on the ZENETYS blog](https://www.zenetys.com/en/news/hyoai-an-ai-chat-client-with-no-backend-in-the-browser/).
-Version 1.2.0 added tool calling there, 1.3.0 MCP servers, 1.4.0 a redesigned settings window, 1.5.0 projects, 1.6.0 their documents, 1.7.0 softer animations with a fade between themes, 1.7.2 headings in the Outfit font and 1.7.3 the choice of which conversations to delete, up to the current 1.7.3.
+HYOAI is at 1.10.0; the notes of each version are in the releases of the repository.
 
 ![HYOAI demo](/videos/hyoai-demo.mp4)
 
@@ -37,6 +37,8 @@ A single client talks to several types of endpoints, selectable from the model m
 - **Local** — Ollama, llama.cpp or vLLM running on your own hardware
 - **Remote** — any OpenAI-compatible API that sends CORS headers (OpenRouter for example), or through a same-origin reverse proxy
 - **Reasoning** — a "Thinking" switch and an effort selector appear in the menu when `config.json` declares them (for all models or for one entry), with the request fragments to send for each setting. Sending back the reasoning of previous turns (`preserve_thinking`) is optional: disabled by default, it is requested through `chat_template_kwargs` and assumes a model whose template handles it
+
+A model whose address is plain http, outside the loopback, called from an https page is flagged for what it is: the browser may refuse the request as mixed content before it even leaves, and the failure used to look like an ordinary network error. The banner of a model that does not answer, the model menu, the input field and the **Base URL** field of the settings say so, with a link to the guide, without preventing saving. On Chrome 142 and later, the local network permission is enough to reach a model on your own machine or network, as long as the server allows the page's origin with CORS; for Firefox, Safari or a refused permission, the repository ships a small local proxy (`npm run proxy`) that adds the CORS headers.
 
 ## Comparing models {#compare}
 
@@ -82,6 +84,8 @@ The sidebar is split into sections: pinned conversations at the top, a collapsib
 1.6.0 adds **documents**: text, Markdown, CSV or PDF files, up to 1 MB each and 5 MB of text per project, that the model must know in every conversation, such as a style guide, a price list or a product FAQ. Only the text is kept, read once when added, and a PDF without a text layer is rejected. Documents are written to IndexedDB, stay in the browser, are not exported and never go out through the widget.
 They accompany each request in the system message, after the instructions, fitted to the window of the model that answers. When they do not all fit, the project's **When the context overflows** choice decides: **Truncate**, the default, sends the documents in order until the space runs out and cuts the one that goes over, with a note saying its end was removed, while **Exclude** sends none of them, so the model never works on half a document. The project's Context page shows a gauge per enabled model (what the project shares, the conversation and the space kept for the response), and the model menu of a project conversation reuses these gauges, which makes it possible to see which model absorbs the whole context before choosing one. Sizes are estimates, at four characters per token.
 
+The **New project** dialog asks for the name first, and a name that is already taken is pointed out without blocking the creation. The **Move to a project** picker offers **Create "name"** to create the project and move the conversation into it at once, and the sidebar has a **Projects** heading with a button that creates one at any time. In a wide window, a conversation can also be dragged onto a project of the sidebar, a notice says where it went with an **Undo** button, and the menu of a project has an **Add conversations…** entry; touch screens and narrow windows keep the menus, which do the same.
+
 ## Settings {#settings}
 
 The settings window, redesigned in 1.4.0, is no longer made of tabs: it is a navigation list on the left and one page at a time on the right, with nine pages in four groups (Appearance and Behavior; Models, MCP servers and Tools; Data and Configuration; Sampling and Chunking), the generation settings, the most technical ones, coming last. Each setting is a flat row, with its label and a short explanation on the left and its control on the right.
@@ -101,6 +105,7 @@ The `suggestions` key (1.6.0) lists starter prompts, shown under the input field
 - **Quote & reply** — quote a whole response or just a text selection within a response to anchor the next question
 - **Reasoning** — the model's reasoning (`reasoning_content` or `reasoning`) is shown in a collapsible block, and the footer of each response gives its statistics (tokens, tok/s, duration) when the server provides them
 - **Math and diagrams** — LaTeX formulas are rendered with KaTeX (`$…$`, `$$…$$`, `\(…\)`, `\[…\]`, without touching "$5 and $10") and Mermaid blocks become diagrams, downloadable as SVG
+- **SVG drawings** — since 1.10.0, an `svg` code block has a **Show image** button: nothing is drawn until you ask for it, **Copy** and **Download SVG** stay available, the drawing sits on a white sheet in both themes, and a drawing that is still streaming or invalid stays as code. It is loaded as an image, never inserted into the page: the browser runs no script and fetches nothing from outside
 - **Context window** — its size is detected on llama.cpp, vLLM and SGLang, with a maximum delay per probe so that a silent server does not block the interface
 - **Automatic compaction** — when the context window fills up, the oldest turns are summarized, a fraction of the window staying reserved for the summary
 - **Export** — HYOAI JSON, llama.cpp web interface JSON, OpenAI-format JSONL (to replay on an endpoint or for fine-tuning) and Markdown (to archive), the last two following the active branch and leaving the reasoning out
@@ -108,7 +113,7 @@ The `suggestions` key (1.6.0) lists starter prompts, shown under the input field
 - **Attachments** — images (resized client-side, OpenAI vision format) and audio (mp3, wav) for the models that accept them, PDFs (text extracted in the browser) and text files, by pasting as well as by drag and drop
 - **Sampling settings** — a field left empty is not sent and the endpoint applies its own default; parameter names follow the endpoint type (`repetition_penalty` for vLLM, `repeat_penalty` and `dry_*` for llama.cpp)
 - **Keyboard shortcuts** — `Ctrl/Cmd+K` for the palette, `Ctrl/Cmd+B` for the sidebar, `Ctrl/Cmd+Shift+O` for a new conversation
-- **Appearance and languages** — light, dark or system, six appearances (Soft, Flat, Contrast, Warm, Forest, Dim) and a bilingual FR/EN interface
+- **Appearance and languages** — light, dark or system, six appearances (Soft, Flat, Contrast, Warm, Forest, Dim) and a bilingual FR/EN interface, which opens in the language of the settings, otherwise in the browser's if it is French or English, and in English for any other, the widget staying in French without a `lang` parameter
 - **Responsive** — on mobile, menus open as bottom drawers (handle, swipe, safe-area), the command palette becomes a sheet that follows the visible area, with a Search button in the header, and menus, dialogs and the input field stay usable by keyboard through the Radix primitives
 - **Animations** — state changes are softened (collapsible blocks, tool calls, fade between two themes), a settings switch, added in 1.7.0, disables them and the system's reduced-motion setting is always respected
 - **Direct typing** — since 1.7.0, when nothing takes the text, typing focuses the input field and the character lands in it
