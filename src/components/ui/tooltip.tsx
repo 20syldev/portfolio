@@ -5,6 +5,14 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+// Handlers a trigger runs so that a tap on a touch screen toggles its tooltip
+interface TapHandlers {
+    onPointerDown: (event: React.PointerEvent<HTMLElement>) => void;
+    onClick: (event: React.MouseEvent<HTMLElement>) => void;
+}
+
+const TapContext = React.createContext<TapHandlers | null>(null);
+
 /**
  * Provider that configures tooltip behavior for child components.
  *
@@ -26,26 +34,105 @@ function TooltipProvider({
 
 /**
  * Tooltip root component that wraps content with a provider.
+ * A touch screen has no hover, and Radix closes a tooltip on the click that follows a tap, so a
+ * tooltip left to itself never stays open there. Unless the caller controls the tooltip, a tap on
+ * a trigger that is not a link toggles it, and a tap anywhere else closes it.
  *
  * @param props - Radix Tooltip root props
  * @returns The rendered tooltip root with provider
  */
-function Tooltip({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
+function Tooltip({
+    open: controlled,
+    onOpenChange,
+    ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Root>) {
+    const [open, setOpen] = React.useState(false);
+    const touched = React.useRef(false);
+    const tapping = React.useRef(false);
+    const wasOpen = React.useRef(false);
+
+    const handlers = React.useMemo<TapHandlers>(
+        () => ({
+            onPointerDown: (event) => {
+                touched.current = event.pointerType === "touch";
+                wasOpen.current = open;
+            },
+            onClick: (event) => {
+                const tapped = touched.current && !event.currentTarget.matches("a[href]");
+                touched.current = false;
+                if (!tapped) return;
+
+                // Radix closes the tooltip right after this handler, in the same click
+                tapping.current = true;
+                setTimeout(() => {
+                    tapping.current = false;
+                });
+                setOpen(!wasOpen.current);
+            },
+        }),
+        [open]
+    );
+
+    const handleOpenChange = (next: boolean) => {
+        if (tapping.current && !next) return;
+        setOpen(next);
+        onOpenChange?.(next);
+    };
+
+    if (controlled !== undefined) {
+        return (
+            <TooltipProvider>
+                <TooltipPrimitive.Root
+                    data-slot="tooltip"
+                    open={controlled}
+                    onOpenChange={onOpenChange}
+                    {...props}
+                />
+            </TooltipProvider>
+        );
+    }
+
     return (
         <TooltipProvider>
-            <TooltipPrimitive.Root data-slot="tooltip" {...props} />
+            <TapContext.Provider value={handlers}>
+                <TooltipPrimitive.Root
+                    data-slot="tooltip"
+                    open={open}
+                    onOpenChange={handleOpenChange}
+                    {...props}
+                />
+            </TapContext.Provider>
         </TooltipProvider>
     );
 }
 
 /**
- * Element that displays a tooltip on hover.
+ * Element that displays a tooltip on hover, and on a tap on a touch screen.
  *
  * @param props - Radix Tooltip trigger props
  * @returns The rendered tooltip trigger
  */
-function TooltipTrigger({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
-    return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
+function TooltipTrigger({
+    onPointerDown,
+    onClick,
+    ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
+    const tap = React.useContext(TapContext);
+
+    return (
+        <TooltipPrimitive.Trigger
+            data-slot="tooltip-trigger"
+            onPointerDown={(event) => {
+                onPointerDown?.(event);
+                tap?.onPointerDown(event);
+            }}
+            onClick={(event) => {
+                onClick?.(event);
+                tap?.onClick(event);
+            }}
+            {...props}
+        />
+    );
 }
 
 /**
