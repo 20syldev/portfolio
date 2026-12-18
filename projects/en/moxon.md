@@ -36,7 +36,7 @@ The package covers a wide range of areas, and almost every module can be used bo
 
 ![Six endpoints that answer with an image rather than JSON: QR code, barcode, deterministic avatar, captcha, bar chart and badge, each with the request that produced it. The API has no theme: the dark version is the same call with other color parameters](/images/projects/moxon/gallery)
 
-**Mock data** — full profiles, Luhn-valid bank cards, postal addresses for 5 countries, usernames.
+**Mock data** — full profiles, Luhn-valid bank cards, postal addresses for 5 countries, usernames, license plates (France, Germany, Spain, Italy, United Kingdom) that are either impossible or plausible.
 
 **Network utilities** — User-Agent and IP address (v4/v6) parsing, HTTP header inspection, GPS distance calculation (Haversine).
 
@@ -92,8 +92,8 @@ The [integration guide](/en/help/packages/api) covers the installation, both use
 
 The API is built in **strict TypeScript** with a modular architecture:
 
-- `src/modules/` — one TypeScript file per endpoint, sorted by version (`v4/`, `v5/`, `v6/`), with `v6` reusing the `v5` modules and only adding `badge` and `contrast`
-- `src/endpoints/` — the 42 endpoints that answer in JSON and keep no state, declared as data contracts (parameters, example request), from which the HTTP route and the experimental `@moxon/api/manifest` manifest are derived (43 entries, because `levenshtein` changes method in `v6`); images, chat, tic-tac-toe and the captcha and proof-of-work verifications are not declared yet
+- `src/modules/` — one TypeScript file per endpoint, sorted by version (`v4/`, `v5/`, `v6/`), with `v6` reusing the `v5` modules and only adding `badge`, `contrast` and `plate`
+- `src/endpoints/` — the 43 endpoints that answer in JSON and keep no state, declared as data contracts (parameters, example request), from which the HTTP route and the experimental `@moxon/api/manifest` manifest are derived (44 entries, because `levenshtein` changes method in `v6`); images, chat, tic-tac-toe and the captcha and proof-of-work verifications are not declared yet
 - `src/middleware/` — CORS, rate limiting (on `@moxon/limiter`), logging, error handler
 - `src/routes/` — routers split by HTTP method
 - `src/config/` — pricing plans, route versioning, environment variables

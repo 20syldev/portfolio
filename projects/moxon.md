@@ -42,7 +42,7 @@ Le package couvre un large spectre de domaines, presque tous les modules étant 
 
 ![Six endpoints qui répondent par une image plutôt que du JSON : QR code, code-barres, avatar déterministe, captcha, graphique en barres et badge, chacun avec la requête qui l'a produit. L'API n'a pas de thème : la version sombre est le même appel avec d'autres paramètres de couleur](/images/projects/moxon/gallery)
 
-**Données fictives** — profils complets, cartes bancaires Luhn-valides, adresses postales pour 5 pays, noms d'utilisateur.
+**Données fictives** — profils complets, cartes bancaires Luhn-valides, adresses postales pour 5 pays, noms d'utilisateur, plaques d'immatriculation (France, Allemagne, Espagne, Italie, Royaume-Uni) soit impossibles, soit plausibles.
 
 **Utilitaires réseau** — analyse de User-Agent, d'adresses IP (v4/v6), inspection des en-têtes HTTP, calcul de distance GPS (Haversine).
 
@@ -98,8 +98,8 @@ Le [guide d'intégration](/help/packages/api) présente l'installation, les deux
 
 L'API est développée en **TypeScript strict** avec une architecture modulaire :
 
-- `src/modules/` — un fichier TypeScript par endpoint, rangé par version (`v4/`, `v5/`, `v6/`), la `v6` réutilisant les modules de la `v5` et n'ajoutant que `badge` et `contrast`
-- `src/endpoints/` — les 42 endpoints qui répondent en JSON sans garder d'état, déclarés comme des contrats de données (paramètres, exemple de requête), dont sont tirés la route HTTP et le manifeste expérimental `@moxon/api/manifest` (43 entrées, car `levenshtein` change de méthode en `v6`) ; les images, le chat, le morpion et les vérifications de captcha et de preuve de travail n'y sont pas encore
+- `src/modules/` — un fichier TypeScript par endpoint, rangé par version (`v4/`, `v5/`, `v6/`), la `v6` réutilisant les modules de la `v5` et n'ajoutant que `badge`, `contrast` et `plate`
+- `src/endpoints/` — les 43 endpoints qui répondent en JSON sans garder d'état, déclarés comme des contrats de données (paramètres, exemple de requête), dont sont tirés la route HTTP et le manifeste expérimental `@moxon/api/manifest` (44 entrées, car `levenshtein` change de méthode en `v6`) ; les images, le chat, le morpion et les vérifications de captcha et de preuve de travail n'y sont pas encore
 - `src/middleware/` — CORS, rate limiting (sur `@moxon/limiter`), logging, error handler
 - `src/routes/` — routeurs séparés par méthode HTTP
 - `src/config/` — plans tarifaires, versioning des routes, variables d'environnement
