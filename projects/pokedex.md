@@ -30,7 +30,7 @@ L'image de l'application est publiée sur Docker Hub et sur GHCR, sans base de d
 
 ## La vitrine web {#showcase}
 
-La vitrine est un site statique sur GitHub Pages, qui fonctionne entièrement dans le navigateur.
+La vitrine est un site statique sur GitHub Pages, qui fonctionne entièrement dans le navigateur. Son code vit sur la branche `next` du dépôt, celui de l'application PHP sur `master`.
 Les données des 1 025 Pokémon viennent de [PokéAPI](https://pokeapi.co) et sont stockées dans le dépôt, si bien que rien n'est demandé à un serveur.
 
 - **Liste de 1 025 Pokémon** — recherche, filtres et tri sur une grille virtualisée, et palette de recherche avec `Ctrl K`
@@ -53,7 +53,7 @@ Les captures viennent du vrai site, sans les illustrations des Pokémon, qui app
 
 ## Design et accessibilité {#design}
 
-L'habillage s'appelle « Dex signé » : une coque de Pokédex rouge, du papier crème, les polices Bricolage Grotesque pour les titres et Outfit pour le texte, une icône par type et une carte qui signe l'auteur.
+L'habillage s'appelle « Dex signé » : une coque de Pokédex rouge, du papier crème, les polices Bricolage Grotesque pour les titres et Outfit pour le texte, une icône par type, un P en forme de signet pour marque et une carte qui signe l'auteur.
 Il est adapté du [Pokédex de Ricardo Schiniegoski](https://www.figma.com/community/file/979132880663340794), sous licence CC BY 4.0, et pensé **mobile d'abord**, de 320 à 1280 px.
 
 Les contrastes sont vérifiés par un script pour chaque couple de couleurs, en clair et en sombre, selon les règles **WCAG 2.2 niveau AA**.
@@ -65,10 +65,11 @@ Les polices sont auto-hébergées, sans aucune requête vers Google Fonts.
 L'application est écrite en **PHP** 8.3 avec une base **MariaDB**, servie par Apache dans **Docker**, et ses tests tournent dans le navigateur (28 sur 28 avec Docker).
 La vitrine est développée avec **Next.js** en export statique, **React** 19, **TypeScript** strict, **Tailwind CSS** v4 et shadcn/ui, avec des tests Vitest pour la logique pure.
 
-Trois workflows GitHub Actions s'occupent du reste :
+Quatre workflows GitHub Actions s'occupent du reste, deux par branche :
 
-- **Contrôles** — types, lint, mise en forme, tests, contrastes et build de la vitrine, syntaxe de tous les fichiers PHP, textes complets en français et en anglais, construction de l'image Docker puis une visite complète avec les comptes activés
-- **Image Docker** — l'image est construite, interrogée avec une base jetable, puis publiée sur GHCR
-- **Pages** — la vitrine est construite et déployée à chaque envoi sur `master`
+- **Contrôles de l'application** (`master`) — syntaxe de tous les fichiers PHP, textes complets en français et en anglais, construction de l'image Docker puis une visite complète avec les comptes activés
+- **Image Docker** (`master`) — l'image est construite, interrogée avec une base jetable, puis publiée sur GHCR
+- **Contrôles de la vitrine** (`next`) — types, lint, mise en forme, tests, contrastes et build statique
+- **Pages** (`next`) — la vitrine est construite et déployée à chaque envoi sur `next`
 
 Le code est publié sous licence **MIT**. Les données et les images viennent de PokéAPI, et Pokémon est une marque de Nintendo, Game Freak et The Pokémon Company : le projet sert uniquement à l'apprentissage.

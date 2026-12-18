@@ -26,7 +26,7 @@ The app image is published on Docker Hub and on GHCR, without a database: it wor
 
 ## The web showcase {#showcase}
 
-The showcase is a static site on GitHub Pages that runs entirely in the browser.
+The showcase is a static site on GitHub Pages that runs entirely in the browser. Its code lives on the `next` branch of the repository, that of the PHP app on `master`.
 The data of the 1,025 Pokémon comes from [PokéAPI](https://pokeapi.co) and is stored in the repository, so nothing is requested from a server.
 
 - **List of 1,025 Pokémon** — search, filters and sorting on a virtualized grid, and a search palette with `Ctrl K`
@@ -49,7 +49,7 @@ The screenshots come from the real site, without the Pokémon illustrations, whi
 
 ## Design and accessibility {#design}
 
-The look is called "Dex signé": a red Pokédex shell, cream paper, the Bricolage Grotesque font for titles and Outfit for text, an icon per type and a card that signs the author.
+The look is called "Dex signé": a red Pokédex shell, cream paper, the Bricolage Grotesque font for titles and Outfit for text, an icon per type, a bookmark-shaped P for a mark and a card that signs the author.
 It is adapted from [Ricardo Schiniegoski's Pokédex](https://www.figma.com/community/file/979132880663340794), under the CC BY 4.0 license, and designed **mobile first**, from 320 to 1280 px.
 
 The contrasts are checked by a script for every color pair, in light and dark, against the **WCAG 2.2 level AA** rules.
@@ -61,10 +61,11 @@ The fonts are self-hosted, with no request to Google Fonts.
 The app is written in **PHP** 8.3 with a **MariaDB** database, served by Apache in **Docker**, and its tests run in the browser (28 out of 28 with Docker).
 The showcase is built with **Next.js** as a static export, **React** 19, strict **TypeScript**, **Tailwind CSS** v4 and shadcn/ui, with Vitest tests for the pure logic.
 
-Three GitHub Actions workflows take care of the rest:
+Four GitHub Actions workflows take care of the rest, two per branch:
 
-- **Checks** — types, lint, formatting, tests, contrasts and build of the showcase, syntax of every PHP file, complete texts in French and English, build of the Docker image, then a full visit with accounts enabled
-- **Docker image** — the image is built, queried with a throwaway database, then published on GHCR
-- **Pages** — the showcase is built and deployed on every push to `master`
+- **App checks** (`master`) — syntax of every PHP file, complete texts in French and English, build of the Docker image, then a full visit with accounts enabled
+- **Docker image** (`master`) — the image is built, queried with a throwaway database, then published on GHCR
+- **Showcase checks** (`next`) — types, lint, formatting, tests, contrasts and static build
+- **Pages** (`next`) — the showcase is built and deployed on every push to `next`
 
 The code is released under the **MIT** license. The data and images come from PokéAPI, and Pokémon is a trademark of Nintendo, Game Freak and The Pokémon Company: the project is for learning only.
