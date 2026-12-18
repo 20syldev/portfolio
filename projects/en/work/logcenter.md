@@ -26,8 +26,8 @@ On the LogVault side, the SaaS offering highlights regulatory compliance (GDPR, 
 The repository is an assembly of building blocks, written mostly in Shell, with some Ruby, Lua and Python as well:
 
 - **Command-line tools** — administration scripts, including an `es-*` family for Elasticsearch and a `kbn-*` family for Kibana, as well as `zlccli`, whose `list-archives` command feeds the weekly report
-- **Collection** — example rsyslog configurations, notably to forward logs to Elasticsearch or to read files
-- **Per-source addons** — one folder per type of source, such as `fortigate`, `panos`, `o365`, `winlog`, `squid` or `haproxy`
+- **Collection** — example rsyslog configurations, notably to forward logs to Elasticsearch or to read files, with Lua libraries loaded by rsyslog to parse URLs, for example
+- **Per-source addons** — one folder per type of source, such as `fortigate`, `panos`, `o365`, `winlog`, `squid` or `haproxy`. Others cover the audit logs of the ModSecurity (`modsecurity-audit`) and Coraza (`coraza-audit`) web application firewalls, as well as Exchange message tracking (`exchange-msgtrk`), with a Kibana listing for ModSecurity and Exchange
 - **Archive signing** — the `fsig`, `sigfiled` and `find-unsigned-logs` tools sign the log archives and find the ones that are not signed yet
 - **Configuration examples** — Elasticsearch, Kibana, HAProxy, keepalived, lighttpd, systemd and SELinux
 - **Weekly report** — `generate-weekly-report` produces an HTML report of the week's consumption, with the space used by the archives and by Elasticsearch

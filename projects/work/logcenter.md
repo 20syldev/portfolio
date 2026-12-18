@@ -29,8 +29,8 @@ Côté LogVault, l'offre SaaS met en avant la conformité réglementaire (RGPD, 
 Le dépôt est un assemblage de briques, écrites surtout en Shell, avec aussi du Ruby, du Lua et du Python :
 
 - **Outils en ligne de commande** — des scripts d'administration, dont une famille `es-*` pour Elasticsearch et une famille `kbn-*` pour Kibana, ainsi que `zlccli`, dont la commande `list-archives` alimente le rapport hebdomadaire
-- **Collecte** — des configurations rsyslog d'exemple, notamment pour transmettre les logs à Elasticsearch ou lire des fichiers
-- **Addons par source** — un dossier par type de source, comme `fortigate`, `panos`, `o365`, `winlog`, `squid` ou `haproxy`
+- **Collecte** — des configurations rsyslog d'exemple, notamment pour transmettre les logs à Elasticsearch ou lire des fichiers, avec des bibliothèques Lua chargées par rsyslog pour analyser par exemple les URL
+- **Addons par source** — un dossier par type de source, comme `fortigate`, `panos`, `o365`, `winlog`, `squid` ou `haproxy`. D'autres couvrent les journaux d'audit des pare-feux applicatifs ModSecurity (`modsecurity-audit`) et Coraza (`coraza-audit`), ainsi que le suivi des messages Exchange (`exchange-msgtrk`), avec un listing Kibana pour ModSecurity et Exchange
 - **Signature des archives** — les outils `fsig`, `sigfiled` et `find-unsigned-logs` signent les archives de logs et repèrent celles qui ne le sont pas encore
 - **Exemples de configuration** — Elasticsearch, Kibana, HAProxy, keepalived, lighttpd, systemd et SELinux
 - **Rapport hebdomadaire** — `generate-weekly-report` produit un rapport HTML de la consommation de la semaine, avec l'espace utilisé par les archives et par Elasticsearch
