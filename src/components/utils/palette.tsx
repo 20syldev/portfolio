@@ -54,11 +54,9 @@ import { useDocs } from "@/hooks/docs";
 import { useProjects } from "@/hooks/projects";
 import { type ProjectStatus, useStatus } from "@/hooks/status";
 import { useVeilles } from "@/hooks/veille";
-import { rememberLocale } from "@/i18n/choice";
-import type { Locale } from "@/i18n/config";
 import { useLocale, usePath, useT } from "@/i18n/provider";
-import { localize } from "@/i18n/routes";
-import { getCategoryName, hasHelpPage } from "@/lib/docs";
+import { getCategoryName } from "@/lib/docs";
+import { switchLanguage } from "@/lib/language";
 import { projectPath, sortByStatus } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
@@ -276,8 +274,6 @@ export function Palette({
         [setOpen]
     );
 
-    const otherLocale: Locale = locale === "fr" ? "en" : "fr";
-
     const navigationItems: CommandItemConfig[] = [
         { label: t("nav.home"), icon: Home, action: () => router.push(path("home")) },
         {
@@ -319,17 +315,9 @@ export function Palette({
         {
             label: t("language.name"),
             icon: Languages,
-            action: () => {
-                rememberLocale(otherLocale);
-                window.location.assign(
-                    localize(pathname, otherLocale, (id, kind) => {
-                        if (kind === "project") return projects.some((p) => p.id === id);
-                        if (kind === "watch") return veilles.some((v) => v.id === id);
-                        return hasHelpPage(id, docs);
-                    })
-                );
-            },
+            action: () => void switchLanguage(pathname, locale),
             keywords: words(t("keywords.language")),
+            shortcut: formatShortcut(getShortcut("language")!.keys),
         },
     ];
 

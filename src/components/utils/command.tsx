@@ -2,6 +2,7 @@
 
 import { Search } from "lucide-react";
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import * as React from "react";
 
@@ -12,7 +13,8 @@ import { useFont } from "@/components/utils/font";
 import { useMotion } from "@/components/utils/motion";
 import { useXray } from "@/components/utils/xray";
 import { useOnce } from "@/hooks/once";
-import { useT } from "@/i18n/provider";
+import { useLocale, useT } from "@/i18n/provider";
+import { switchLanguage } from "@/lib/language";
 
 const loadPalette = () => import("@/components/utils/palette").then((m) => m.Palette);
 
@@ -103,6 +105,8 @@ export function CommandMenu() {
     const { dialogOpen: fontDialogOpen, setDialogOpen: setFontDialogOpen } = useFont();
     const { enabled: motionEnabled, setEnabled: setMotionEnabled } = useMotion();
     const { enabled: xrayEnabled, setEnabled: setXrayEnabled } = useXray();
+    const pathname = usePathname();
+    const locale = useLocale();
     const [warmed, setWarmed] = React.useState(false);
     const paletteLoaded = useOnce(open || warmed);
 
@@ -149,6 +153,10 @@ export function CommandMenu() {
                         e.preventDefault();
                         toggleTheme();
                         break;
+                    case "l":
+                        e.preventDefault();
+                        if (!e.repeat) void switchLanguage(pathname, locale);
+                        break;
                     case "m":
                         e.preventDefault();
                         setMotionEnabled(!motionEnabled);
@@ -172,6 +180,8 @@ export function CommandMenu() {
         motionEnabled,
         setMotionEnabled,
         toggleTheme,
+        pathname,
+        locale,
         xrayEnabled,
         setXrayEnabled,
     ]);
@@ -192,6 +202,7 @@ export function CommandMenu() {
                     cursor: () => setCursorEnabled(!cursorEnabled),
                     font: () => setFontDialogOpen(true),
                     theme: toggleTheme,
+                    language: () => void switchLanguage(pathname, locale),
                     motion: () => setMotionEnabled(!motionEnabled),
                     xray: () => setXrayEnabled(!xrayEnabled),
                     command: () => setOpen(true),
