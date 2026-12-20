@@ -4,6 +4,7 @@ description: "Met en pause un processus qui supprime trop de fichiers d'un coup,
 longDescription: "Démon Linux écrit en Rust avec aya : un petit programme eBPF dans le noyau compte les suppressions de fichiers par utilisateur et, au seuil (1000 en une seconde par défaut), arrête le processus fautif (SIGSTOP). Une notification de bureau montre le dernier fichier supprimé et propose de reprendre ou de tuer, ce qui limite les dégâts d'un agent de code qui s'emballe, d'un script ou d'un rm -rf mal tapé, sans les annuler. Il tourne en service systemd sans root, s'installe par un paquet Debian et sait ignorer des dossiers comme node_modules."
 tags: ["Rust", "eBPF", "Linux", "Démon"]
 github: "https://github.com/20syldev/fsward"
+crates: "https://crates.io/crates/fsward"
 ---
 
 ## À propos {#about}
