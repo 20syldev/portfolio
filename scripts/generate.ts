@@ -22,6 +22,7 @@ interface ProjectMeta {
     demo?: string;
     article?: string;
     npm?: string;
+    crates?: string;
     launchpad?: string;
     docs?: string;
     image?: string;
