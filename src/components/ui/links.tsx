@@ -1,4 +1,4 @@
-import { BookCheck, Box, ExternalLink, Github, Newspaper, Package } from "lucide-react";
+import { BookCheck, Box, Boxes, ExternalLink, Github, Newspaper, Package } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 
@@ -13,10 +13,10 @@ interface LinksProps {
 }
 
 /**
- * Renders external link buttons (GitHub, Demo, Article, NPM, Launchpad, Guide complet) for a project.
+ * Renders external link buttons (GitHub, Demo, Article, NPM, crates.io, Launchpad, Guide complet) for a project.
  *
  * @param props - Component props
- * @param props.project - Project with optional github, demo, article, npm, launchpad and docs fields
+ * @param props.project - Project with optional github, demo, article, npm, crates, launchpad and docs fields
  * @param props.className - Optional wrapper class
  * @param props.extra - Optional extra button(s) appended after the project links
  * @returns The rendered link buttons
@@ -56,6 +56,14 @@ export function Links({ project, className, extra }: LinksProps) {
                     <a href={project.npm} target="_blank" rel="noopener noreferrer">
                         <Package className="mr-2 h-4 w-4" />
                         NPM
+                    </a>
+                </Button>
+            )}
+            {project.crates && (
+                <Button asChild size="sm" variant="outline">
+                    <a href={project.crates} target="_blank" rel="noopener noreferrer">
+                        <Boxes className="mr-2 h-4 w-4" />
+                        crates.io
                     </a>
                 </Button>
             )}
