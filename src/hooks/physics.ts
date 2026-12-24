@@ -379,6 +379,19 @@ export function useDraggablePhysics(options?: PhysicsOptions) {
             });
         };
 
+        // The walls are measured from where the element rests, a scrolled page sends it home
+        const onPageScroll = (e: Event) => {
+            const scroller = e.target;
+            if (dragging) return;
+            if (!(scroller instanceof Node) || !scroller.contains(el)) return;
+
+            originRect = null;
+            if (animId === undefined) return;
+
+            stop();
+            settle();
+        };
+
         const isInside = (ex: number, ey: number) => {
             const r = el.getBoundingClientRect();
             if (!r.width || !r.height) return true;
@@ -462,6 +475,7 @@ export function useDraggablePhysics(options?: PhysicsOptions) {
         window.addEventListener("pointercancel", onPointerUp);
         window.addEventListener("blur", onPointerUp);
         window.addEventListener("resize", onResize);
+        document.addEventListener("scroll", onPageScroll, { capture: true, passive: true });
         document.addEventListener("visibilitychange", onHide);
 
         return () => {
@@ -476,6 +490,7 @@ export function useDraggablePhysics(options?: PhysicsOptions) {
             window.removeEventListener("pointercancel", onPointerUp);
             window.removeEventListener("blur", onPointerUp);
             window.removeEventListener("resize", onResize);
+            document.removeEventListener("scroll", onPageScroll, true);
             document.removeEventListener("visibilitychange", onHide);
             if (resizeRaf !== undefined) cancelAnimationFrame(resizeRaf);
             stop();
