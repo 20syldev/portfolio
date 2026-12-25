@@ -59,6 +59,6 @@ export const redirectScript = `(function () {
             english = has("en") && !has("fr");
             if (english) sessionStorage.setItem("${redirectKey}", "1");
         }
-        if (english) location.replace("/en/");
+        if (english) location.replace("/en/" + location.hash.replace("#projets", "#projects"));
     } catch (error) {}
 })();`;
