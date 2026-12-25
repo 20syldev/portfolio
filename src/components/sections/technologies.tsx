@@ -146,7 +146,7 @@ export function Technologies({ preview }: { preview?: boolean }) {
     return (
         <div
             ref={contentRef}
-            className={`flex min-h-full flex-col items-center px-4 ${preview ? "pt-bar pb-chevron" : "pt-page pb-20"}`}
+            className={`flex min-h-full flex-col items-center px-4 ${preview ? "pt-4 pb-chevron" : "pt-page pb-20"}`}
         >
             <div className="w-full max-w-4xl flex-1 flex flex-col justify-center-safe">
                 <h2 className="text-2xl font-bold text-center mb-6 lg:mb-8">

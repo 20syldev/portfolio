@@ -99,8 +99,8 @@ export function Projects() {
 
     return (
         <>
-            <div className="flex h-full flex-col px-4 pt-bar pb-chevron overflow-y-hidden">
-                <div className="flex flex-1 min-h-0 flex-col items-center justify-center-safe gap-6 overflow-y-auto pt-3 scrollbar-none">
+            <div className="flex flex-col px-4 pt-8 pb-chevron">
+                <div className="flex flex-1 min-h-0 flex-col items-center justify-center-safe gap-6 pt-3">
                     <div
                         className={`grid w-full max-w-7xl gap-4 px-2 ${loading ? "invisible" : "stagger-children"}`}
                         style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
