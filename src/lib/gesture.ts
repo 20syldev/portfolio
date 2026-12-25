@@ -1,5 +1,3 @@
-export type Axis = "x" | "y";
-
 export const settledEvent = "snapsettled";
 
 export const tuning = {
@@ -13,15 +11,20 @@ export const tuning = {
     flickDistance: 12, // Minimum flick travel, filters taps (px)
     flickIdle: 70, // Stillness that cancels a flick (ms)
     // Feel
+    smoothing: 0.09, // Share of the way the first tab scroll covers each frame
+    wheelShare: 0.6, // Share of the wheel delta the first tab scrolls
+    pageShare: 0.8, // Share of the screen a key scrolls the first tab
+    readSlack: 64, // Overflow of a section too small to spend a key press on (px)
+    sidewaysLock: 24, // Sideways travel before a swipe over the first tab takes the tabs (px)
     rubberBand: 0.55, // Edge resistance, lower is stiffer
     clickGuard: 250, // Click swallowed after a drag (ms)
     scrollRest: 200, // Quiet time before a page counts as no longer scrolling (ms)
-    duration: 600, // Duration of a notch, key or dot move (ms)
+    duration: 600, // Duration of a tab move no gesture drove (ms)
     settleMin: 222, // Shortest settle animation (ms)
     settleMax: 600, // Longest settle animation (ms)
     chain: 280, // Shortest gap between two same direction steps of a key or a notch (ms)
     reverse: 80, // Shortest gap before a step back (ms)
-    keyStart: 1.4, // Launch of a key, notch or dot move that finds the page at rest, in distance per duration
+    keyStart: 1.4, // Launch of such a move that finds the page at rest, in distance per duration
     visualEnd: 0.75, // Flight share after which the slide counts as visually done
     slopeMin: 0.5, // Gentlest launch of a settle, in distance per duration
     slopeMax: 7, // Sharpest launch of a settle, in distance per duration
@@ -72,21 +75,19 @@ export function settleDuration(remaining: number, page: number): number {
 }
 
 /**
- * Reads the live translation of an element, mid animation included.
+ * Reads the live horizontal translation of an element, mid animation included.
  * Must be called before the animation is cancelled, since cancelling it snaps
  * the computed value straight to the inline end state.
  *
  * @param el - Element to measure
- * @param axis - Axis to read
  * @returns The current translation in px
  */
-export function currentTranslate(el: HTMLElement, axis: Axis): number {
+export function currentTranslate(el: HTMLElement): number {
     const value = window.getComputedStyle(el).transform;
     if (!value || value === "none") return 0;
 
     try {
-        const matrix = new DOMMatrixReadOnly(value);
-        return axis === "x" ? matrix.m41 : matrix.m42;
+        return new DOMMatrixReadOnly(value).m41;
     } catch {
         return 0;
     }
@@ -113,41 +114,6 @@ export function hasHorizontalScroll(element: Element | null, boundary: Element):
         node = node.parentElement;
     }
     return false;
-}
-
-/**
- * Finds the closest vertically scrollable ancestor that can still move in
- * the requested direction. Called once when the axis locks, so ownership of
- * the gesture never flips halfway through.
- *
- * @param element - Element the gesture started on
- * @param boundary - Element to stop the walk at, exclusive
- * @param forward - True when the content should scroll down
- * @returns The scrollable element, or null if none can absorb the gesture
- */
-export function findVerticalScroll(
-    element: Element | null,
-    boundary: Element,
-    forward: boolean
-): Element | null {
-    let node = element;
-    while (node && node !== boundary) {
-        const { overflowY } = window.getComputedStyle(node);
-        if (overflowY === "auto" || overflowY === "scroll") {
-            const { scrollTop, scrollHeight, clientHeight } = node;
-            if (scrollHeight > clientHeight + tuning.scrollSlack) {
-                if (
-                    forward
-                        ? scrollTop + clientHeight < scrollHeight - tuning.scrollSlack
-                        : scrollTop > tuning.scrollSlack
-                ) {
-                    return node;
-                }
-            }
-        }
-        node = node.parentElement;
-    }
-    return null;
 }
 
 /**
@@ -213,6 +179,18 @@ export function isDiscreteWheel(e: WheelEvent, gap: number): boolean {
     if (delta < 100 || !Number.isInteger(delta)) return false;
 
     return gap > tuning.pad.notchGap || delta === 100 || delta === 120;
+}
+
+/**
+ * Tells whether a wheel event is several sideways notches the browser merged into one, which a
+ * busy frame does to a fast spin. Taken for a trackpad, it grabbed the sliding tab and sent it back.
+ *
+ * @param e - Wheel event to classify
+ * @returns True for a purely sideways jump of two full notches or more
+ */
+export function isMergedNotch(e: WheelEvent): boolean {
+    const delta = Math.abs(e.deltaX);
+    return e.deltaY === 0 && delta >= 200 && (delta % 100 === 0 || delta % 120 === 0);
 }
 
 /**

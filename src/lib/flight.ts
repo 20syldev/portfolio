@@ -1,4 +1,4 @@
-import { Axis, clamp, tuning } from "@/lib/gesture";
+import { clamp, tuning } from "@/lib/gesture";
 
 export type Bezier = [number, number, number, number];
 
@@ -20,14 +20,13 @@ export interface Flight {
 const defaultEase: Bezier = [0.22, 1, 0.36, 1];
 
 /**
- * Builds the CSS translation of a layer.
+ * Builds the CSS translation of the tabs.
  *
- * @param axis - Axis to translate along
- * @param px - Translation in px
+ * @param px - Horizontal translation in px
  * @returns A translate3d value
  */
-export function translate(axis: Axis, px: number): string {
-    return axis === "x" ? `translate3d(${px}px, 0, 0)` : `translate3d(0, ${px}px, 0)`;
+export function translate(px: number): string {
+    return `translate3d(${px}px, 0, 0)`;
 }
 
 /**
@@ -93,7 +92,7 @@ function flightTime(flight: Flight): number {
  * Reads the velocity of a settle at this very moment off its own easing curve.
  *
  * @param flight - The running settle
- * @returns Signed speed along the layer axis in px/ms
+ * @returns Signed horizontal speed in px/ms
  */
 export function flightSpeed(flight: Flight): number {
     const step = 4;
