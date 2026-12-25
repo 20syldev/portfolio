@@ -3,7 +3,15 @@
 import { ChevronDown } from "lucide-react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { startTransition, useEffect, useMemo, useRef, useState } from "react";
+import {
+    type MouseEvent,
+    startTransition,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 
 import { Footer } from "@/components/layout/footer";
 import { Nav } from "@/components/layout/nav";
@@ -50,25 +58,35 @@ function getTab(path: string, urls: string[]): number {
 }
 
 /**
+ * Keeps the focus where it is on a mouse press, so that the focused page still answers to the
+ * keys after a click on a dot or on the chevron.
+ *
+ * @param e - Mouse press on a control
+ */
+function keepFocus(e: MouseEvent) {
+    e.preventDefault();
+}
+
+/**
  * Home page with horizontal tab navigation and vertical section scrolling.
  * Contains Hero, Technologies, Projects, Cards, Projets and Parcours tabs. The Projets and Parcours
  * tabs mount after the first interaction, or at once when the page opens on them. The addresses
- * and titles of the tabs follow the language of the page.
+ * and titles of the tabs follow the language of the page, as do the anchors of the sections.
  *
  * @returns The rendered home page
  */
 export function Home() {
     const pathname = usePathname();
     const mounted = useRef(false);
-    const { tabs, urls, titles } = useNav();
+    const { tabs, urls, titles, anchors } = useNav();
     const t = useT("nav");
 
     const {
         containerRef,
         tabsRef,
         sectionsRef,
+        scrollerRef,
         tabsStyle,
-        sectionsStyle,
         currentTab,
         currentSection,
         goToTab,
@@ -92,7 +110,11 @@ export function Home() {
         const events = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"] as const;
         let cancel = () => {};
         const mount = () => {
-            if (containerRef.current?.classList.contains("snap-moving")) {
+            const container = containerRef.current;
+            if (
+                container?.classList.contains("snap-moving") ||
+                container?.hasAttribute("data-scrolling")
+            ) {
                 const id = setTimeout(mount, 250);
                 cancel = () => clearTimeout(id);
                 return;
@@ -156,15 +178,6 @@ export function Home() {
     }, [currentTab, tabsRef]);
 
     useEffect(() => {
-        const items = sectionsRef.current?.children;
-        if (!items) return;
-
-        Array.from(items).forEach((item, index) => {
-            item.toggleAttribute("data-away", index !== currentSection);
-        });
-    }, [currentSection, sectionsRef]);
-
-    useEffect(() => {
         if (!mounted.current) return;
 
         const normalized = pathname.replace(/\/$/, "");
@@ -202,27 +215,65 @@ export function Home() {
         return () => removeEventListener("hashchange", scrollToHash);
     }, []);
 
+    // Sections go by name and not by element id: a native jump would also shift the pager
+    const followAnchor = useCallback(() => {
+        const section = anchors.indexOf(location.hash.slice(1)) + 1;
+        const home = location.pathname.replace(/\/$/, "") === urls[0].replace(/\/$/, "");
+        if (section && home) goToSection(section);
+    }, [anchors, urls, goToSection]);
+
+    const visitedRef = useRef<string | null>(null);
+    useEffect(() => {
+        const from = visitedRef.current;
+        visitedRef.current = pathname;
+
+        // A closed card restores the address it was opened from, which asks for no scroll
+        if (from && isCard(from)) return;
+
+        // Leaves time for the motion preference to be read and for the smooth scroll to load
+        const timer = setTimeout(followAnchor, 100);
+        return () => clearTimeout(timer);
+    }, [pathname, followAnchor]);
+
+    useEffect(() => {
+        const follow = (e: HashChangeEvent) => {
+            if (!isCard(new URL(e.oldURL).pathname)) followAnchor();
+        };
+
+        addEventListener("hashchange", follow);
+        return () => removeEventListener("hashchange", follow);
+    }, [followAnchor]);
+
     const panels = useMemo(
         () => (
             <div ref={tabsRef} role="main" className="snap-tabs" style={tabsStyle}>
-                <div className="snap-tab">
-                    <div ref={sectionsRef} className="snap-sections" style={sectionsStyle}>
-                        <section data-lenis-prevent className="snap-section">
+                <div ref={scrollerRef} className="snap-tab" tabIndex={-1} data-pages="">
+                    <div ref={sectionsRef}>
+                        <section className="snap-section relative">
                             <Hero />
+                            <button
+                                data-chevron=""
+                                onClick={() => goToSection(1)}
+                                onMouseDown={keepFocus}
+                                className="absolute left-1/2 z-10 -translate-x-1/2 animate-float short:hidden"
+                                style={{
+                                    bottom: "max(1.5rem, env(safe-area-inset-bottom, 1.5rem))",
+                                }}
+                                aria-label={t("nextSection")}
+                            >
+                                <ChevronDown className="h-5 w-5 text-foreground" />
+                            </button>
                         </section>
 
-                        <section data-lenis-prevent className="snap-section">
+                        <section className="snap-section">
                             <Technologies preview />
                         </section>
 
-                        <section data-lenis-prevent className="snap-section">
+                        <section className="snap-section">
                             <Projects />
                         </section>
 
-                        <section
-                            data-lenis-prevent
-                            className="snap-section flex flex-col px-4 pt-bar lg:px-8"
-                        >
+                        <section className="snap-section px-4 pt-8 lg:px-8">
                             <div className="flex flex-1 items-center-safe justify-center">
                                 <div className="w-full max-w-6xl xl:max-w-[1400px]">
                                     <Cards />
@@ -240,7 +291,17 @@ export function Home() {
                 </div>
             </div>
         ),
-        [repositoriesReady, parcoursReady, goToTab, tabsRef, sectionsRef, tabsStyle, sectionsStyle]
+        [
+            repositoriesReady,
+            parcoursReady,
+            goToTab,
+            goToSection,
+            t,
+            tabsRef,
+            sectionsRef,
+            scrollerRef,
+            tabsStyle,
+        ]
     );
 
     return (
@@ -253,6 +314,7 @@ export function Home() {
                         <button
                             key={index}
                             onClick={() => goToSection(index)}
+                            onMouseDown={keepFocus}
                             className={`w-2 rounded-full transition-all ${
                                 currentSection === index
                                     ? "h-6 bg-primary"
@@ -266,17 +328,6 @@ export function Home() {
                         />
                     ))}
                 </div>
-            )}
-
-            {currentTab === 0 && currentSection < sections - 1 && (
-                <button
-                    onClick={() => goToSection(currentSection + 1)}
-                    className="fixed left-1/2 z-50 -translate-x-1/2 animate-float short:hidden"
-                    style={{ bottom: "max(1.5rem, env(safe-area-inset-bottom, 1.5rem))" }}
-                    aria-label={t("nextSection")}
-                >
-                    <ChevronDown className="h-5 w-5 text-foreground" />
-                </button>
             )}
 
             {panels}
