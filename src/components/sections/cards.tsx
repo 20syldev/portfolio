@@ -440,6 +440,7 @@ export function Cards() {
             {/* Mobile/Tablet carousel */}
             <div
                 ref={scrollRef}
+                data-lenis-prevent-horizontal
                 className="flex snap-x snap-mandatory overflow-x-auto py-3 scrollbar-hide lg:hidden"
             >
                 <div className="flex-shrink-0 w-full snap-center flex justify-center px-4">

@@ -157,6 +157,7 @@ export function Technologies({ preview }: { preview?: boolean }) {
                 <div className="lg:hidden flex flex-col">
                     <div
                         ref={scrollRef}
+                        data-lenis-prevent-horizontal
                         className="flex snap-x snap-mandatory overflow-x-auto scrollbar-hide -mx-4 px-4"
                     >
                         {mobileCategories.map((category) => (
