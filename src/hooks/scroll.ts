@@ -4,15 +4,16 @@ import type Lenis from "lenis";
 import { CSSProperties, startTransition, useCallback, useEffect, useRef, useState } from "react";
 
 import { useMotionEnabled } from "@/components/utils/motion";
+import { useMedia } from "@/hooks/media";
+import { usePages } from "@/hooks/pages";
 import { Flight, flightSpeed, launchEase, translate } from "@/lib/flight";
 import {
-    Axis,
     clamp,
     currentTranslate,
     findTouch,
-    findVerticalScroll,
     hasHorizontalScroll,
     isDiscreteWheel,
+    isMergedNotch,
     isNewSwipe,
     ownsGesture,
     prefersNoMotion,
@@ -34,55 +35,97 @@ interface UseScrollOptions {
     initialTab?: number;
 }
 
-// Who drives the gesture, latched once and never flipped mid gesture
-type DragMode = "native" | "tab" | "section";
-
-// The two translated layers of the pager
-type Layer = "tabs" | "sections";
-
-interface DragState {
-    source: "touch" | "wheel";
-    id: number; // Touch identifier, -1 for wheel
-    target: Element | null; // Where the gesture started, for the scroll handoff
-    startX: number;
-    startY: number;
-    axis: Axis | null;
-    mode: DragMode | null;
-    el: HTMLElement | null; // Element being translated
-    lockDelta: number; // Travel already made when the axis locked (px)
-    base: number; // Index the gesture started from
-    count: number; // Number of indexes on the locked axis
-    page: number; // Size of one page on the locked axis (px)
-    startOffset: number; // Translation when the axis locked (px)
-    delta: number; // Travel since the lock (px)
-    offset: number; // Current damped translation (px)
-    velocity: number; // Smoothed velocity on the locked axis (px/ms)
-    lastTime: number;
-    hasHorizontalScroll: boolean;
-    moved: boolean; // True once the DOM moved, to swallow the synthetic click
+/**
+ * Measures where a section starts, in layout px so that the zoom of a page still animating in is
+ * ignored.
+ *
+ * @param item - Section to place
+ * @returns The distance from the first section in px
+ */
+function startOf(item: HTMLElement): number {
+    return item.offsetTop - (item.parentElement?.firstElementChild as HTMLElement).offsetTop;
 }
 
 /**
- * What a gesture hands over to the settle of the layer it was dragging: the layer, the duration in
- * ms, the release velocity in px/ms and the translation at release in px. A missing field falls
- * back to the default of the situation.
+ * Finds where the first tab rests on a section: centred when it is shorter than the screen, and
+ * never closer to the top than its scroll margin, which keeps it clear of the header. The last one
+ * rests at the bottom of the page when it cannot be centred.
+ *
+ * @param item - Section to rest on
+ * @param scroller - Scroller of the first tab
+ * @returns The scroll offset in px, never past the end of the scroller
+ */
+function restOf(item: HTMLElement, scroller: HTMLElement): number {
+    const margin = parseFloat(getComputedStyle(item).scrollMarginTop) || 0;
+    const screen = scroller.clientHeight;
+    const rest = startOf(item) - Math.max(margin, (screen - item.offsetHeight) / 2);
+    return Math.min(rest, scroller.scrollHeight - screen);
+}
+
+/**
+ * Finds the section at some height of the first tab.
+ *
+ * @param list - Parent of the sections
+ * @param y - Distance from the first section in px
+ * @returns The index of the last section starting there or above, the first one by default
+ */
+function sectionAt(list: Element, y: number): number {
+    const items = Array.from(list.children) as HTMLElement[];
+    return Math.max(
+        0,
+        items.findLastIndex((item) => startOf(item) <= y)
+    );
+}
+
+// Who drives the gesture, latched once and never flipped mid gesture
+type DragMode = "native" | "tab";
+
+/**
+ * A touch or trackpad gesture in progress. The identifier is the one of the touch, -1 for a wheel.
+ * The mode stays null until the gesture picks its axis, and lengths are in px: the travel already
+ * made at that moment, the width of one tab, the translation then, the travel since and the damped
+ * translation now. The velocity is in px/ms, the base is the tab the gesture started from and
+ * moved turns true once the tabs moved, to swallow the synthetic click.
+ */
+interface DragState {
+    source: "touch" | "wheel";
+    id: number;
+    startX: number;
+    startY: number;
+    mode: DragMode | null;
+    lockDelta: number;
+    base: number;
+    page: number;
+    startOffset: number;
+    delta: number;
+    offset: number;
+    velocity: number;
+    lastTime: number;
+    hasHorizontalScroll: boolean;
+    moved: boolean;
+}
+
+/**
+ * What a gesture hands over to the settle of the tabs it was dragging: the duration in ms, the
+ * release velocity in px/ms and the translation at release in px. A missing field falls back to
+ * the default of the situation.
  */
 interface Motion {
-    layer: Layer;
     duration?: number;
     velocity?: number;
     from?: number;
 }
 
 /**
- * Hook for tab and section-based scroll navigation.
- * Touch and trackpad gestures follow the fingers with rubber band resistance at the edges; a
- * notched mouse wheel and the keyboard move one page at a time.
+ * Hook for the tab pager of the home page and the sections of its first tab.
+ * Sideways touch and trackpad gestures drag the tabs with rubber band resistance at the edges, a
+ * notched wheel and the keyboard move one tab at a time. The browser scrolls the first tab, its
+ * wheel smoothed, while dots and arrow keys go from one section to the next.
  *
  * @param options - Scroll configuration options
  * @param options.totalTabs - Total number of navigable tabs
  * @param options.sections - Number of sections in the first tab (default: 1)
- * @param options.threshold - Minimum notched wheel delta to navigate (default: 50)
+ * @param options.threshold - Minimum notched wheel delta to change tab (default: 50)
  * @param options.initialTab - Initial active tab index (default: 0)
  * @returns Scroll state, element refs and navigation methods
  */
@@ -92,7 +135,6 @@ export function useScroll({
     threshold = 50,
     initialTab = 0,
 }: UseScrollOptions) {
-    const getSectionsForTab = useCallback((tab: number) => (tab === 0 ? sections : 1), [sections]);
     const [state, setState] = useState<ScrollState>({
         currentTab: initialTab,
         currentSection: 0,
@@ -101,82 +143,80 @@ export function useScroll({
     const containerRef = useRef<HTMLDivElement>(null);
     const tabsRef = useRef<HTMLDivElement>(null);
     const sectionsRef = useRef<HTMLDivElement>(null);
+
+    // Section a programmatic scroll is heading to, so that the ones it passes are not reported
+    const headingRef = useRef<number | null>(null);
+
+    // Offset a programmatic smooth scroll is heading to (px), null once the screen can be trusted
+    const glideRef = useRef<number | null>(null);
+
+    // Section in the middle of the first tab and how far past its rest, kept through a resize
+    const seatRef = useRef({ index: 0, share: 0 });
     const dragRef = useRef<DragState | null>(null);
     const frameRef = useRef<number | null>(null);
     const wheelTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const clickGuardRef = useRef(Number.NEGATIVE_INFINITY);
     const targetRef = useRef({ tab: initialTab, section: 0 });
-    const flightsRef = useRef<Record<Layer, Flight | null>>({ tabs: null, sections: null });
+    const flightRef = useRef<Flight | null>(null);
     const stepRef = useRef({ time: Number.NEGATIVE_INFINITY, dir: 0 });
     const pendingTabRef = useRef<number | null>(null);
 
-    const [initialStyles] = useState<{ tabs: CSSProperties; sections: CSSProperties }>(() => ({
-        tabs: { transform: `translate3d(-${initialTab * 100}vw, 0, 0)` },
-        sections: { transform: "translate3d(0, 0, 0)" },
+    const [tabsStyle] = useState<CSSProperties>(() => ({
+        transform: `translate3d(-${initialTab * 100}vw, 0, 0)`,
     }));
 
-    const isFlying = useCallback(
-        () => !!(flightsRef.current.tabs || flightsRef.current.sections),
-        []
-    );
+    const reducedMotion = useMedia("(prefers-reduced-motion: reduce)");
+    const { scrollRef: scrollerRef, scrollTo } = useSmoothScroll<HTMLDivElement>({
+        enabled: !reducedMotion,
+        lerp: tuning.smoothing,
+        wheelMultiplier: tuning.wheelShare,
+    });
+
+    const isFlying = useCallback(() => !!flightRef.current, []);
 
     const settleMoving = useCallback(() => {
-        const { tabs, sections: vertical } = flightsRef.current;
-        if ((tabs && !tabs.done) || (vertical && !vertical.done)) return;
-        if (dragRef.current?.el) return;
+        if (flightRef.current && !flightRef.current.done) return;
+        if (dragRef.current?.mode === "tab") return;
         containerRef.current?.classList.remove("snap-moving");
     }, []);
 
-    const dropFlight = useCallback((layer: Layer) => {
-        const flight = flightsRef.current[layer];
+    const dropFlight = useCallback(() => {
+        const flight = flightRef.current;
         if (!flight) return;
 
         if (flight.timer) clearTimeout(flight.timer);
         flight.anim.cancel();
-        flightsRef.current[layer] = null;
+        flightRef.current = null;
     }, []);
 
-    const layerEl = useCallback(
-        (layer: Layer) => (layer === "tabs" ? tabsRef.current : sectionsRef.current),
-        []
-    );
+    const grab = useCallback(() => {
+        const el = tabsRef.current;
+        if (!flightRef.current || !el) return;
 
-    const grab = useCallback(
-        (layer: Layer, axis: Axis) => {
-            const flight = flightsRef.current[layer];
-            const el = layerEl(layer);
-            if (!flight || !el) return;
-
-            const position = currentTranslate(el, axis);
-            dropFlight(layer);
-            el.style.transform = translate(axis, position);
-        },
-        [layerEl, dropFlight]
-    );
+        const position = currentTranslate(el);
+        dropFlight();
+        el.style.transform = translate(position);
+    }, [dropFlight]);
 
     const settle = useCallback(
-        (layer: Layer, index: number, previous: number, motion?: Motion): boolean => {
-            const el = layerEl(layer);
+        (index: number, previous: number, motion?: Motion): boolean => {
+            const el = tabsRef.current;
             const container = containerRef.current;
             if (!el || !container) return false;
 
-            const axis: Axis = layer === "tabs" ? "x" : "y";
-            const page = axis === "x" ? container.clientWidth : container.clientHeight;
+            const page = container.clientWidth;
             const to = -index * page;
-            const flight = flightsRef.current[layer];
+            const flight = flightRef.current;
 
             let from = motion?.from ?? -previous * page;
             let velocity = motion?.velocity;
             if (flight) {
-                from = currentTranslate(el, axis);
+                from = currentTranslate(el);
                 velocity = flightSpeed(flight);
-                dropFlight(layer);
+                dropFlight();
             }
 
-            el.style.transform =
-                axis === "x"
-                    ? `translate3d(-${index * 100}vw, 0, 0)`
-                    : `translate3d(0, -${index * 100}dvh, 0)`;
+            el.style.transform = `translate3d(-${index * 100}vw, 0, 0)`;
 
             const distance = Math.abs(to - from);
             const duration =
@@ -190,53 +230,113 @@ export function useScroll({
                     : velocity * Math.sign(to - from);
             const ease = launchEase(launch, duration, distance);
             const anim = el.animate(
-                [{ transform: translate(axis, from) }, { transform: translate(axis, to) }],
-                { duration, easing: `cubic-bezier(${ease.join(", ")})` }
+                [{ transform: translate(from) }, { transform: translate(to) }],
+                {
+                    duration,
+                    easing: `cubic-bezier(${ease.join(", ")})`,
+                }
             );
 
             const next: Flight = { anim, from, to, duration, ease, done: false, timer: null };
-            flightsRef.current[layer] = next;
+            flightRef.current = next;
             next.timer = setTimeout(() => {
-                if (flightsRef.current[layer] !== next) return;
+                if (flightRef.current !== next) return;
                 next.done = true;
                 settleMoving();
             }, duration * tuning.visualEnd);
             anim.onfinish = () => {
-                if (flightsRef.current[layer] !== next) return;
+                if (flightRef.current !== next) return;
                 if (next.timer) clearTimeout(next.timer);
-                flightsRef.current[layer] = null;
+                flightRef.current = null;
                 settleMoving();
-                if (!isFlying()) window.dispatchEvent(new Event(settledEvent));
+                window.dispatchEvent(new Event(settledEvent));
             };
             return true;
         },
-        [layerEl, settleMoving, dropFlight, isFlying]
+        [settleMoving, dropFlight]
     );
+
+    const takeSeat = useCallback((top: number, scroller: HTMLElement) => {
+        const list = sectionsRef.current;
+        if (!list) return;
+
+        const index = sectionAt(list, top + scroller.clientHeight / 2);
+        const item = list.children[index] as HTMLElement;
+        seatRef.current = { index, share: (top - restOf(item, scroller)) / item.offsetHeight };
+    }, []);
+
+    const glideTo = useCallback(
+        (top: number, glide: boolean, heading: number | null = null) => {
+            const scroller = scrollerRef.current;
+            if (!scroller) return;
+
+            const to = clamp(top, 0, scroller.scrollHeight - scroller.clientHeight);
+            const moving = glide && !prefersNoMotion() && Math.abs(to - scroller.scrollTop) > 1;
+            headingRef.current = moving ? heading : null;
+            glideRef.current = moving ? to : null;
+            takeSeat(to, scroller);
+            scrollTo(to, 0, moving);
+        },
+        [scrollerRef, scrollTo, takeSeat]
+    );
+
+    const scrollToSection = useCallback(
+        (section: number, glide: boolean) => {
+            const item = sectionsRef.current?.children[section] as HTMLElement | undefined;
+            const scroller = scrollerRef.current;
+            if (item && scroller) glideTo(restOf(item, scroller), glide, section);
+        },
+        [scrollerRef, glideTo]
+    );
+
+    const syncSection = useCallback((section: number) => {
+        const target = targetRef.current;
+        if (target.tab !== 0 || section < 0) return;
+        if (headingRef.current !== null && headingRef.current !== section) return;
+
+        headingRef.current = null;
+        targetRef.current = { tab: 0, section };
+        setState((prev) =>
+            prev.currentSection === section ? prev : { ...prev, currentSection: section }
+        );
+    }, []);
+
+    usePages(scrollerRef, sectionsRef, syncSection);
+
+    // For the sections the observer saw go by while they were not to be reported
+    const readSection = useCallback(() => {
+        const scroller = scrollerRef.current;
+        const list = sectionsRef.current;
+        if (!scroller || !list) return;
+
+        syncSection(sectionAt(list, scroller.scrollTop + scroller.clientHeight / 2));
+    }, [scrollerRef, syncSection]);
+
+    // Another input takes over from a glide, whose target is no longer to be waited for
+    const takeOver = useCallback(() => {
+        glideRef.current = null;
+        if (headingRef.current === null) return;
+
+        headingRef.current = null;
+        readSection();
+    }, [readSection]);
 
     const commit = useCallback(
         (tab: number, section: number, motion?: Motion) => {
             const clampedTab = clamp(tab, 0, totalTabs - 1);
-            const clampedSection = clamp(section, 0, getSectionsForTab(clampedTab) - 1);
+            const clampedSection = clampedTab === 0 ? clamp(section, 0, sections - 1) : 0;
             const previous = targetRef.current;
             targetRef.current = { tab: clampedTab, section: clampedSection };
             pendingTabRef.current = null;
 
-            const flying = [
-                settle(
-                    "tabs",
-                    clampedTab,
-                    previous.tab,
-                    motion?.layer === "tabs" ? motion : undefined
-                ),
-                settle(
-                    "sections",
-                    clampedSection,
-                    previous.section,
-                    motion?.layer === "sections" ? motion : undefined
-                ),
-            ];
+            const flying = settle(clampedTab, previous.tab, motion);
 
-            if (flying.some(Boolean)) containerRef.current?.classList.add("snap-moving");
+            // A drag released on the tab it started from leaves the reading position alone
+            if (clampedTab === 0 && (!motion || previous.tab !== 0)) {
+                scrollToSection(clampedSection, previous.tab === 0);
+            }
+
+            if (flying) containerRef.current?.classList.add("snap-moving");
             else {
                 settleMoving();
                 if (!isFlying()) window.dispatchEvent(new Event(settledEvent));
@@ -250,7 +350,7 @@ export function useScroll({
                 )
             );
         },
-        [totalTabs, getSectionsForTab, settle, settleMoving, isFlying]
+        [totalTabs, sections, settle, settleMoving, isFlying, scrollToSection]
     );
 
     const allowStep = useCallback((dir: number) => {
@@ -264,21 +364,13 @@ export function useScroll({
 
     const goToTab = useCallback(
         (tab: number) => {
-            const target = targetRef.current;
-            if (tab === target.tab && target.section === 0) return;
+            if (tab !== 0 && tab === targetRef.current.tab) return;
             commit(tab, 0);
         },
         [commit]
     );
 
-    const goToSection = useCallback(
-        (section: number) => {
-            const target = targetRef.current;
-            if (section === target.section) return;
-            commit(target.tab, section);
-        },
-        [commit]
-    );
+    const goToSection = useCallback((section: number) => commit(0, section), [commit]);
 
     const syncTab = useCallback(
         (tab: number, force = false) => {
@@ -295,44 +387,82 @@ export function useScroll({
         [commit, isFlying]
     );
 
-    const pageStep = useCallback(
-        (axis: Axis, forward: boolean) => {
-            const { tab, section } = targetRef.current;
+    const stepTab = useCallback(
+        (forward: boolean) => {
             const step = forward ? 1 : -1;
+            const next = targetRef.current.tab + step;
+            if (next < 0 || next >= totalTabs || !allowStep(step * 2)) return;
+            commit(next, 0);
+        },
+        [commit, allowStep, totalTabs]
+    );
 
-            if (axis === "x") {
-                const next = tab + step;
-                if (next < 0 || next >= totalTabs || !allowStep(step * 2)) return;
-                commit(next, 0);
+    // A section taller than the screen is read through before the next one
+    const stepSection = useCallback(
+        (forward: boolean) => {
+            const scroller = scrollerRef.current;
+            const list = sectionsRef.current;
+            if (!scroller || !list) return;
+
+            // Measured from where a glide will end, so that a press made on the way is not lost
+            const from = glideRef.current ?? scroller.scrollTop;
+            const height = scroller.clientHeight;
+            const section = sectionAt(list, from + height / 2);
+            const item = list.children[section] as HTMLElement;
+            const step = forward ? 1 : -1;
+            const next = section + step;
+            const inRange = next >= 0 && next < sections;
+            const rest = restOf(item, scroller);
+            const bottom = startOf(item) + item.offsetHeight - height;
+            const left = forward ? Math.max(bottom, rest) - from : from - rest;
+
+            if (left > (inRange ? tuning.readSlack : tuning.scrollSlack)) {
+                takeOver();
+                glideTo(from + step * Math.min(left, height * tuning.pageShare), true);
                 return;
             }
 
-            const next = section + step;
-            if (next < 0 || next >= getSectionsForTab(tab) || !allowStep(step)) return;
-            commit(tab, next);
+            if (!inRange || !allowStep(step)) return;
+            commit(0, next);
         },
-        [commit, allowStep, getSectionsForTab, totalTabs]
+        [commit, allowStep, sections, scrollerRef, takeOver, glideTo]
     );
 
-    const nextSection = useCallback(() => pageStep("y", true), [pageStep]);
-    const prevSection = useCallback(() => pageStep("y", false), [pageStep]);
-    const nextTab = useCallback(() => pageStep("x", true), [pageStep]);
-    const prevTab = useCallback(() => pageStep("x", false), [pageStep]);
+    // The keys a focused scroller would take, for a page where nothing holds the focus
+    const scrollPage = useCallback(
+        (key: string, shift: boolean) => {
+            const scroller = scrollerRef.current;
+            if (!scroller) return;
 
-    const navRef = useRef({ commit, nextTab, prevTab, nextSection, prevSection, grab });
+            const from = glideRef.current ?? scroller.scrollTop;
+            const back = key === "PageUp" || (key === " " && shift);
+            const distance = scroller.clientHeight * tuning.pageShare;
+            let to = from + (back ? -distance : distance);
+            if (key === "Home") to = 0;
+            if (key === "End") to = scroller.scrollHeight;
+
+            takeOver();
+            glideTo(to, true);
+        },
+        [scrollerRef, takeOver, glideTo]
+    );
+
+    const navRef = useRef({ commit, stepTab, grab });
     useEffect(() => {
-        navRef.current = { commit, nextTab, prevTab, nextSection, prevSection, grab };
+        navRef.current = { commit, stepTab, grab };
     });
 
     useEffect(() => {
-        const applyPending = () => {
+        // A first tab left out of view goes back to its top, ready to slide in again
+        const settled = () => {
             const tab = pendingTabRef.current;
             if (tab !== null) navRef.current.commit(tab, 0);
+            else if (targetRef.current.tab !== 0) scrollToSection(0, false);
         };
 
-        addEventListener(settledEvent, applyPending);
-        return () => removeEventListener(settledEvent, applyPending);
-    }, []);
+        addEventListener(settledEvent, settled);
+        return () => removeEventListener(settledEvent, settled);
+    }, [scrollToSection]);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -351,8 +481,7 @@ export function useScroll({
         };
 
         const write = (drag: DragState) => {
-            if (!drag.el) return;
-            drag.el.style.transform = translate(drag.axis ?? "y", drag.offset);
+            if (tabsRef.current) tabsRef.current.style.transform = translate(drag.offset);
         };
 
         const flush = () => {
@@ -365,24 +494,19 @@ export function useScroll({
             if (frameRef.current === null) frameRef.current = requestAnimationFrame(flush);
         };
 
-        const isActive = (drag: DragState | null): boolean =>
-            !!drag && !!drag.el && (drag.mode === "tab" || drag.mode === "section");
+        const isActive = (drag: DragState | null): boolean => drag?.mode === "tab";
 
-        const finish = (drag: DragState, tab: number, section: number, velocity?: number) => {
+        const finish = (drag: DragState, tab: number, velocity?: number) => {
             cancelFrame();
             dragRef.current = null;
             if (drag.moved && drag.source === "touch") clickGuardRef.current = performance.now();
 
-            const rest = drag.axis === "x" ? -tab * drag.page : -section * drag.page;
-            const remaining = Math.abs(rest - drag.offset);
+            const remaining = Math.abs(-tab * drag.page - drag.offset);
             const duration = prefersNoMotion() ? 0 : settleDuration(remaining, drag.page);
 
-            navRef.current.commit(tab, section, {
-                layer: drag.axis === "x" ? "tabs" : "sections",
-                duration,
-                velocity,
-                from: drag.offset,
-            });
+            // Changing tab resets the section, same as a step to the next tab
+            const section = tab === drag.base ? targetRef.current.section : 0;
+            navRef.current.commit(tab, section, { duration, velocity, from: drag.offset });
         };
 
         const abort = () => {
@@ -394,55 +518,30 @@ export function useScroll({
                 dragRef.current = null;
                 return;
             }
-
-            const { tab, section } = targetRef.current;
-            if (drag.axis === "x") finish(drag, drag.base, section);
-            else finish(drag, tab, drag.base);
+            finish(drag, drag.base);
         };
 
         const lockAxis = (drag: DragState, deltaX: number, deltaY: number) => {
-            const axis: Axis = Math.abs(deltaX) > Math.abs(deltaY) * tuning.axisBias ? "x" : "y";
-            const { tab: currentTab } = targetRef.current;
+            const sideways = Math.abs(deltaX) > Math.abs(deltaY) * tuning.axisBias;
+            const tabs = tabsRef.current;
+            const page = container.clientWidth;
 
             container.classList.remove("snap-pending");
-            drag.axis = axis;
-            drag.lockDelta = drag.source === "touch" ? (axis === "x" ? deltaX : deltaY) : 0;
 
-            if (axis === "x") {
-                if (drag.hasHorizontalScroll) {
-                    drag.mode = "native";
-                    return;
-                }
-                drag.mode = "tab";
-                drag.el = tabsRef.current;
-                drag.count = totalTabs;
-                drag.page = container.clientWidth;
-            } else {
-                if (getSectionsForTab(currentTab) <= 1) {
-                    drag.mode = "native";
-                    return;
-                }
-
-                if (findVerticalScroll(drag.target, container, deltaY < 0)) {
-                    drag.mode = "native";
-                    return;
-                }
-                drag.mode = "section";
-                drag.el = sectionsRef.current;
-                drag.count = getSectionsForTab(currentTab);
-                drag.page = container.clientHeight;
-            }
-
-            if (!drag.el || drag.page <= 0) {
+            // The vertical axis belongs to the browser, as does a sideways scroller
+            if (!sideways || drag.hasHorizontalScroll || !tabs || page <= 0) {
                 drag.mode = "native";
-                drag.el = null;
                 return;
             }
 
-            navRef.current.grab(axis === "x" ? "tabs" : "sections", axis);
-            drag.startOffset = currentTranslate(drag.el, axis);
+            drag.mode = "tab";
+            drag.lockDelta = drag.source === "touch" ? deltaX : 0;
+            drag.page = page;
+
+            navRef.current.grab();
+            drag.startOffset = currentTranslate(tabs);
             drag.offset = drag.startOffset;
-            drag.base = clamp(Math.round(-drag.startOffset / drag.page), 0, drag.count - 1);
+            drag.base = clamp(Math.round(-drag.startOffset / page), 0, totalTabs - 1);
             write(drag);
 
             container.classList.add("snap-moving");
@@ -461,8 +560,8 @@ export function useScroll({
 
         const applyDelta = (drag: DragState, delta: number) => {
             const raw = drag.startOffset + delta;
-            const min = -clamp(drag.base + 1, 0, drag.count - 1) * drag.page;
-            const max = -clamp(drag.base - 1, 0, drag.count - 1) * drag.page;
+            const min = -clamp(drag.base + 1, 0, totalTabs - 1) * drag.page;
+            const max = -clamp(drag.base - 1, 0, totalTabs - 1) * drag.page;
 
             drag.delta = delta;
             drag.offset =
@@ -473,16 +572,6 @@ export function useScroll({
                       : raw;
             drag.moved = true;
             schedule();
-        };
-
-        const settleDrag = (drag: DragState, target: number, velocity: number) => {
-            const { section: currentSection } = targetRef.current;
-            if (drag.axis === "x") {
-                // Changing tab resets the section, same as nextTab/prevTab
-                finish(drag, target, target === drag.base ? currentSection : 0, velocity);
-            } else {
-                finish(drag, targetRef.current.tab, target, velocity);
-            }
         };
 
         const release = (drag: DragState) => {
@@ -501,9 +590,9 @@ export function useScroll({
 
             let target = drag.base;
             if (flick || dragged) target = drag.base + (dist < 0 ? 1 : -1);
-            target = clamp(target, 0, drag.count - 1);
+            target = clamp(target, 0, totalTabs - 1);
 
-            settleDrag(drag, target, velocity);
+            finish(drag, target, velocity);
         };
 
         const start = (
@@ -514,15 +603,11 @@ export function useScroll({
             ({
                 source,
                 id,
-                target,
                 startX: 0,
                 startY: 0,
-                axis: null,
                 mode: null,
-                el: null,
                 lockDelta: 0,
                 base: 0,
-                count: 0,
                 page: 0,
                 startOffset: 0,
                 delta: 0,
@@ -569,7 +654,7 @@ export function useScroll({
             const deltaX = touch.clientX - drag.startX;
             const deltaY = touch.clientY - drag.startY;
 
-            if (!drag.axis) {
+            if (!drag.mode) {
                 if (
                     Math.abs(deltaX) < tuning.directionLock &&
                     Math.abs(deltaY) < tuning.directionLock
@@ -578,13 +663,21 @@ export function useScroll({
                 lockAxis(drag, deltaX, deltaY);
             }
 
-            // Latched to an inner scroller: never hijack, never preventDefault
+            // Latched to the browser: never hijack
             if (!isActive(drag)) return;
-            if (e.cancelable) e.preventDefault();
 
-            const delta = (drag.axis === "x" ? deltaX : deltaY) - drag.lockDelta;
+            const delta = deltaX - drag.lockDelta;
             track(drag, delta);
             applyDelta(drag, delta);
+        };
+
+        // On the later tabs a swipe that drags the pager also holds their content still
+        const handleHeldTouchMove = (e: TouchEvent) => {
+            handleTouchMove(e);
+            if (!isActive(dragRef.current)) return;
+
+            if (e.cancelable) e.preventDefault();
+            e.stopPropagation();
         };
 
         const handleTouchEnd = (e: TouchEvent) => {
@@ -620,27 +713,12 @@ export function useScroll({
         };
 
         const handleNotch = (e: WheelEvent) => {
-            const { tab: currentTab } = targetRef.current;
-
             const absX = Math.abs(e.deltaX);
-            const absY = Math.abs(e.deltaY);
-            const target = e.target as Element;
-            const nav = navRef.current;
+            if (absX <= Math.abs(e.deltaY) * 1.5 || absX <= threshold) return;
+            if (hasHorizontalScroll(e.target as Element, container)) return;
 
-            if (absX > absY * 1.5 && absX > threshold) {
-                if (hasHorizontalScroll(target, container)) return;
-
-                e.preventDefault();
-                if (e.deltaX > 0) nav.nextTab();
-                else nav.prevTab();
-            } else if (absY > absX * 1.5 && absY > threshold) {
-                if (getSectionsForTab(currentTab) <= 1) return;
-                if (findVerticalScroll(target, container, e.deltaY > 0)) return;
-
-                e.preventDefault();
-                if (e.deltaY > 0) nav.nextSection();
-                else nav.prevSection();
-            }
+            e.preventDefault();
+            navRef.current.stepTab(e.deltaX > 0);
         };
 
         const lockPad = () => {
@@ -650,11 +728,11 @@ export function useScroll({
 
         const commitEarly = (drag: DragState, e: WheelEvent) => {
             // The direction is what the fingers did, never where the page was grabbed
-            const target = clamp(drag.base + (drag.delta < 0 ? 1 : -1), 0, drag.count - 1);
+            const target = clamp(drag.base + (drag.delta < 0 ? 1 : -1), 0, totalTabs - 1);
             if (target === drag.base) return;
 
             const travelled = Math.abs(drag.delta) / drag.page;
-            const size = Math.abs(drag.axis === "x" ? e.deltaX : e.deltaY);
+            const size = Math.abs(e.deltaX);
             padPeak = Math.max(padPeak, size);
 
             const early = travelled >= tuning.pad.earlyRatio;
@@ -667,7 +745,7 @@ export function useScroll({
                 tuning.pad.launchMax
             );
             lockPad();
-            settleDrag(drag, target, speed * Math.sign(drag.delta));
+            finish(drag, target, speed * Math.sign(drag.delta));
         };
 
         const handlePan = (e: WheelEvent) => {
@@ -680,20 +758,26 @@ export function useScroll({
             }
 
             let delta: number;
-            if (drag.axis) {
-                delta = drag.delta - (drag.axis === "x" ? e.deltaX : e.deltaY) * tuning.pad.follow;
+            if (drag.mode) {
+                delta = drag.delta - e.deltaX * tuning.pad.follow;
             } else {
                 // Accumulate first, so one tiny event cannot lock the axis
                 drag.startX -= e.deltaX;
                 drag.startY -= e.deltaY;
-                if (
-                    Math.abs(drag.startX) < tuning.pad.lock &&
-                    Math.abs(drag.startY) < tuning.pad.lock
-                ) {
-                    return;
+                const travelX = Math.abs(drag.startX);
+                const travelY = Math.abs(drag.startY);
+                if (travelX < tuning.pad.lock && travelY < tuning.pad.lock) return;
+
+                // The first tab scrolls under the same gesture, so only a clear swipe takes over
+                if (targetRef.current.tab === 0) {
+                    if (travelX <= travelY * 2) {
+                        drag.mode = "native";
+                        return;
+                    }
+                    if (travelX < tuning.sidewaysLock) return;
                 }
                 lockAxis(drag, drag.startX, drag.startY);
-                delta = (drag.axis === "x" ? drag.startX : drag.startY) * tuning.pad.follow;
+                delta = drag.startX * tuning.pad.follow;
             }
 
             if (!isActive(drag)) return;
@@ -719,6 +803,20 @@ export function useScroll({
             handlePan(e);
         };
 
+        // A wheel over the header or the dots still scrolls the first tab
+        const forwardWheel = (e: WheelEvent) => {
+            const scroller = scrollerRef.current;
+            if (!scroller || targetRef.current.tab !== 0) return;
+            if (scroller.contains(e.target as Node)) return;
+            if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+
+            const line = e.deltaMode === 0 ? 1 : 40;
+            const share = prefersNoMotion() ? 1 : tuning.wheelShare;
+            const from = glideRef.current ?? scroller.scrollTop;
+            takeOver();
+            glideTo(from + e.deltaY * line * share, true);
+        };
+
         const handleWheel = (e: WheelEvent) => {
             // Pinch to zoom arrives as a wheel event with the ctrl key down
             if (e.ctrlKey) return;
@@ -735,9 +833,10 @@ export function useScroll({
             const gap = now - lastWheel;
             lastWheel = now;
             restartWheelIdle();
+            forwardWheel(e);
 
             if (padLocked) handleLocked(e);
-            else if (!drag && isDiscreteWheel(e, gap)) handleNotch(e);
+            else if (!drag && (isDiscreteWheel(e, gap) || isMergedNotch(e))) handleNotch(e);
             else handlePan(e);
         };
 
@@ -748,19 +847,44 @@ export function useScroll({
             }
         };
 
+        const scroller = scrollerRef.current;
+
+        // A wheel or a finger elsewhere does not stop the scroll of the first tab
+        const interrupt = (e: Event) => {
+            if (scroller?.contains(e.target as Node)) takeOver();
+        };
+
+        const arrive = () => {
+            headingRef.current = null;
+            glideRef.current = null;
+            readSection();
+        };
+
+        const laterTabs = Array.from(tabsRef.current?.children ?? []).slice(1) as HTMLElement[];
+
         container.addEventListener("touchstart", handleTouchStart, { passive: true });
-        container.addEventListener("touchmove", handleTouchMove, { passive: false });
+        container.addEventListener("touchmove", handleTouchMove, { passive: true });
+        laterTabs.forEach((tab) =>
+            tab.addEventListener("touchmove", handleHeldTouchMove, { passive: false })
+        );
         container.addEventListener("touchend", handleTouchEnd, { passive: true });
         container.addEventListener("touchcancel", handleTouchCancel, { passive: true });
         container.addEventListener("wheel", handleWheel, { passive: false });
+        container.addEventListener("wheel", interrupt, { passive: true, capture: true });
+        container.addEventListener("touchstart", interrupt, { passive: true, capture: true });
+        scroller?.addEventListener("scrollend", arrive);
         container.addEventListener("click", handleClick, true);
 
         return () => {
             container.removeEventListener("touchstart", handleTouchStart);
             container.removeEventListener("touchmove", handleTouchMove);
+            laterTabs.forEach((tab) => tab.removeEventListener("touchmove", handleHeldTouchMove));
             container.removeEventListener("touchend", handleTouchEnd);
             container.removeEventListener("touchcancel", handleTouchCancel);
             container.removeEventListener("wheel", handleWheel);
+            container.removeEventListener("wheel", interrupt, true);
+            container.removeEventListener("touchstart", interrupt, true);
+            scroller?.removeEventListener("scrollend", arrive);
             container.removeEventListener("click", handleClick, true);
 
             cancelFrame();
@@ -771,7 +895,7 @@ export function useScroll({
             dragRef.current = null;
             container.classList.remove("snap-moving");
         };
-    }, [getSectionsForTab, threshold, totalTabs]);
+    }, [threshold, totalTabs, scrollerRef, takeOver, glideTo, readSection]);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -796,6 +920,71 @@ export function useScroll({
         };
     }, []);
 
+    // A resize moves the sections under the screen, the reading position follows them
+    useEffect(() => {
+        const scroller = scrollerRef.current;
+        const list = sectionsRef.current;
+        if (!scroller || !list) return;
+
+        let width = scroller.clientWidth;
+        let height = scroller.clientHeight;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        let frame = 0;
+
+        // Not once resized and before the reseat, the position is then the clamped one
+        const note = () => {
+            if (scroller.clientWidth !== width || scroller.clientHeight !== height) return;
+            takeSeat(scroller.scrollTop, scroller);
+        };
+
+        const handleScroll = () => {
+            scroller.toggleAttribute("data-scrolled", scroller.scrollTop > 0);
+            clearTimeout(timer);
+            timer = setTimeout(note, tuning.scrollRest);
+        };
+
+        // The content follows the window a moment later, so the same seat is restored twice
+        let kept: typeof seatRef.current | null = null;
+        let lateTimer: ReturnType<typeof setTimeout> | undefined;
+
+        const reseat = () => {
+            if (!kept) return;
+
+            const { index, share } = kept;
+            const item = list.children[index] as HTMLElement;
+            glideTo(restOf(item, scroller) + share * item.offsetHeight, false);
+        };
+
+        const reseatLast = () => {
+            reseat();
+            kept = null;
+        };
+
+        // A frame later, once Lenis has measured the new height
+        const observer = new ResizeObserver(() => {
+            if (scroller.clientWidth === width && scroller.clientHeight === height) return;
+
+            width = scroller.clientWidth;
+            height = scroller.clientHeight;
+            kept ??= seatRef.current;
+
+            cancelAnimationFrame(frame);
+            clearTimeout(lateTimer);
+            frame = requestAnimationFrame(reseat);
+            lateTimer = setTimeout(reseatLast, tuning.scrollRest);
+        });
+
+        observer.observe(scroller);
+        scroller.addEventListener("scroll", handleScroll, { passive: true });
+        return () => {
+            observer.disconnect();
+            scroller.removeEventListener("scroll", handleScroll);
+            clearTimeout(timer);
+            clearTimeout(lateTimer);
+            cancelAnimationFrame(frame);
+        };
+    }, [scrollerRef, takeSeat, glideTo]);
+
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (
@@ -808,55 +997,55 @@ export function useScroll({
 
             switch (e.key) {
                 case "ArrowDown":
-                    e.preventDefault();
-                    nextSection();
-                    break;
                 case "ArrowUp":
                     e.preventDefault();
-                    prevSection();
+                    if (targetRef.current.tab === 0) stepSection(e.key === "ArrowDown");
                     break;
                 case "ArrowRight":
                     e.preventDefault();
-                    nextTab();
+                    stepTab(true);
                     break;
                 case "ArrowLeft":
                     e.preventDefault();
-                    prevTab();
+                    stepTab(false);
+                    break;
+                case "PageDown":
+                case "PageUp":
+                case "Home":
+                case "End":
+                case " ":
+                    // A focused element keeps its own keys, as do the browser shortcuts
+                    if (
+                        document.activeElement !== document.body ||
+                        targetRef.current.tab !== 0 ||
+                        e.ctrlKey ||
+                        e.metaKey
+                    )
+                        break;
+
+                    e.preventDefault();
+                    scrollPage(e.key, e.shiftKey);
                     break;
             }
         };
 
         window.addEventListener("keydown", handleKeyDown);
         return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [nextSection, prevSection, nextTab, prevTab]);
+    }, [stepSection, stepTab, scrollPage]);
 
-    useEffect(() => {
-        const flights = flightsRef.current;
-        return () => {
-            for (const flight of [flights.tabs, flights.sections]) {
-                if (flight?.timer) clearTimeout(flight.timer);
-                flight?.anim.cancel();
-            }
-            flights.tabs = null;
-            flights.sections = null;
-        };
-    }, []);
+    useEffect(() => dropFlight, [dropFlight]);
 
     return {
         containerRef,
         tabsRef,
         sectionsRef,
-        tabsStyle: initialStyles.tabs,
-        sectionsStyle: initialStyles.sections,
+        scrollerRef,
+        tabsStyle,
         currentTab: state.currentTab,
         currentSection: state.currentSection,
         goToTab,
         goToSection,
         syncTab,
-        nextSection,
-        prevSection,
-        nextTab,
-        prevTab,
     };
 }
 
@@ -864,6 +1053,8 @@ interface UseSmoothScrollOptions {
     enabled?: boolean;
     delayed?: boolean;
     delayDuration?: number;
+    lerp?: number;
+    wheelMultiplier?: number;
 }
 
 /**
@@ -877,12 +1068,16 @@ interface UseSmoothScrollOptions {
  * @param options.enabled - Whether smooth scrolling is active (default: true)
  * @param options.delayed - Delay initialization for animated elements (default: false)
  * @param options.delayDuration - Delay duration in ms when delayed is true (default: 250)
+ * @param options.lerp - Share of the way covered each frame, replaces the timed easing
+ * @param options.wheelMultiplier - Share of the wheel delta applied (default: 1)
  * @returns Object containing the container ref and scrollTo function
  */
 export function useSmoothScroll<T extends HTMLElement>({
     enabled = true,
     delayed = false,
     delayDuration = 250,
+    lerp,
+    wheelMultiplier,
 }: UseSmoothScrollOptions = {}) {
     const containerRef = useRef<T>(null);
     const lenisRef = useRef<Lenis | null>(null);
@@ -924,13 +1119,20 @@ export function useSmoothScroll<T extends HTMLElement>({
             lenisRef.current = new LenisClass({
                 wrapper: container,
                 content: content,
-                duration: 1.2,
-                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                ...(lerp === undefined
+                    ? {
+                          duration: 1.2,
+                          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                      }
+                    : { lerp }),
+                wheelMultiplier,
                 infinite: false,
                 smoothWheel: true,
                 syncTouch: false,
                 overscroll: delayed ? false : undefined,
-                prevent: () => !!container.closest(".snap-moving, .snap-pending"),
+                prevent: () =>
+                    document.body.classList.contains("hole-active") ||
+                    !!container.closest(".snap-moving, .snap-pending"),
             });
 
             function raf(time: number) {
@@ -975,27 +1177,35 @@ export function useSmoothScroll<T extends HTMLElement>({
                 lenisRef.current = null;
             }
         };
-    }, [active, delayed, delayDuration]);
+    }, [active, delayed, delayDuration, lerp, wheelMultiplier]);
 
-    const scrollTo = useCallback((target: string | HTMLElement, offset = 0) => {
-        if (lenisRef.current) {
-            lenisRef.current.scrollTo(target, { offset });
-            return;
-        }
+    // Without Lenis the move is a jump unless a glide is asked for
+    const scrollTo = useCallback(
+        (target: string | HTMLElement | number, offset = 0, glide?: boolean) => {
+            if (lenisRef.current) {
+                lenisRef.current.scrollTo(target, { offset, immediate: glide === false });
+                return;
+            }
 
-        const container = containerRef.current;
-        const element =
-            typeof target === "string" ? document.querySelector<HTMLElement>(target) : target;
-        if (!container || !element) return;
+            const container = containerRef.current;
+            if (!container) return;
 
-        const top =
-            element.getBoundingClientRect().top -
-            container.getBoundingClientRect().top +
-            container.scrollTop +
-            offset;
+            let top = target;
+            if (typeof top !== "number") {
+                const element =
+                    typeof top === "string" ? document.querySelector<HTMLElement>(top) : top;
+                if (!element) return;
 
-        container.scrollTo({ top, behavior: "auto" });
-    }, []);
+                top =
+                    element.getBoundingClientRect().top -
+                    container.getBoundingClientRect().top +
+                    container.scrollTop;
+            }
+
+            container.scrollTo({ top: top + offset, behavior: glide ? "smooth" : "auto" });
+        },
+        []
+    );
 
     return { scrollRef: containerRef, scrollTo };
 }

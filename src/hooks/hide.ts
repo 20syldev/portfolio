@@ -12,7 +12,7 @@ const up = 8;
  * stays visible near the top, with a dialog open, with focus inside it, and on wide windows.
  *
  * @param ref - Ref to the header element
- * @param enabled - False on the pages whose scrolling is a slide between sections
+ * @param enabled - False on the home tab, where the header stays in place
  * @param reset - Value whose change shows the header again, such as the current tab
  */
 export function useHide(ref: RefObject<HTMLElement | null>, enabled: boolean, reset: number) {
