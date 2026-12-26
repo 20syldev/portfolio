@@ -17,6 +17,7 @@ type Skill = string | { key: Key };
 /**
  * A school project as the data tables hold it, without its sentences.
  * The description is the key of a message, and the months are ISO months or the now marker.
+ * `archived` is only set for a project without a page, which would otherwise say it.
  */
 export interface ParcoursProjectSource {
     name: string;
@@ -27,6 +28,7 @@ export interface ParcoursProjectSource {
     from?: string;
     to?: string;
     tags?: string[];
+    archived?: boolean;
 }
 
 /**
@@ -71,6 +73,7 @@ export interface ParcoursProject {
     from?: string;
     to?: string;
     tags?: string[];
+    archived?: boolean;
 }
 
 export interface ParcoursEntry {
@@ -138,6 +141,7 @@ const btsProjects: ParcoursProjectSource[] = [
         to: "2026-01",
         description: "project.PPE-csharp.description",
         tags: ["C#", "Avalonia", "PostgreSQL", ".NET 8", "2FA"],
+        archived: true,
     },
     {
         name: "Planning",
@@ -155,6 +159,7 @@ const btsProjects: ParcoursProjectSource[] = [
         from: "2026-01",
         description: "project.flyradars.description",
         tags: ["TypeScript", "React", "Express", "PostgreSQL", "Vite"],
+        archived: true,
     },
 ];
 
