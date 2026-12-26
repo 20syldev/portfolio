@@ -437,6 +437,8 @@ export function Cards() {
 
     return (
         <div className="flex flex-col gap-4">
+            <h2 className="text-2xl font-bold text-center mb-2 lg:mb-4">{t("cards.title")}</h2>
+
             {/* Mobile/Tablet carousel */}
             <div
                 ref={scrollRef}

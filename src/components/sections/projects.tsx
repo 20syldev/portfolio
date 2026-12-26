@@ -39,7 +39,7 @@ function useProjectGrid() {
             if (width < 640) {
                 // Mobile: single column, offset is the measured chrome around the cards
                 cols = 1;
-                headerOffset = 164;
+                headerOffset = 172;
                 rowHeight = phoneCardHeight;
             } else if (width < 1024) {
                 // Tablet (sm/md): 2 columns
@@ -48,7 +48,7 @@ function useProjectGrid() {
             } else {
                 // Desktop (lg+): 4 columns
                 cols = 4;
-                headerOffset = 240;
+                headerOffset = 272;
             }
 
             // Rows based on available height
@@ -100,6 +100,9 @@ export function Projects() {
     return (
         <>
             <div className="flex flex-col px-4 pt-8 pb-chevron">
+                <h2 className="text-2xl font-bold text-center mb-3 lg:mb-5">
+                    {t("projects.title")}
+                </h2>
                 <div className="flex flex-1 min-h-0 flex-col items-center justify-center-safe gap-6 pt-3">
                     <div
                         className={`grid w-full max-w-7xl gap-4 px-2 ${loading ? "invisible" : "stagger-children"}`}
