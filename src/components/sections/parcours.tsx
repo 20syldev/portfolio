@@ -107,7 +107,7 @@ function rolesFor(entry: ParcoursEntry, works: ParcoursWork[]): ParcoursWork[] {
  * Links to the project documentation when it exists, plus demo, GitHub and archive.
  * Tags, demo, repository and archived or paused state come from the project page when there is
  * one, so the card follows the project. The description is the school project's own when it
- * sets one, otherwise the page's.
+ * sets one, otherwise the page's. Without a page, the archived state is the school project's.
  *
  * @param props - Component properties
  * @param props.project - The school project to display
@@ -122,7 +122,8 @@ function ProjectCard({ project }: { project: ParcoursProject }) {
     const documented = doc !== undefined;
     const tags = doc?.tags ?? project.tags;
     const description = project.description ?? doc?.description;
-    const inactive = doc?.archived || doc?.paused;
+    const state = doc ?? project;
+    const inactive = state.archived || doc?.paused;
     const link = doc?.demo;
     const github = doc?.github ?? `https://github.com/20syldev/${project.repo}`;
 
@@ -141,7 +142,7 @@ function ProjectCard({ project }: { project: ParcoursProject }) {
                     <div className="flex items-center justify-between gap-2">
                         <p className="font-medium leading-tight">{project.name}</p>
                         <div className="flex shrink-0 items-center gap-1.5">
-                            <MetaBadges project={doc} variant="compact" />
+                            <MetaBadges project={state} variant="compact" />
                             {status && (
                                 <StatusBadge
                                     status={status}
