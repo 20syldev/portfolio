@@ -1,5 +1,5 @@
 import type { Locale } from "./config";
-import { strippedPaths } from "./routes";
+import { crossedPaths } from "./routes";
 
 export const choiceKey = "language";
 export const redirectKey = "redirected";
@@ -66,24 +66,25 @@ export const redirectScript = `(function () {
 
 /**
  * Script run by the 404 page before it is painted.
- * An English address typed without its /en, such as /project/dropr, is sent to the French page,
- * which becomes the remembered choice for a tab that has shown the English site.
+ * An address whose words and /en disagree, such as /project/dropr or /en/projet/dropr, is sent to
+ * the page it stands for. A French page reached that way becomes the remembered choice for a tab
+ * that has shown the English site.
  */
-export const strippedScript = `(function () {
+export const crossedScript = `(function () {
     try {
-        var stripped = ${JSON.stringify(strippedPaths())};
+        var crossed = ${JSON.stringify(crossedPaths())};
         var address = location.pathname.replace(/\\/+$/, "");
         var target = "";
-        stripped.pages.forEach(function (pair) {
+        crossed.pages.forEach(function (pair) {
             if (address === pair[0]) target = pair[1];
         });
-        stripped.items.forEach(function (pair) {
+        crossed.items.forEach(function (pair) {
             if (!target && address.indexOf(pair[0]) === 0) {
                 target = pair[1] + address.slice(pair[0].length) + "/";
             }
         });
         if (!target) return;
-        if (sessionStorage.getItem("${visitKey}")) {
+        if (target.indexOf("/en/") !== 0 && sessionStorage.getItem("${visitKey}")) {
             sessionStorage.removeItem("${visitKey}");
             localStorage.setItem("${choiceKey}", "fr");
         }

@@ -105,12 +105,13 @@ const itemPages: {
 ];
 
 /**
- * Pairs what is left of an English address once /en is removed with the French page of the same
- * content, wherever the two differ. Item pages come as prefixes, which end with a slash.
+ * Pairs the addresses whose words and /en disagree with the page they stand for: an English
+ * address typed without its /en goes to the French page, and /en typed before the French words of
+ * an item goes to the English one. Item pages come as prefixes, which end with a slash.
  *
  * @returns The pairs of the single pages, without their trailing slash, and those of the items
  */
-export function strippedPaths() {
+export function crossedPaths() {
     const bare = (address: string) => address.replace(/^\/en/, "");
     const trim = (address: string) => address.replace(/\/$/, "");
 
@@ -118,10 +119,14 @@ export function strippedPaths() {
         ...Object.values(routes).map(({ fr, en }) => [trim(bare(en)), fr]),
         ...aliases.map(({ slug, route }) => [`/${slug}`, routes[route].fr]),
     ];
+    const items = itemPages.flatMap(({ fr, en }) => [
+        [bare(en), fr],
+        [`/en${fr}`, en],
+    ]);
 
     return {
         pages: single.filter(([from, to]) => from && from !== trim(to)),
-        items: itemPages.map(({ fr, en }) => [bare(en), fr]).filter(([from, to]) => from !== to),
+        items: items.filter(([from, to]) => from !== to),
     };
 }
 
