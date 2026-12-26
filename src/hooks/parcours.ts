@@ -39,6 +39,7 @@ function build(locale: Locale, t: Translate) {
         from: source.from ? month(source.from) : undefined,
         to: source.to ? month(source.to) : undefined,
         tags: source.tags,
+        archived: source.archived,
     });
 
     const toEntry = (source: ParcoursEntrySource): ParcoursEntry => ({
