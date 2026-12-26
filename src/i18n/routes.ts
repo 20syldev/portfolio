@@ -104,6 +104,27 @@ const itemPages: {
     { kind: "help", fr: "/help/", en: "/en/help/", nested: true, fallback: "help" },
 ];
 
+/**
+ * Pairs what is left of an English address once /en is removed with the French page of the same
+ * content, wherever the two differ. Item pages come as prefixes, which end with a slash.
+ *
+ * @returns The pairs of the single pages, without their trailing slash, and those of the items
+ */
+export function strippedPaths() {
+    const bare = (address: string) => address.replace(/^\/en/, "");
+    const trim = (address: string) => address.replace(/\/$/, "");
+
+    const single = [
+        ...Object.values(routes).map(({ fr, en }) => [trim(bare(en)), fr]),
+        ...aliases.map(({ slug, route }) => [`/${slug}`, routes[route].fr]),
+    ];
+
+    return {
+        pages: single.filter(([from, to]) => from && from !== trim(to)),
+        items: itemPages.map(({ fr, en }) => [bare(en), fr]).filter(([from, to]) => from !== to),
+    };
+}
+
 const flatId = /^[a-z0-9-]+\/?$/;
 const nestedId = /^[a-z0-9-]+(\/[a-z0-9-]+)*\/?$/;
 

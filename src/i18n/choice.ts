@@ -1,4 +1,5 @@
 import type { Locale } from "./config";
+import { strippedPaths } from "./routes";
 
 export const choiceKey = "language";
 export const redirectKey = "redirected";
@@ -60,5 +61,32 @@ export const redirectScript = `(function () {
             if (english) sessionStorage.setItem("${redirectKey}", "1");
         }
         if (english) location.replace("/en/" + location.hash.replace("#projets", "#projects"));
+    } catch (error) {}
+})();`;
+
+/**
+ * Script run by the 404 page before it is painted.
+ * An English address typed without its /en, such as /project/dropr, is sent to the French page,
+ * which becomes the remembered choice for a tab that has shown the English site.
+ */
+export const strippedScript = `(function () {
+    try {
+        var stripped = ${JSON.stringify(strippedPaths())};
+        var address = location.pathname.replace(/\\/+$/, "");
+        var target = "";
+        stripped.pages.forEach(function (pair) {
+            if (address === pair[0]) target = pair[1];
+        });
+        stripped.items.forEach(function (pair) {
+            if (!target && address.indexOf(pair[0]) === 0) {
+                target = pair[1] + address.slice(pair[0].length) + "/";
+            }
+        });
+        if (!target) return;
+        if (sessionStorage.getItem("${visitKey}")) {
+            sessionStorage.removeItem("${visitKey}");
+            localStorage.setItem("${choiceKey}", "fr");
+        }
+        location.replace(target + location.search + location.hash);
     } catch (error) {}
 })();`;
