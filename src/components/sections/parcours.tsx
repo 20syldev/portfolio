@@ -139,9 +139,9 @@ function ProjectCard({ project }: { project: ParcoursProject }) {
                     <Icon className="h-5 w-5 text-primary" aria-hidden />
                 </div>
                 <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="font-medium leading-tight">{project.name}</p>
-                        <div className="flex shrink-0 items-center gap-1.5">
+                        <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
                             <MetaBadges project={state} variant="compact" />
                             {status && (
                                 <StatusBadge
@@ -165,7 +165,7 @@ function ProjectCard({ project }: { project: ParcoursProject }) {
 
             {tags && tags.length > 0 && <Tags tags={tags} maxVisible={4} />}
 
-            <div className="mt-auto flex items-center justify-between gap-2">
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs text-muted-foreground">
                     {project.to ? (
                         <Period from={project.from!} to={project.to} iconClassName="h-2.5 w-2.5" />
@@ -173,7 +173,7 @@ function ProjectCard({ project }: { project: ParcoursProject }) {
                         project.from
                     )}
                 </span>
-                <div className="flex shrink-0 gap-2">
+                <div className="ml-auto flex shrink-0 gap-2">
                     {documented && (
                         <Button asChild variant="outline" size="icon" className="h-8 w-8">
                             <Link
@@ -425,7 +425,7 @@ function ParcoursSection({
                             </Button>
                         )}
                     </div>
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                         {entry.projects.map((project) => (
                             <ProjectCard key={project.repo} project={project} />
                         ))}
