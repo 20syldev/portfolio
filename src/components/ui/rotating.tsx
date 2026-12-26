@@ -121,7 +121,6 @@ function RotatingSlot({ options, active, prev, index }: RotatingSlotProps) {
         <span
             className="relative inline-block overflow-hidden align-bottom"
             style={{
-                height: "1.25rem",
                 width: widths ? widths[active] : undefined,
                 transition: instant ? "none" : `width ${duration} ${easing} ${delay}`,
                 perspective: "200px",
@@ -146,7 +145,7 @@ function RotatingSlot({ options, active, prev, index }: RotatingSlotProps) {
                 ))}
             </span>
 
-            {/* Ghost: invisible, in-flow, for auto-sizing before first measurement */}
+            {/* Ghost: invisible, in-flow, gives the slot its line height and its first width */}
             <span className="invisible inline-block whitespace-nowrap" aria-hidden="true">
                 {options[active]}
             </span>
