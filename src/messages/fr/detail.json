@@ -5,6 +5,8 @@
     "lightbox.previous": "Image précédente",
     "lightbox.next": "Image suivante",
     "lightbox.close": "Fermer",
+    "lightbox.zoomIn": "Agrandir",
+    "lightbox.zoomOut": "Réduire",
     "loading": "Chargement...",
     "video.play": "Lire la vidéo: {title}",
     "video.close": "Fermer",
