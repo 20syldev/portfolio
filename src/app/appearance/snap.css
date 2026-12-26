@@ -5,11 +5,14 @@
     overflow: hidden;
     height: 100dvh;
     width: 100vw;
+    --section-gap: 20dvh;
 }
 
-/* Idle Work: looping animations that repaint on the main thread rest while a page slides */
+/* Idle Work: looping animations that repaint on the main thread rest while a page slides or scrolls */
 .snap-container.snap-moving :is(.shine-win, .animate-pulse, .animate-sparkle),
-.snap-container.snap-moving :is(.shine-win, .gradient-border)::before {
+.snap-container.snap-moving :is(.shine-win, .gradient-border)::before,
+.snap-container[data-scrolling] :is(.shine-win, .animate-pulse, .animate-sparkle, .animate-float),
+.snap-container[data-scrolling] :is(.shine-win, .gradient-border)::before {
     animation-play-state: paused;
 }
 
@@ -20,9 +23,8 @@
     animation-play-state: paused;
 }
 
-/* Scroll Rest: tabs and sections out of view are left unpainted while a page scrolls on the main thread */
-.snap-container[data-scrolling]:not(.snap-moving, .snap-pending)
-    :is(.snap-tab, .snap-section)[data-away] {
+/* Rest: tabs out of view are left unpainted, they show again for a tab slide */
+.snap-container:not(.snap-moving, .snap-pending) .snap-tab[data-away] {
     visibility: hidden;
 }
 
@@ -44,20 +46,77 @@ html[data-modal] :is(.snap-tab, .snap-section)[data-away] {
     height: 100%;
 }
 
-.snap-sections {
-    will-change: transform;
-    height: 100%;
-}
-
-.snap-section {
-    overscroll-behavior: contain;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+/* First Tab: scrolled by the browser and smoothed by Lenis, without a scrollbar */
+.snap-tab[data-pages] {
     overflow-x: hidden;
     overflow-y: auto;
-    height: 100dvh;
-    width: 100%;
+    overscroll-behavior: none;
+    touch-action: pan-y pinch-zoom;
+    scrollbar-width: none;
+    outline: none;
+    background: var(--background);
 }
-.snap-section::-webkit-scrollbar {
+.snap-tab[data-pages]::-webkit-scrollbar {
     display: none;
+}
+
+body.hole-active .snap-tab[data-pages] {
+    overflow: hidden;
+}
+
+/* Sections: they grow with their content and never scroll on their own */
+.snap-section {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow-x: clip;
+}
+
+/* The first one fills the screen, the others follow at the height of their content */
+.snap-section:first-child {
+    min-height: 100dvh;
+}
+
+/* Room a section keeps under the header when it is scrolled to, less the padding it already has */
+.snap-section:nth-child(2) {
+    scroll-margin-top: calc(var(--bar-h) - 1rem);
+}
+
+/* Air between the sections that follow each other, the second one stays right under the screen */
+.snap-section:nth-child(n + 3) {
+    margin-top: var(--section-gap);
+    scroll-margin-top: calc(var(--bar-h) - 2rem);
+}
+
+/* The last one holds the middle of the screen at the bottom of the page, to be reported there */
+.snap-section:last-child {
+    min-height: 55dvh;
+}
+
+.snap-section > div {
+    flex: 1 0 auto;
+    height: auto;
+    overflow: visible;
+}
+
+/* The footer keeps its own size under the cards */
+.snap-section > footer {
+    flex: none;
+}
+
+/* The chevron only invites to scroll from the very top */
+.snap-tab[data-pages] [data-chevron] {
+    transition:
+        opacity 0.15s ease,
+        visibility 0.15s;
+}
+
+.snap-tab[data-scrolled] [data-chevron] {
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* A sideways swipe over the first tab must not turn into a history back */
+html:has(.snap-container) {
+    overscroll-behavior-x: none;
 }
