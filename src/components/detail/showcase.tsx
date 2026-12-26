@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, X, ZoomIn, ZoomOut } from "lucide-react";
 import Image from "next/image";
 import { Children, createContext, type ReactNode, useContext, useRef, useState } from "react";
 
@@ -8,6 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Sideways, sidewaysFrame } from "@/components/ui/sideways";
 import type { ContentImage } from "@/data/projects";
+import { useZoom } from "@/hooks/zoom";
 import { useT } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
@@ -161,6 +162,7 @@ interface LightboxProps {
 
 /**
  * Full-size view of the images of a page, paged with the arrow keys or the toolbar buttons.
+ * A click on the image enlarges it over the whole screen, where the arrows move around it.
  * The last image is kept while the dialog closes, so the exit animation has one to show, and
  * focus returns by hand to the opener, as there is no DialogTrigger.
  *
@@ -179,12 +181,16 @@ export function Lightbox({ images, index, onIndexChange }: LightboxProps) {
 
     const count = images.length;
     const current = images[index ?? shown] ?? images[0];
+    const { view, stage, toggle, reset, pan, handlers } = useZoom(current?.width ?? 0);
     if (!current) return null;
 
-    const sideways = current.width > current.height;
+    const sideways = !view && current.width > current.height;
+    const zoomLabel = t(view ? "lightbox.zoomOut" : "lightbox.zoomIn");
 
     const step = (delta: number) => {
-        if (index !== null) onIndexChange((index + delta + count) % count);
+        if (index === null) return;
+        reset();
+        onIndexChange((index + delta + count) % count);
     };
 
     return (
@@ -194,8 +200,10 @@ export function Lightbox({ images, index, onIndexChange }: LightboxProps) {
                 autoFocusClose
                 showCloseButton={false}
                 className={cn(
-                    "grid-cols-[minmax(0,1fr)] gap-3 p-2 sm:max-w-[min(92vw,1400px)] sm:gap-3 sm:p-3",
-                    sideways && sidewaysFrame
+                    "grid-cols-[minmax(0,1fr)] gap-3 p-2 transition-none sm:max-w-[min(92vw,1400px)] sm:gap-3 sm:p-3",
+                    sideways && sidewaysFrame,
+                    view &&
+                        "h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-none grid-rows-[minmax(0,1fr)_auto] sm:max-w-none"
                 )}
                 onOpenAutoFocus={() => {
                     opener.current = document.activeElement as HTMLElement | null;
@@ -203,23 +211,50 @@ export function Lightbox({ images, index, onIndexChange }: LightboxProps) {
                 onCloseAutoFocus={(e) => {
                     e.preventDefault();
                     opener.current?.focus({ preventScroll: true });
+                    reset();
                 }}
                 onKeyDown={(e) => {
+                    if (pan(e.key)) return e.preventDefault();
                     if (e.key === "ArrowRight") step(1);
                     if (e.key === "ArrowLeft") step(-1);
                 }}
+                onEscapeKeyDown={(e) => {
+                    if (!view) return;
+                    e.preventDefault();
+                    reset();
+                }}
             >
                 <DialogTitle className="sr-only">{current.alt}</DialogTitle>
-                <Sideways ratio={current.width / current.height} reserve="5rem" active={sideways}>
-                    <Shot
-                        image={current}
-                        className={cn(
-                            "mx-auto h-auto max-h-[calc(100dvh-8rem)] w-auto max-w-full rounded-lg",
-                            sideways &&
-                                "max-sm:portrait:mx-0 max-sm:portrait:max-h-none max-sm:portrait:w-full"
-                        )}
-                    />
-                </Sideways>
+                <div
+                    ref={stage}
+                    {...handlers}
+                    tabIndex={-1}
+                    className={cn(
+                        "min-w-0 outline-none",
+                        view &&
+                            "grid min-h-0 grid-cols-[minmax(0,1fr)] overflow-auto overscroll-contain rounded-lg select-none [align-content:safe_center]"
+                    )}
+                >
+                    <Sideways
+                        ratio={current.width / current.height}
+                        reserve="5rem"
+                        active={sideways}
+                    >
+                        <div style={{ width: view?.width }} className="mx-auto">
+                            <Shot
+                                image={current}
+                                className={cn(
+                                    "h-auto rounded-lg",
+                                    view
+                                        ? "w-full max-w-none cursor-zoom-out active:cursor-grabbing"
+                                        : "mx-auto max-h-[calc(100dvh-8rem)] w-auto max-w-full cursor-zoom-in",
+                                    sideways &&
+                                        "max-sm:portrait:mx-0 max-sm:portrait:max-h-none max-sm:portrait:w-full"
+                                )}
+                            />
+                        </div>
+                    </Sideways>
+                </div>
                 <div className="flex items-center gap-2 pl-2 text-sm text-muted-foreground">
                     <span aria-live="polite" className="min-w-0 flex-1 truncate">
                         {current.alt}
@@ -247,6 +282,15 @@ export function Lightbox({ images, index, onIndexChange }: LightboxProps) {
                             </Button>
                         </div>
                     )}
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => toggle()}
+                        aria-label={zoomLabel}
+                        className="shrink-0"
+                    >
+                        {view ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
+                    </Button>
                     <DialogClose
                         aria-label={t("lightbox.close")}
                         className={cn(
