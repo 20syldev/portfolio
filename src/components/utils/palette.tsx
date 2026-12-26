@@ -452,34 +452,43 @@ export function Palette({
 
     const clearHover = () => setHoverPreview(null);
 
-    const recentProjectItems = sortByStatus(projects, getProjectStatus)
-        .slice(0, maxRecentProjects)
-        .map((project) => {
-            const status = getProjectStatus(project.id);
-            const Icon = status ? statusIcon[status] : FolderOpen;
-            return (
-                <CommandItem
-                    key={project.id}
-                    value={project.name}
-                    keywords={[project.description, ...project.tags]}
-                    onSelect={() => runCommand(() => router.push(projectPath(project, locale)))}
-                    onMouseEnter={(e) =>
-                        handleHover(e, {
-                            title: project.name,
-                            description: project.longDescription || project.description,
-                            tags: project.tags,
-                        })
-                    }
-                    onMouseLeave={clearHover}
-                >
-                    <Icon className="mr-2 h-4 w-4" />
-                    <span className="min-w-0 truncate">{project.name}</span>
-                    <span className="ml-2 min-w-0 shrink-4 text-xs text-muted-foreground truncate">
-                        {project.tags.join(", ")}
-                    </span>
-                </CommandItem>
-            );
-        });
+    const featured = sortByStatus(projects, getProjectStatus).slice(0, maxRecentProjects);
+
+    // The identifier is searched too: it is what an address holds, and a name can differ from it
+    const searched = ({ id, name, description, tags }: (typeof projects)[number]) => [
+        id,
+        id.replace(/-/g, " "),
+        String(name).replace(/[-.]+/g, " "),
+        description,
+        ...tags,
+    ];
+
+    const recentProjectItems = featured.map((project) => {
+        const status = getProjectStatus(project.id);
+        const Icon = status ? statusIcon[status] : FolderOpen;
+        return (
+            <CommandItem
+                key={project.id}
+                value={project.name}
+                keywords={searched(project)}
+                onSelect={() => runCommand(() => router.push(projectPath(project, locale)))}
+                onMouseEnter={(e) =>
+                    handleHover(e, {
+                        title: project.name,
+                        description: project.longDescription || project.description,
+                        tags: project.tags,
+                    })
+                }
+                onMouseLeave={clearHover}
+            >
+                <Icon className="mr-2 h-4 w-4" />
+                <span className="min-w-0 truncate">{project.name}</span>
+                <span className="ml-2 min-w-0 shrink-4 text-xs text-muted-foreground truncate">
+                    {project.tags.join(", ")}
+                </span>
+            </CommandItem>
+        );
+    });
 
     const pageItems = (
         <>
@@ -566,12 +575,12 @@ export function Palette({
     ));
 
     const remainingProjectItems = projects
-        .filter((p) => getProjectStatus(p.id) === null)
+        .filter((project) => !featured.includes(project))
         .map((project) => (
             <CommandItem
                 key={project.id}
                 value={project.name}
-                keywords={[project.description, ...project.tags]}
+                keywords={searched(project)}
                 onSelect={() => runCommand(() => router.push(projectPath(project, locale)))}
                 onMouseEnter={(e) =>
                     handleHover(e, {
