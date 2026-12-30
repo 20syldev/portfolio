@@ -9,7 +9,7 @@ tags: ["Debian", "WireGuard", "HAProxy", "Self-hosting"]
 The **Home Lab** is my personal server: a mini PC at home that runs, around the clock, services open to everyone and tools reserved for my devices.
 Its configuration and its console live in private repositories: this page presents the tools chosen and the role of each one.
 
-![The asteria map: access through the Cloudflare tunnel and the WireGuard VPN, the server and its services, the public and private addresses (invented data)](/images/projects/homelab/map)
+![The asteria map: public access through the Cloudflare tunnel, the devices linked over the WireGuard VPN to DNS filtering and HAProxy, and the public and private addresses (invented data)](/images/projects/homelab/map)
 
 ## Hardware and system {#hardware}
 
@@ -40,7 +40,7 @@ Every night, **restic** sends the applications, their data and the settings of t
 - **Encryption**: everything is encrypted before it leaves, the storage sees nothing
 - **Databases**: consistent copies of the SQLite and MariaDB databases are made before the upload, since a file read while an application writes it may be unusable
 - **Retention**: 7 days, 4 weeks, 6 months and 10 years
-- **Restore**: the database copies were retrieved from the remote storage on December 12, 2026, and the integrity of each one was checked
+- **Restore**: the copies of the SQLite databases were retrieved from the remote storage on December 12, 2026, and the integrity of each one was checked
 - **Secrets**: passwords, tokens and keys are never in the repositories
 - **Git mirror**: **Forgejo**, a forge reserved for my devices, keeps a mirror of my GitHub repositories, updated every day and compared with the original
 
@@ -52,26 +52,12 @@ Every night, **restic** sends the applications, their data and the settings of t
 
 ## The asteria console {#console}
 
-**asteria** is the console I built for this server, reachable only through the VPN. Its interface is in French.
-
-![The asteria overview: the state of the elements and the incidents of the last 30 days (invented data)](/images/projects/homelab/overview)
-
-- **Overview, element pages and map**: one page per element, with its measurements and events, and a map you can rearrange
-- **Journal and filtering**: the events of the server and the work of the DNS filter
-- **Actions**: restart, redeploy or go back to the previous version, from a closed list of actions run by a separate program on the host
-- **Sites**: create, edit and put online static sites on the private network
-- **Drive and files**: pass a file from the phone to the PC, and browse files in read-only mode
-- **Deadlines**: the dates not to miss, with their reminders on the phone
-- **MCP server**: read-only, it lets an AI assistant read the state of the console
-
-![The server page in asteria: availability over 30 days, processor, memory and network (invented data)](/images/projects/homelab/server)
-
-The interface is written with **Next.js 16** and **React 19** in strict TypeScript, with Tailwind CSS 4, and exported as a static site.
-The API uses **Fastify 5** and **zod**, without a database, shares its types with the interface and pushes changes to it live with Server-Sent Events.
+**[asteria](/en/project/asteria/)** is the console I built for this server, reachable only over the VPN.
+It says at a glance whether everything works, shows the map, the journal and the DNS filtering, and also handles files, static sites and deadlines. It has its own page.
 
 ## Rebuilding the machine {#rebuild}
 
-A private repository, versioned since November 2026, holds the recipe of the server: about fifty numbered shell scripts, in the order they are run, with the Compose files and the configurations of the services.
+A private repository, versioned since November 2026, holds the recipe of the server: more than fifty numbered shell scripts, in the order they are run, with the Compose files and the configurations of the services.
 
 - The scripts check what exists before acting and most of them can safely be run again
 - Delicate changes keep a copy of what they replace and roll back on failure
