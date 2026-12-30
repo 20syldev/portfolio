@@ -4,6 +4,7 @@ import { Documentation } from "@/components/detail/documentation";
 import { Badge } from "@/components/ui/badge";
 import { Links } from "@/components/ui/links";
 import { Meta } from "@/components/ui/meta";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { ContentImage, Project } from "@/data/projects";
 import { useApi } from "@/hooks/api";
 import { useStatus } from "@/hooks/status";
@@ -24,7 +25,7 @@ interface DocProps {
  * @returns The rendered documentation page
  */
 export function Doc({ project, content, images }: DocProps) {
-    const { versions, released } = useApi();
+    const { versions, released, loading } = useApi();
     const getProjectStatus = useStatus();
     const version = versions?.[project.id];
 
@@ -34,6 +35,7 @@ export function Doc({ project, content, images }: DocProps) {
                 <div className="space-y-2">
                     <div className="flex items-center gap-3 flex-wrap">
                         <h1 className="text-2xl font-bold">{project.name}</h1>
+                        {loading && <Skeleton className="h-5 w-10" />}
                         <Meta
                             version={version}
                             released={released[project.id]}

@@ -7,6 +7,7 @@ import { Children, createContext, type ReactNode, useContext, useRef, useState }
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Sideways, sidewaysFrame } from "@/components/ui/sideways";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { ContentImage } from "@/data/projects";
 import { useZoom } from "@/hooks/zoom";
 import { useT } from "@/i18n/provider";
@@ -16,6 +17,7 @@ interface ShotProps {
     image: ContentImage;
     className?: string;
     eager?: boolean;
+    onLoad?: () => void;
 }
 
 /**
@@ -27,9 +29,10 @@ interface ShotProps {
  * @param props.image - Image read for its src, optional dark variant, alt and intrinsic size
  * @param props.className - Classes applied to each variant
  * @param props.eager - Loads the image right away, which suits the first image of a page (its LCP)
+ * @param props.onLoad - Called once the variant on screen has loaded
  * @returns The light image, followed by the dark one when the image has a dark variant
  */
-function Shot({ image, className, eager = false }: ShotProps) {
+function Shot({ image, className, eager = false, onLoad }: ShotProps) {
     const loading = eager ? "eager" : "lazy";
 
     return (
@@ -42,6 +45,7 @@ function Shot({ image, className, eager = false }: ShotProps) {
                 loading={loading}
                 fetchPriority={eager ? "high" : undefined}
                 draggable={false}
+                onLoad={onLoad}
                 className={cn(className, image.dark && "dark:hidden")}
             />
             {image.dark && (
@@ -52,6 +56,7 @@ function Shot({ image, className, eager = false }: ShotProps) {
                     height={image.height}
                     loading={loading}
                     draggable={false}
+                    onLoad={onLoad}
                     className={cn(className, "hidden dark:block")}
                 />
             )}
@@ -115,6 +120,7 @@ export function Row({ children, caption }: RowProps) {
  * Image placed in the content, with its caption unless it stands in a row.
  * A click opens the full-size view.
  * A portrait image is narrowed and centred so that it stays no taller than portraitHeight.
+ * A skeleton holds its place until it has loaded, painted under it so that it never hides it.
  *
  * @param props - Component props
  * @param props.image - Image to show, its alt text serving as caption and zoom label
@@ -126,6 +132,7 @@ export function Row({ children, caption }: RowProps) {
 export function Figure({ image, onOpen, className, eager }: FigureProps) {
     const t = useT("detail");
     const inRow = useContext(InRow);
+    const [loaded, setLoaded] = useState(false);
     const maxWidth =
         image.height > image.width
             ? Math.round((portraitHeight * image.width) / image.height)
@@ -140,7 +147,13 @@ export function Figure({ image, onOpen, className, eager }: FigureProps) {
                 style={{ maxWidth }}
                 className="group relative mx-auto block w-full cursor-zoom-in overflow-hidden rounded-xl border bg-muted"
             >
-                <Shot image={image} className="h-auto w-full" eager={eager} />
+                {!loaded && <Skeleton className="absolute inset-0 rounded-none" />}
+                <Shot
+                    image={image}
+                    className="relative h-auto w-full"
+                    eager={eager}
+                    onLoad={() => setLoaded(true)}
+                />
                 <span className="absolute top-3 right-3 rounded-md bg-background/80 p-1.5 opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                     <Maximize2 className="h-4 w-4" />
                 </span>
