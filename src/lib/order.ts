@@ -11,6 +11,7 @@ export const projectOrder: string[] = [
     "limiter",
     "dropr",
     "homelab",
+    "asteria",
     "wispen",
     "wrkit",
     "kao",
