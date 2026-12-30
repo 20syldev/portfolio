@@ -55,6 +55,8 @@ const tints: ReadonlyArray<readonly [keyword: string, color: string, ink: string
     ["moxon", "#fde68a", "#0f1115"],
     ["zenetys", "#048192", "#fff"],
     ["lyslab", "#c6e6a1", "#13291d"],
+    ["asteria", "#f0b93c", "#241a13"],
+    ["home lab", "#a80030", "#fff"],
     ["typescript", "#3178c6", "#fff"],
     ["vue", "#068658", "#fff"],
     ["node", "#43853d", "#fff"],
