@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 interface PagerDotProps {
     label: string;
     onClick: () => void;
+    active?: boolean;
     className?: string;
     style?: CSSProperties;
 }
@@ -17,16 +18,18 @@ interface PagerDotProps {
  * @param props - PagerDot props
  * @param props.label - Accessible name of the button
  * @param props.onClick - Called when the dot is pressed
+ * @param props.active - Whether the dot stands for the slide in view
  * @param props.className - Classes of the visible dot, such as its size and colour
  * @param props.style - Inline style of the visible dot, for a computed width
  * @returns The rendered dot button
  */
-export function PagerDot({ label, onClick, className, style }: PagerDotProps) {
+export function PagerDot({ label, onClick, active, className, style }: PagerDotProps) {
     return (
         <button
             type="button"
             onClick={onClick}
             aria-label={label}
+            aria-current={active ? "true" : undefined}
             className="flex h-6 min-w-6 cursor-pointer items-center justify-center"
         >
             <span className={cn("block rounded-full transition-all", className)} style={style} />
