@@ -12,7 +12,6 @@ import {
 } from "react";
 import type { ExtraProps } from "react-markdown";
 
-import { useDragScroll } from "@/hooks/scroll";
 import { useT } from "@/i18n/provider";
 import { linkStyles, linkTint } from "@/lib/styles";
 import { cn } from "@/lib/utils";
@@ -171,17 +170,13 @@ export const mdxComponents = {
             </a>
         );
     },
-    table: function Table({ children, ...props }: ComponentPropsWithoutRef<"table">) {
-        const ref = useRef<HTMLDivElement>(null);
-        useDragScroll(ref, false);
-        return (
-            <div ref={ref} className="overflow-x-auto mb-6 rounded-lg border border-border">
-                <table className="w-full text-sm" {...props}>
-                    {children}
-                </table>
-            </div>
-        );
-    },
+    table: ({ children, ...props }: ComponentPropsWithoutRef<"table">) => (
+        <div className="overflow-x-auto overscroll-x-contain mb-6 rounded-lg border border-border">
+            <table className="w-full text-sm" {...props}>
+                {children}
+            </table>
+        </div>
+    ),
     thead: ({ children, ...props }: ComponentPropsWithoutRef<"thead">) => (
         <thead className="bg-muted/50" {...props}>
             {children}
@@ -239,7 +234,6 @@ export const mdxComponents = {
         const t = useT("detail");
         const ref = useRef<HTMLPreElement>(null);
         const [copied, setCopied] = useState(false);
-        useDragScroll(ref, false);
 
         const handleCopy = () => {
             const text = ref.current?.textContent ?? "";
@@ -252,7 +246,7 @@ export const mdxComponents = {
             <div className="relative group mb-6">
                 <pre
                     ref={ref}
-                    className="bg-muted p-4 rounded-lg overflow-x-auto text-sm font-mono border border-border [&>code]:p-0 [&>code]:bg-transparent [&>code]:rounded-none"
+                    className="bg-muted p-4 rounded-lg overflow-x-auto overscroll-x-contain text-sm font-mono border border-border [&>code]:p-0 [&>code]:bg-transparent [&>code]:rounded-none"
                     {...props}
                 >
                     {children}
