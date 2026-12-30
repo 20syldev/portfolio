@@ -11,7 +11,7 @@ The code of [sylvain.sh](https://sylvain.sh): my projects, my career, a help cen
 
 ## What is inside
 
-- **Three tabs** on the home page (Accueil, Projets, Parcours), moved between with the wheel, a swipe or the arrow keys, and a floating glass bar on every page.
+- **Three tabs** on the home page (Accueil, Projets, Parcours), moved between with the wheel, the arrow keys, a trackpad swipe or, away from the home tab, a finger, and a floating glass bar on every page.
 - **A command palette** (`Ctrl + K`) that reaches every page, project and guide, and changes the theme, the font or the language.
 - **A help center** of guides on Git, SSH, GPG, pfSense, hardening, cryptography and more, written in markdown and searchable from the palette.
 - **A tech watch**, a CV that is also exported as a PDF at every deployment, a statistics page fed by [my API](https://api.sylvain.sh), certifications, badges and labs.
