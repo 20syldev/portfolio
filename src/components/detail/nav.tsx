@@ -197,7 +197,10 @@ export function DetailNav({
                     className
                 )}
             >
-                <div ref={scrollRef} className="flex gap-2 overflow-x-auto scrollbar-none">
+                <div
+                    ref={scrollRef}
+                    className="flex gap-2 overflow-x-auto overscroll-x-contain scrollbar-none"
+                >
                     {sections.map(({ id, title }) => (
                         <button
                             key={id}
