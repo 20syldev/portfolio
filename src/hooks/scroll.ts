@@ -1061,6 +1061,7 @@ interface UseSmoothScrollOptions {
     delayDuration?: number;
     lerp?: number;
     wheelMultiplier?: number;
+    nested?: boolean;
 }
 
 /**
@@ -1077,6 +1078,8 @@ interface UseSmoothScrollOptions {
  * @param options.delayDuration - Delay duration in ms when delayed is true (default: 250)
  * @param options.lerp - Share of the way covered each frame, replaces the timed easing
  * @param options.wheelMultiplier - Share of the wheel delta applied (default: 1)
+ * @param options.nested - Smooth the scrollers inside the container too, save those marked to be
+ * left alone (default: false)
  * @returns Object containing the container ref and scrollTo function
  */
 export function useSmoothScroll<T extends HTMLElement>({
@@ -1085,6 +1088,7 @@ export function useSmoothScroll<T extends HTMLElement>({
     delayDuration = 250,
     lerp,
     wheelMultiplier,
+    nested = false,
 }: UseSmoothScrollOptions = {}) {
     const containerRef = useRef<T>(null);
     const lenisRef = useRef<Lenis | null>(null);
@@ -1143,6 +1147,7 @@ export function useSmoothScroll<T extends HTMLElement>({
                 wheelMultiplier,
                 infinite: false,
                 smoothWheel: true,
+                allowNestedScroll: nested ? "smooth" : false,
                 syncTouch: false,
                 overscroll: delayed ? false : undefined,
                 prevent: () =>
@@ -1193,7 +1198,7 @@ export function useSmoothScroll<T extends HTMLElement>({
                 lenisRef.current = null;
             }
         };
-    }, [active, delayed, delayDuration, lerp, wheelMultiplier]);
+    }, [active, delayed, delayDuration, lerp, wheelMultiplier, nested]);
 
     // Without Lenis the move is a jump unless a glide is asked for
     const scrollTo = useCallback(
