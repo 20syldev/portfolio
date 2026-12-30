@@ -118,9 +118,10 @@ interface Motion {
 
 /**
  * Hook for the tab pager of the home page and the sections of its first tab.
- * Sideways touch and trackpad gestures drag the tabs with rubber band resistance at the edges, a
- * notched wheel and the keyboard move one tab at a time. The browser scrolls the first tab, its
- * wheel smoothed, while dots and arrow keys go from one section to the next.
+ * A sideways trackpad swipe drags the tabs with rubber band resistance at the edges, as does a
+ * finger on every tab but the first, whose carousels keep it. A notched wheel and the keyboard move
+ * one tab at a time. The browser scrolls the first tab, its wheel smoothed, while dots and arrow
+ * keys go from one section to the next.
  *
  * @param options - Scroll configuration options
  * @param options.totalTabs - Total number of navigable tabs
@@ -631,6 +632,9 @@ export function useScroll({
             if (ownsGesture(e.target as Element, container)) return;
 
             abort();
+
+            // The first tab holds carousels, a finger there never takes the tabs
+            if (targetRef.current.tab === 0) return;
 
             const touch = e.touches[0];
             const drag = start("touch", touch.identifier, e.target as Element);
