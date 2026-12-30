@@ -387,7 +387,7 @@ function CertificationsCard({ className }: { className?: string }) {
 /**
  * Info cards grid.
  * Displays Career, GitHub, and Certifications cards.
- * Carousel on mobile, grid on tablet/desktop.
+ * Carousel below 700px, then a grid: two columns with the certifications across, three from lg.
  *
  * @returns The rendered info cards section
  */
@@ -428,11 +428,10 @@ export function Cards() {
         <div className="flex flex-col gap-4">
             <h2 className="text-2xl font-bold text-center mb-2 lg:mb-4">{t("cards.title")}</h2>
 
-            {/* Mobile/Tablet carousel */}
             <div
                 ref={scrollRef}
                 data-lenis-prevent-horizontal
-                className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain py-3 scrollbar-hide lg:hidden"
+                className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain py-3 scrollbar-hide min-[43.75rem]:hidden"
             >
                 <div className="flex-shrink-0 w-full snap-center snap-always flex justify-center px-4">
                     <ParcoursCard className="w-full max-w-lg" />
@@ -445,8 +444,7 @@ export function Cards() {
                 </div>
             </div>
 
-            {/* Mobile/Tablet dots */}
-            <div className="flex justify-center lg:hidden">
+            <div className="flex justify-center min-[43.75rem]:hidden">
                 {Array.from({ length: count }).map((_, index) => {
                     const isActive = Math.abs(scrollProgress - index) < 0.5;
                     return (
@@ -462,11 +460,10 @@ export function Cards() {
                 })}
             </div>
 
-            {/* Desktop grid */}
-            <div className="hidden lg:grid gap-4 lg:grid-cols-3 xl:gap-8">
+            <div className="hidden min-[43.75rem]:grid min-[43.75rem]:grid-cols-2 gap-4 lg:grid-cols-3 xl:gap-8">
                 <ParcoursCard />
                 <GitHubCard stats={stats} loading={loading} />
-                <CertificationsCard />
+                <CertificationsCard className="min-[43.75rem]:col-span-2 lg:col-span-1" />
             </div>
         </div>
     );

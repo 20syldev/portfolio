@@ -105,8 +105,9 @@ function useTechCarousel(ref: RefObject<HTMLElement | null>) {
 /**
  * Technologies section.
  * Displays all technologies organized by category with icons.
- * Mobile: carousel with one category at a time showing icons + names.
- * Desktop: grid layout with all categories visible.
+ * Narrow screens: carousel with one category at a time showing icons + names.
+ * From lg: grid layout with all categories visible, which the preview already shows from 700px, on
+ * three columns.
  * Favorite technologies are rendered through FavoriteTip, with a golden tooltip and confetti.
  *
  * @param props - Component props
@@ -118,7 +119,9 @@ export function Technologies({ preview }: { preview?: boolean }) {
     const path = usePath();
     const contentRef = useRef<HTMLDivElement>(null);
     const itemsPerCategory = useTechCarousel(contentRef);
-    const wide = useMedia("(min-width: 1024px)");
+
+    // The width from which the preview shows its grid, the same as in its classes below
+    const wide = useMedia("(min-width: 43.75rem)");
     const deferGrid = preview && !wide;
     const mobileCategories = preview ? techCategories.slice(0, 4) : techCategories;
     const [currentCategory, setCurrentCategory] = useState(0);
@@ -154,8 +157,7 @@ export function Technologies({ preview }: { preview?: boolean }) {
                     {t("technologies.title")}
                 </h2>
 
-                {/* Mobile/Tablet: Carousel */}
-                <div className="lg:hidden flex flex-col">
+                <div className={`flex flex-col ${preview ? "min-[43.75rem]:hidden" : "lg:hidden"}`}>
                     <div
                         ref={scrollRef}
                         data-lenis-prevent-horizontal
@@ -221,7 +223,6 @@ export function Technologies({ preview }: { preview?: boolean }) {
                         ))}
                     </div>
 
-                    {/* Dots */}
                     <div className="flex justify-center mt-2">
                         {mobileCategories.map((_, index) => (
                             <PagerDot
@@ -239,9 +240,10 @@ export function Technologies({ preview }: { preview?: boolean }) {
                     </div>
                 </div>
 
-                {/* Desktop: Grid of blocks */}
                 <TooltipProvider>
-                    <div className="hidden lg:block lg:columns-4 gap-4">
+                    <div
+                        className={`hidden gap-4 lg:columns-4 ${preview ? "min-[43.75rem]:block min-[43.75rem]:columns-3" : "lg:block"}`}
+                    >
                         {techCategories.map((category) => (
                             <div
                                 key={category.id}
