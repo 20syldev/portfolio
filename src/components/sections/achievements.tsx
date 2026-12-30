@@ -38,7 +38,7 @@ const related: Record<Kind, [Kind, Kind]> = {
  * @returns The rendered gallery page
  */
 export function Achievements({ kind }: { kind: Kind }) {
-    const { scrollRef } = useSmoothScroll<HTMLDivElement>();
+    const { scrollRef } = useSmoothScroll<HTMLDivElement>({ nested: true });
     const { tabs, urls } = useNav();
     const t = useT("achievements");
     const path = usePath();

@@ -3,7 +3,15 @@
 import { ArrowLeft, Award } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+    CSSProperties,
+    ReactNode,
+    RefObject,
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+} from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +26,7 @@ import { PagerDot } from "@/components/ui/pager";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Certification, CertificationCategory } from "@/data/achievements";
+import { useFade } from "@/hooks/fade";
 import { useDragScroll } from "@/hooks/scroll";
 import { formatDay } from "@/i18n/date";
 import { phrase } from "@/i18n/phrase";
@@ -75,7 +84,7 @@ const providerLabels: Record<Certification["provider"], string> = {
  * Number of badges to load with Next.js priority loading for faster initial render.
  * Tooltip size in pixels for the tooltip image.
  */
-const priorityCount = 6;
+const priorityCount = 8;
 const tooltipSize = 220;
 
 /**
@@ -211,7 +220,50 @@ function BadgeItem({
 }
 
 /**
+ * One category of the mobile carousel, which scrolls on its own under its stuck title.
+ * Its top fades once scrolled, its bottom while something is left below.
+ *
+ * @param props - Component props
+ * @param props.title - Name of the category
+ * @param props.floorRef - Dots stuck to the bottom of the screen, where the bottom fade may end
+ * @param props.children - Badges of the category
+ * @returns The rendered slide
+ */
+function CategorySlide({
+    title,
+    floorRef,
+    children,
+}: {
+    title: string;
+    floorRef: RefObject<HTMLDivElement | null>;
+    children: ReactNode;
+}) {
+    const { ref, above, more, cut } = useFade<HTMLDivElement>(floorRef);
+
+    return (
+        <div
+            ref={ref}
+            data-more={more || undefined}
+            className="w-full shrink-0 snap-center snap-always scroll-pt-9 overflow-y-auto px-2 scrollbar-hide data-more:mask-b-from-[calc(100%-var(--cut)-4rem)] data-more:mask-b-to-[calc(100%-var(--cut))]"
+            style={{ "--cut": `${cut}px` } as CSSProperties}
+        >
+            <div>
+                <h3
+                    data-above={above || undefined}
+                    className="sticky top-0 z-10 bg-background pb-4 text-center text-sm font-medium text-muted-foreground after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-16 after:bg-linear-to-b after:from-background after:to-transparent after:opacity-0 after:transition-opacity data-above:after:opacity-100"
+                >
+                    {title}
+                </h3>
+                {children}
+            </div>
+        </div>
+    );
+}
+
+/**
  * Full-page gallery for displaying categorised certification badges.
+ * Narrow screens get a carousel of categories, wide or short ones (under 36rem tall) get them
+ * stacked, as a window inside a short screen would leave no room to read.
  *
  * @param props - Component props
  * @param props.categories - List of badge/certification categories to display
@@ -229,9 +281,8 @@ export function Gallery({ categories, title, subtitle, backHref, relatedPages }:
     const [relatedOpen, setRelatedOpen] = useState(false);
     const [loaded, setLoaded] = useState<Set<string>>(new Set());
     const [aspectRatios, setAspectRatios] = useState<Record<string, string>>({});
-    const [panelHeight, setPanelHeight] = useState(0);
     const scrollRef = useRef<HTMLDivElement>(null);
-    const contentRefs = useRef<(HTMLDivElement | null)[]>([]);
+    const dotsRef = useRef<HTMLDivElement>(null);
     useDragScroll(scrollRef);
 
     const handleImageLoad = useCallback(
@@ -265,21 +316,6 @@ export function Gallery({ categories, title, subtitle, backHref, relatedPages }:
         el.addEventListener("scroll", handleScroll, { passive: true });
         return () => el.removeEventListener("scroll", handleScroll);
     }, [handleScroll]);
-
-    useEffect(() => {
-        const el = contentRefs.current[currentCategory];
-        if (!el) return;
-
-        const measure = () => {
-            const h = el.scrollHeight;
-            if (h > 0) setPanelHeight(h);
-        };
-        measure();
-
-        const observer = new ResizeObserver(measure);
-        observer.observe(el);
-        return () => observer.disconnect();
-    }, [currentCategory, loaded]);
 
     return (
         <div className="flex flex-col items-center">
@@ -343,73 +379,57 @@ export function Gallery({ categories, title, subtitle, backHref, relatedPages }:
                     <p className="text-xl text-muted-foreground">{subtitle}</p>
                 </div>
 
-                {/* Mobile: Carousel */}
-                <div className="lg:hidden flex flex-col">
+                <div className="lg:hidden flex flex-col [@media(max-height:36rem)]:hidden">
                     <div
-                        className="-mx-4 transition-[height] duration-300"
-                        style={{
-                            ...(panelHeight ? { height: panelHeight } : {}),
-                            overflowY: "clip",
-                        }}
+                        ref={scrollRef}
+                        data-lenis-prevent-horizontal
+                        className="-mx-4 flex max-h-[max(20rem,calc(100svh-220px))] snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain scrollbar-hide px-4"
                     >
-                        <div
-                            ref={scrollRef}
-                            className="flex items-start snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-hide px-4"
-                        >
-                            {categories.map((category, categoryIndex) => (
-                                <div
-                                    key={categoryIndex}
-                                    className="flex-shrink-0 w-full snap-center snap-always px-2"
-                                >
-                                    <div
-                                        ref={(el) => {
-                                            contentRefs.current[categoryIndex] = el;
-                                        }}
-                                    >
-                                        <h3 className="text-sm font-medium text-muted-foreground mb-4 text-center">
-                                            {phrase(category.name, locale)}
-                                        </h3>
-                                        <div className="grid grid-cols-2 gap-4">
-                                            {category.items.map((item, itemIndex) => {
-                                                const sizes = badgeSizes[item.shape ?? "square"];
-                                                const url = phrase(item.url, locale);
-                                                const isExternal = !url.startsWith("/");
-                                                return (
-                                                    <Link
-                                                        key={item.icon}
-                                                        href={url}
-                                                        {...(isExternal && {
-                                                            target: "_blank",
-                                                            rel: "noopener noreferrer",
-                                                        })}
-                                                        className="flex flex-col items-center gap-2 p-3 rounded-lg hover:bg-muted/50 transition-colors mx-auto w-full"
-                                                        style={{ maxWidth: sizes.container }}
-                                                    >
-                                                        <BadgeItem
-                                                            item={item}
-                                                            size={sizes.mobile}
-                                                            ratio={aspectRatios[item.icon]}
-                                                            loaded={loaded.has(item.icon)}
-                                                            priority={
-                                                                categoryIndex === 0 &&
-                                                                itemIndex < priorityCount
-                                                            }
-                                                            onLoad={(e) =>
-                                                                handleImageLoad(item.icon, e)
-                                                            }
-                                                        />
-                                                    </Link>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
+                        {categories.map((category, categoryIndex) => (
+                            <CategorySlide
+                                key={categoryIndex}
+                                title={phrase(category.name, locale)}
+                                floorRef={dotsRef}
+                            >
+                                <div className="grid grid-cols-2 gap-4">
+                                    {category.items.map((item, itemIndex) => {
+                                        const sizes = badgeSizes[item.shape ?? "square"];
+                                        const url = phrase(item.url, locale);
+                                        const isExternal = !url.startsWith("/");
+                                        return (
+                                            <Link
+                                                key={item.icon}
+                                                href={url}
+                                                {...(isExternal && {
+                                                    target: "_blank",
+                                                    rel: "noopener noreferrer",
+                                                })}
+                                                className="flex flex-col items-center gap-2 p-3 rounded-lg hover:bg-muted/50 transition-colors mx-auto w-full"
+                                                style={{ maxWidth: sizes.container }}
+                                            >
+                                                <BadgeItem
+                                                    item={item}
+                                                    size={sizes.mobile}
+                                                    ratio={aspectRatios[item.icon]}
+                                                    loaded={loaded.has(item.icon)}
+                                                    priority={
+                                                        categoryIndex === 0 &&
+                                                        itemIndex < priorityCount
+                                                    }
+                                                    onLoad={(e) => handleImageLoad(item.icon, e)}
+                                                />
+                                            </Link>
+                                        );
+                                    })}
                                 </div>
-                            ))}
-                        </div>
+                            </CategorySlide>
+                        ))}
                     </div>
 
-                    {/* Dot indicators */}
-                    <div className="flex justify-center mt-2">
+                    <div
+                        ref={dotsRef}
+                        className="sticky bottom-0 z-10 mt-2 flex justify-center bg-background py-2"
+                    >
                         {categories.map((_, index) => (
                             <PagerDot
                                 key={index}
@@ -426,9 +446,8 @@ export function Gallery({ categories, title, subtitle, backHref, relatedPages }:
                     </div>
                 </div>
 
-                {/* Desktop: Stacked categories */}
                 <TooltipProvider>
-                    <div className="hidden lg:flex flex-col gap-8">
+                    <div className="hidden flex-col gap-8 lg:flex [@media(max-height:36rem)]:flex">
                         {categories.map((category, categoryIndex) => (
                             <div key={categoryIndex}>
                                 <h3 className="text-sm font-medium text-muted-foreground mb-4 text-center">
