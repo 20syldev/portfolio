@@ -17,7 +17,7 @@ The design uses **Next.js 16** (App Router) with **Tailwind CSS 4** and **Radix 
 **Navigation:**
 
 - **2D scrolling**: horizontal navigation between 3 tabs (Home, Projects, Career) and vertical navigation between sections
-- Support for **mouse wheel**, **touch swipe** and keyboard **arrow keys**
+- Support for **mouse wheel**, keyboard **arrow keys**, trackpad swipe and, away from the home tab, **touch swipe**
 - **Section indicators**: vertical pills that stretch according to the active section
 - Instant **page transitions** with an upward slide on every route change
 
