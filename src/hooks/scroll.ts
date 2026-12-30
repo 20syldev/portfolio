@@ -1006,12 +1006,12 @@ export function useScroll({
                     if (targetRef.current.tab === 0) stepSection(e.key === "ArrowDown");
                     break;
                 case "ArrowRight":
-                    e.preventDefault();
-                    stepTab(true);
-                    break;
                 case "ArrowLeft":
+                    // A focused sideways scroller keeps them to scroll itself
+                    if (hasHorizontalScroll(document.activeElement, document.body)) break;
+
                     e.preventDefault();
-                    stepTab(false);
+                    stepTab(e.key === "ArrowRight");
                     break;
                 case "PageDown":
                 case "PageUp":
@@ -1066,7 +1066,8 @@ interface UseSmoothScrollOptions {
  * Lenis is imported on first use, so pages that never scroll a container do not download it.
  * Supports both immediate and delayed initialization modes. Lenis watches the element marked
  * `data-scroll-content` for size changes, else the first child, so a page whose first child is a
- * fixed header must mark the wrapper that holds the real content.
+ * fixed header must mark the wrapper that holds the real content. A shifted wheel over a sideways
+ * scroller is left to the browser.
  *
  * @param options - Configuration options
  * @param options.enabled - Whether smooth scrolling is active (default: true)
@@ -1107,6 +1108,14 @@ export function useSmoothScroll<T extends HTMLElement>({
         }
 
         let cancelled = false;
+        const host = containerRef.current;
+
+        // Seen on the way down, before the instance of any nested scroller reads the event
+        const keepShifted = (e: WheelEvent) => {
+            if (!e.shiftKey || !hasHorizontalScroll(e.target as Element, document.body)) return;
+            Object.assign(e, { lenisStopPropagation: true });
+        };
+        host?.addEventListener("wheel", keepShifted, { capture: true, passive: true });
 
         const initializeLenis = async () => {
             if (!containerRef.current) return;
@@ -1169,6 +1178,7 @@ export function useSmoothScroll<T extends HTMLElement>({
 
         return () => {
             cancelled = true;
+            host?.removeEventListener("wheel", keepShifted, { capture: true });
             if (timeoutId) clearTimeout(timeoutId);
             if (rafIdRef.current) {
                 cancelAnimationFrame(rafIdRef.current);
