@@ -39,6 +39,7 @@ import { useVisible } from "@/hooks/visible";
 import { formatYears } from "@/i18n/date";
 import { phrase } from "@/i18n/phrase";
 import { useLocale, usePath, useT } from "@/i18n/provider";
+import { showSlide } from "@/lib/gesture";
 import { random } from "@/lib/utils";
 
 const certPool: Certification[] = certifications.flatMap((cat) => cat.items);
@@ -411,18 +412,6 @@ export function Cards() {
     }, [handleScroll]);
 
     /**
-     * Scroll to card.
-     * Scrolls the carousel to a specific card by index.
-     *
-     * @param index - The card index to scroll to.
-     */
-    function scrollToCard(index: number) {
-        if (!scrollRef.current) return;
-        const { clientWidth } = scrollRef.current;
-        scrollRef.current.scrollTo({ left: index * clientWidth, behavior: "smooth" });
-    }
-
-    /**
      * Get dot width.
      * Calculates carousel indicator dot width based on scroll position.
      *
@@ -443,15 +432,15 @@ export function Cards() {
             <div
                 ref={scrollRef}
                 data-lenis-prevent-horizontal
-                className="flex snap-x snap-mandatory overflow-x-auto py-3 scrollbar-hide lg:hidden"
+                className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain py-3 scrollbar-hide lg:hidden"
             >
-                <div className="flex-shrink-0 w-full snap-center flex justify-center px-4">
+                <div className="flex-shrink-0 w-full snap-center snap-always flex justify-center px-4">
                     <ParcoursCard className="w-full max-w-lg" />
                 </div>
-                <div className="flex-shrink-0 w-full snap-center flex justify-center px-4">
+                <div className="flex-shrink-0 w-full snap-center snap-always flex justify-center px-4">
                     <GitHubCard stats={stats} loading={loading} className="w-full max-w-lg" />
                 </div>
-                <div className="flex-shrink-0 w-full snap-center flex justify-center px-4">
+                <div className="flex-shrink-0 w-full snap-center snap-always flex justify-center px-4">
                     <CertificationsCard className="w-full max-w-lg" />
                 </div>
             </div>
@@ -464,7 +453,8 @@ export function Cards() {
                         <PagerDot
                             key={index}
                             label={t("cards.page", { number: index + 1 })}
-                            onClick={() => scrollToCard(index)}
+                            onClick={() => showSlide(scrollRef.current, index)}
+                            active={isActive}
                             className={`h-2 ${isActive ? "bg-primary" : "bg-muted-foreground/30"}`}
                             style={{ width: getDotWidth(index) }}
                         />

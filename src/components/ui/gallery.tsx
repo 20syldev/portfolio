@@ -22,6 +22,7 @@ import { useDragScroll } from "@/hooks/scroll";
 import { formatDay } from "@/i18n/date";
 import { phrase } from "@/i18n/phrase";
 import { useLocale, usePath, useT } from "@/i18n/provider";
+import { showSlide } from "@/lib/gesture";
 
 interface RelatedPage {
     label: string;
@@ -353,12 +354,12 @@ export function Gallery({ categories, title, subtitle, backHref, relatedPages }:
                     >
                         <div
                             ref={scrollRef}
-                            className="flex items-start snap-x snap-mandatory overflow-x-auto scrollbar-hide px-4"
+                            className="flex items-start snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-hide px-4"
                         >
                             {categories.map((category, categoryIndex) => (
                                 <div
                                     key={categoryIndex}
-                                    className="flex-shrink-0 w-full snap-center px-2"
+                                    className="flex-shrink-0 w-full snap-center snap-always px-2"
                                 >
                                     <div
                                         ref={(el) => {
@@ -413,12 +414,8 @@ export function Gallery({ categories, title, subtitle, backHref, relatedPages }:
                             <PagerDot
                                 key={index}
                                 label={t("gallery.category", { number: index + 1 })}
-                                onClick={() =>
-                                    scrollRef.current?.scrollTo({
-                                        left: index * (scrollRef.current?.offsetWidth || 0),
-                                        behavior: "smooth",
-                                    })
-                                }
+                                onClick={() => showSlide(scrollRef.current, index)}
+                                active={currentCategory === index}
                                 className={`h-1.5 ${
                                     currentCategory === index
                                         ? "w-4 bg-primary"

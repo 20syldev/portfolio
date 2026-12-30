@@ -17,6 +17,7 @@ import {
 import { useMedia } from "@/hooks/media";
 import { useDragScroll } from "@/hooks/scroll";
 import { usePath, useT } from "@/i18n/provider";
+import { showSlide } from "@/lib/gesture";
 
 // Approximate height of one row of tech icons in the carousel
 const itemRowHeight = 101;
@@ -158,12 +159,12 @@ export function Technologies({ preview }: { preview?: boolean }) {
                     <div
                         ref={scrollRef}
                         data-lenis-prevent-horizontal
-                        className="flex snap-x snap-mandatory overflow-x-auto scrollbar-hide -mx-4 px-4"
+                        className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-hide -mx-4 px-4"
                     >
                         {mobileCategories.map((category) => (
                             <div
                                 key={category.id}
-                                className="flex-shrink-0 w-full snap-center px-2"
+                                className="flex-shrink-0 w-full snap-center snap-always px-2"
                             >
                                 <h3 className="text-sm font-medium text-muted-foreground mb-4 text-center">
                                     {t(`category.${category.id}`)}
@@ -226,12 +227,8 @@ export function Technologies({ preview }: { preview?: boolean }) {
                             <PagerDot
                                 key={index}
                                 label={t("technologies.page", { number: index + 1 })}
-                                onClick={() => {
-                                    scrollRef.current?.scrollTo({
-                                        left: index * (scrollRef.current?.offsetWidth || 0),
-                                        behavior: "smooth",
-                                    });
-                                }}
+                                onClick={() => showSlide(scrollRef.current, index)}
+                                active={currentCategory === index}
                                 className={`h-1.5 ${
                                     currentCategory === index
                                         ? "w-4 bg-primary"
