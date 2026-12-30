@@ -18,6 +18,7 @@ export const tuning = {
     sidewaysLock: 24, // Sideways travel before a swipe over the first tab takes the tabs (px)
     rubberBand: 0.55, // Edge resistance, lower is stiffer
     clickGuard: 250, // Click swallowed after a drag (ms)
+    dragSlack: 4, // Mouse travel past which a drag no longer clicks (px)
     scrollRest: 200, // Quiet time before a page counts as no longer scrolling (ms)
     duration: 600, // Duration of a tab move no gesture drove (ms)
     settleMin: 222, // Shortest settle animation (ms)
@@ -217,4 +218,35 @@ export function isNewSwipe(recent: number[], size: number): boolean {
     if (recent.length === 0 || size < tuning.pad.reaccelMin) return false;
 
     return size >= Math.min(...recent) * tuning.pad.reaccelRatio;
+}
+
+/**
+ * Measures where a carousel rests with each of its slides centred.
+ *
+ * @param scroller - Carousel whose children are the slides
+ * @returns One scroll offset in px per slide, kept within the scroll range
+ */
+export function slideStops(scroller: HTMLElement): number[] {
+    const box = scroller.getBoundingClientRect();
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    return Array.from(scroller.children, (child) => {
+        const rect = child.getBoundingClientRect();
+        const center = rect.left - box.left + scroller.scrollLeft + rect.width / 2;
+        return clamp(center - scroller.clientWidth / 2, 0, max);
+    });
+}
+
+/**
+ * Scrolls a carousel to one of its slides, at once when motion is reduced.
+ *
+ * @param scroller - Carousel whose children are the slides, null before it mounts
+ * @param index - Position of the slide, from zero
+ */
+export function showSlide(scroller: HTMLElement | null, index: number) {
+    if (!scroller) return;
+
+    scroller.scrollTo({
+        left: slideStops(scroller)[index],
+        behavior: prefersNoMotion() ? "auto" : "smooth",
+    });
 }
