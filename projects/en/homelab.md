@@ -23,6 +23,8 @@ Two paths lead to the server, depending on whether a service is public or privat
 
 - **Public services**: they go through a **Cloudflare tunnel** (`cloudflared`), which the server itself opens towards Cloudflare, so visitors never connect to the house directly
 - **Private services**: they can only be reached through the **WireGuard VPN**
+- **Link**: the server is wired, with Wi-Fi set up as a fallback for the public services
+- **Lost or stolen device**: one command cuts its access to the VPN
 - **Reverse proxy**: **HAProxy** sends each private name to its service, over HTTPS
 - **Certificates**: a private certificate authority, limited to the internal domain, issues the certificates and renews them on its own
 - **DNS**: **Blocky** answers the internal names and, for the devices that send it their queries over the VPN, blocks ads and trackers with the HaGeZi lists, then forwards the rest over encrypted DNS
@@ -46,14 +48,14 @@ Every night, **restic** sends the applications, their data and the settings of t
 
 ## Alerts and monitoring {#monitoring}
 
-- **ntfy**, self-hosted, sends the alerts to my phone: a failed backup or deployment, a certificate that does not renew, a Git mirror falling behind
+- **ntfy**, self-hosted, sends the alerts to my phone: a failed backup or deployment, a certificate that does not renew, a Git mirror falling behind, a network cable going down
 - **Prometheus** keeps the history of the measurements (availability, processor, memory, temperature, network), which the console shows over 24 hours and 30 days
 - **A snapshot of the host**, written every 15 seconds, gives the console the state of the containers and services
 
 ## The asteria console {#console}
 
 **[asteria](/en/project/asteria/)** is the console I built for this server, reachable only over the VPN.
-It says at a glance whether everything works, shows the map, the journal and the DNS filtering, and also handles files, static sites and deadlines. It has its own page.
+It says at a glance whether everything works, shows the map, the journal and the DNS filtering, handles files, static sites and deadlines, and answers questions in writing or by voice. On the phone, it can be locked behind a fingerprint or the screen code. It has its own page.
 
 ## Rebuilding the machine {#rebuild}
 

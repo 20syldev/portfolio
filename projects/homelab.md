@@ -24,6 +24,8 @@ Deux chemins mènent au serveur, selon qu'un service est public ou privé.
 
 - **Services publics** : ils passent par un **tunnel Cloudflare** (`cloudflared`), que le serveur ouvre lui-même vers Cloudflare, si bien que les visiteurs ne se connectent jamais directement à la maison
 - **Services privés** : ils ne sont joignables que par le **VPN WireGuard**
+- **Liaison** : le serveur est branché en câble, avec un Wi-Fi configuré en repli pour les services publics
+- **Appareil perdu ou volé** : une commande lui coupe l'accès au VPN
 - **Reverse proxy** : **HAProxy** dirige chaque nom privé vers son service, en HTTPS
 - **Certificats** : une autorité de certification privée, limitée au domaine interne, émet les certificats et les renouvelle seule
 - **DNS** : **Blocky** répond aux noms internes et, pour les appareils qui lui confient leurs requêtes par le VPN, bloque la publicité et les traqueurs avec les listes HaGeZi, puis transmet le reste en DNS chiffré
@@ -47,14 +49,14 @@ Les sites statiques, eux, se créent, se modifient et se mettent en ligne direct
 
 ## Alertes et surveillance {#monitoring}
 
-- **ntfy**, auto-hébergé, envoie les alertes sur mon téléphone : sauvegarde ou déploiement en échec, certificat qui ne se renouvelle pas, miroir Git en retard
+- **ntfy**, auto-hébergé, envoie les alertes sur mon téléphone : sauvegarde ou déploiement en échec, certificat qui ne se renouvelle pas, miroir Git en retard, câble réseau tombé
 - **Prometheus** garde l'historique des mesures (disponibilité, processeur, mémoire, température, réseau), que la console affiche sur 24 heures et 30 jours
 - **Un relevé de l'hôte**, écrit toutes les 15 secondes, donne à la console l'état des conteneurs et des services
 
 ## La console asteria {#console}
 
 **[asteria](/projet/asteria/)** est la console que j'ai développée pour ce serveur, accessible uniquement par le VPN.
-Elle dit d'un coup d'œil si tout fonctionne, montre la carte, le journal et le filtrage DNS, et gère aussi des fichiers, des sites statiques et des échéances. Elle a sa propre page.
+Elle dit d'un coup d'œil si tout fonctionne, montre la carte, le journal et le filtrage DNS, gère des fichiers, des sites statiques et des échéances, et répond aux questions par écrit ou à la voix. Sur le téléphone, elle peut être verrouillée par l'empreinte ou le code de l'écran. Elle a sa propre page.
 
 ## Reconstruire la machine {#rebuild}
 
